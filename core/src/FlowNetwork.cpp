@@ -1,14 +1,14 @@
 //! @copyright 2022-2026 Ali Ibrahim. Licensed under the MIT License (see LICENSE).
 //! @author Ali Ibrahim
 
-#include "algolab/FlowNetwork.h"
+#include "stepgraph/FlowNetwork.h"
 
 #include <algorithm>
 #include <deque>
 #include <limits>
 #include <set>
 
-namespace algolab
+namespace stepgraph
 {
 	namespace
 	{

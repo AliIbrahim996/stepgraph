@@ -11,7 +11,7 @@
 //   graph                   same format as samples.js: nodes [label, x, y], edges [from, to, weight]
 //   explain(outcome)        HTML that reads the finished run in real-world terms
 //
-// `outcome` is what ALGOLAB_OUTCOMES[algorithm](trace, run, options) reads from the finished trace;
+// `outcome` is what STEPGRAPH_OUTCOMES[algorithm](trace, run, options) reads from the finished trace;
 // `run(overrides)` runs the same graph again (for example with { algorithm: 'dijkstra' }) and
 // `options` are the options the trace ran with. For max flow:
 //   { maxFlow, minCut, source, target,
@@ -28,7 +28,7 @@
 
   // How to read each algorithm's finished trace into an `outcome`. Add an entry when adding demos
   // for another algorithm.
-  window.ALGOLAB_OUTCOMES = {
+  window.STEPGRAPH_OUTCOMES = {
     // From the last step: its edge labels read "flow/capacity" (on an undirected edge with flow,
     // followed by the direction, "3/5 A→B"), and the minimum cut is drawn as shaded vertices and
     // "cut" edges.
@@ -184,7 +184,7 @@
   const WINS = { ATL: 83, NY: 78, MTL: 77 };
   const PHI_BEST = 83;
 
-  window.ALGOLAB_APPLICATIONS = {
+  window.STEPGRAPH_APPLICATIONS = {
     maxflow: {
       intro: 'Maximum flow answers "how much can get from here to there at most?" when every link has a limit. '
         + 'The same calculation, and the minimum cut that comes with it, solves problems that look nothing like pipes: '

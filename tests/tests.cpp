@@ -9,9 +9,9 @@
 #include <utility>
 #include <vector>
 
-#include "algolab/Algorithms.h"
+#include "stepgraph/Algorithms.h"
 
-using namespace algolab;
+using namespace stepgraph;
 
 namespace
 {

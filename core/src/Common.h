@@ -3,17 +3,17 @@
 //!
 //! Small helpers shared by the algorithm implementations.
 
-#ifndef ALGOLAB_COMMON_H
-#define ALGOLAB_COMMON_H
+#ifndef STEPGRAPH_COMMON_H
+#define STEPGRAPH_COMMON_H
 
 #include <string>
 #include <vector>
 
-#include "algolab/FlowNetwork.h"
-#include "algolab/Graph.h"
-#include "algolab/Trace.h"
+#include "stepgraph/FlowNetwork.h"
+#include "stepgraph/Graph.h"
+#include "stepgraph/Trace.h"
 
-namespace algolab
+namespace stepgraph
 {
 	//! Join vertex labels for explanations, for example "A → B → C".
 	//! @param[in] graph     Graph the vertex indices belong to.
@@ -76,4 +76,4 @@ namespace algolab
 	//! @param[in]     unitCapacities All capacities are 1: colour the edges but leave their labels alone.
 	void showFlow(const FlowNetwork& network, Tracer& tracer, const Graph& view, bool unitCapacities);
 }
-#endif // !ALGOLAB_COMMON_H
+#endif // !STEPGRAPH_COMMON_H

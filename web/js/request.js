@@ -40,5 +40,5 @@
     return lines.join('\n') + '\n';
   }
 
-  window.ALGOLAB_REQUEST = { DEFAULT_SCALE, lengthWeight, graphFromSample, requestText };
+  window.STEPGRAPH_REQUEST = { DEFAULT_SCALE, lengthWeight, graphFromSample, requestText };
 })();

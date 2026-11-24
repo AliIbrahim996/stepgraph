@@ -1,34 +1,49 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>AlgoLab: graph algorithms, step by step</title>
-  <meta name="description" content="Draw a graph and watch BFS, DFS, cycle detection, Dijkstra, A*, greedy search, max-flow and vertex-disjoint paths run step by step, with real-world demos. The algorithms are C++ compiled to WebAssembly.">
+  <title>Stepgraph: graph algorithms, step by step</title>
+  <meta name="description" content="Draw a graph and watch BFS, DFS, cycle detection, Dijkstra, A*, greedy search, max-flow, vertex-disjoint paths, N-queens and the travelling salesman run step by step, with real-world demos. The algorithms are C++ compiled to WebAssembly.">
+  <script>
+    // Apply the theme before the page paints: the saved choice, else the system setting.
+    (function () {
+      let theme = null;
+      try { theme = localStorage.getItem('stepgraph-theme'); } catch (e) { /* storage blocked */ }
+      if (theme !== 'dark' && theme !== 'light') theme = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      document.documentElement.dataset.theme = theme;
+    })();
+  </script>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header class="top">
-    <div class="brand">
+    <a class="brand" href="#" aria-label="Stepgraph home">
       <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
-        <path d="M8 9 L24 7 M8 9 L15 24 M24 7 L15 24" />
-        <circle cx="8" cy="9" r="4.5" /><circle cx="24" cy="7" r="4.5" /><circle cx="15" cy="24" r="4.5" />
+        <path class="logoSide" d="M4 13 L4 18 L16 24 L28 18 L28 13 L16 19 Z" />
+        <path class="logoTop" d="M16 6 L28 13 L16 19 L4 13 Z" />
+        <circle class="logoDot" cx="16" cy="12.5" r="2.6" />
       </svg>
-      <h1>AlgoLab</h1>
-      <span class="tagline">Graph algorithms, step by step</span>
-    </div>
+      <span class="brandName">Stepgraph</span>
+    </a>
     <nav class="tabs" role="tablist" aria-label="Sections">
       <a href="#" id="tabSimulator" role="tab" class="tab">Simulator</a>
       <a href="#uses" id="tabUses" role="tab" class="tab">Real-world uses</a>
     </nav>
-    <span class="engine" title="Every algorithm runs in a C++ core compiled to WebAssembly">C++ core · WebAssembly</span>
+    <div class="topRight">
+      <span class="engine" title="Every algorithm runs in a C++ core compiled to WebAssembly">C++ · WebAssembly</span>
+      <button type="button" id="theme" class="iconButton" aria-label="Switch between dark and light theme" title="Dark / light theme">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" /></svg>
+      </button>
+    </div>
   </header>
 
   <div id="fatal" class="fatal" hidden></div>
 
   <main class="uses" id="usesView" hidden>
     <div class="usesHead">
-      <h2>Where these algorithms are used</h2>
+      <p class="eyebrow">Real-world uses</p>
+      <h2>Where these algorithms earn their keep</h2>
       <p>Each card turns a real problem into a graph. Press <b>Run the demo</b> to watch the C++ algorithm solve it step by step, then read what the answer means.</p>
       <div class="usesPicker" id="usesPicker" role="group" aria-label="Algorithm"></div>
       <p id="usesIntro" class="usesIntro"></p>
@@ -37,9 +52,9 @@
   </main>
 
   <main class="layout" id="simulatorView">
-    <aside class="side">
+    <aside class="side sideLeft">
       <section class="card demo" id="demoCard" hidden>
-        <h2>Real-world demo</h2>
+        <p class="eyebrow">Real-world demo</p>
         <p class="demoField" id="demoField"></p>
         <h3 class="demoTitle" id="demoTitle"></h3>
         <p id="demoStory"></p>
@@ -52,10 +67,8 @@
       </section>
 
       <section class="card">
-        <h2>Algorithm</h2>
-        <select id="algo" aria-label="Algorithm"></select>
-        <p id="algoDescription" class="description"></p>
-        <p id="algoComplexity" class="complexity"></p>
+        <h2>Algorithms</h2>
+        <nav id="algoList" class="algoList" aria-label="Algorithm"></nav>
       </section>
 
       <section class="card" id="graphCard">
@@ -77,52 +90,83 @@
       <section class="card">
         <h2>Run</h2>
         <div id="runFields"></div>
-        <button type="button" id="run" class="primary">Run simulation</button>
+        <button type="button" id="run" class="primary big">Run simulation</button>
         <p id="error" class="error" hidden></p>
       </section>
     </aside>
 
     <section class="stage">
-      <div class="toolbar" id="toolbar">
-        <div class="tools" role="group" aria-label="Editing tool">
-          <button type="button" data-tool="move" class="active">Move</button>
-          <button type="button" data-tool="node">Add vertex</button>
-          <button type="button" data-tool="edge">Add edge</button>
-          <button type="button" data-tool="delete">Delete</button>
+      <div class="card stageCard">
+        <div class="stageHead">
+          <div class="stageTitle">
+            <p class="eyebrow" id="algoCategory"></p>
+            <h2 id="algoName"></h2>
+          </div>
+          <span id="algoComplexity" class="complexity"></span>
         </div>
-        <span id="hint" class="hint"></span>
-        <button type="button" id="edit" class="primary subtle" hidden>Back to editing</button>
-      </div>
+        <p id="algoDescription" class="description"></p>
 
-      <div class="canvasWrap" id="canvasWrap">
-        <svg id="canvas" viewBox="0 0 900 520" role="img" aria-label="Graph"></svg>
-        <span id="viewTitle" class="viewTitle" hidden></span>
-      </div>
-
-      <div class="player" id="player">
-        <div class="transport">
-          <button type="button" id="first" title="First step" aria-label="First step">⏮</button>
-          <button type="button" id="prev" title="Previous step (←)" aria-label="Previous step">◀</button>
-          <button type="button" id="play" class="primary" title="Play / pause (space)">Play</button>
-          <button type="button" id="next" title="Next step (→)" aria-label="Next step">▶</button>
-          <button type="button" id="last" title="Last step" aria-label="Last step">⏭</button>
+        <div class="toolbar" id="toolbar">
+          <div class="tools" role="group" aria-label="Editing tool">
+            <button type="button" data-tool="move" class="active">Move</button>
+            <button type="button" data-tool="node">Add vertex</button>
+            <button type="button" data-tool="edge">Add edge</button>
+            <button type="button" data-tool="delete">Delete</button>
+          </div>
+          <span id="hint" class="hint"></span>
+          <button type="button" id="edit" class="primary subtle" hidden>Back to editing</button>
         </div>
-        <input type="range" id="scrub" min="0" max="0" value="0" aria-label="Step">
-        <span id="counter" class="counter">–</span>
-        <label class="speed">Speed
-          <select id="speed">
-            <option value="2000">0.5×</option>
-            <option value="1100" selected>1×</option>
-            <option value="550">2×</option>
-            <option value="250">4×</option>
-          </select>
-        </label>
-      </div>
 
-      <div class="message" id="message" aria-live="polite"></div>
+        <div class="canvasWrap" id="canvasWrap">
+          <svg id="canvas" viewBox="0 0 900 520" role="img" aria-label="Graph"></svg>
+          <span id="viewTitle" class="viewTitle" hidden></span>
+        </div>
+
+        <div class="ribbon" id="ribbonWrap" title="Every step of the run, coloured by pseudocode line. Click or drag to jump.">
+          <canvas id="ribbon" role="slider" tabindex="0" aria-label="Step" aria-valuemin="1" aria-valuemax="1" aria-valuenow="1"></canvas>
+        </div>
+
+        <div class="player" id="player">
+          <div class="transport">
+            <button type="button" id="first" title="First step" aria-label="First step">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M18 5 9 12l9 7z" /></svg>
+            </button>
+            <button type="button" id="prev" title="Previous step (←)" aria-label="Previous step">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5 7 12l9 7z" /></svg>
+            </button>
+            <button type="button" id="play" class="primary" title="Play / pause (space)">Play</button>
+            <button type="button" id="next" title="Next step (→)" aria-label="Next step">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 9 7-9 7z" /></svg>
+            </button>
+            <button type="button" id="last" title="Last step" aria-label="Last step">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14M6 5l9 7-9 7z" /></svg>
+            </button>
+          </div>
+          <span id="counter" class="counter">–</span>
+          <label class="speed">Speed
+            <select id="speed">
+              <option value="2000">0.5×</option>
+              <option value="1100" selected>1×</option>
+              <option value="550">2×</option>
+              <option value="250">4×</option>
+            </select>
+          </label>
+        </div>
+      </div>
     </section>
 
-    <aside class="side">
+    <aside class="side sideRight">
+      <section class="card stepCard">
+        <div class="stepHead">
+          <span id="stepNo" class="eyebrow">Ready</span>
+          <span id="stepLine" class="lineChip" hidden></span>
+        </div>
+        <p class="message" id="message" aria-live="polite"></p>
+        <div class="stepNav">
+          <button type="button" id="stepBack" aria-label="Previous step">← Back</button>
+          <button type="button" id="stepNext" class="primary">Next →</button>
+        </div>
+      </section>
       <section class="card">
         <h2>Pseudocode</h2>
         <ol id="pseudocode" class="pseudocode"></ol>
@@ -131,7 +175,7 @@
         <h2>Data structures</h2>
         <div id="panels"></div>
       </section>
-      <section class="card" id="resultCard" hidden>
+      <section class="card resultCard" id="resultCard" hidden>
         <h2>Result</h2>
         <p id="result" class="result"></p>
         <div id="meaning" class="meaning" hidden></div>
@@ -148,7 +192,7 @@
     Keys: <kbd>←</kbd> <kbd>→</kbd> step, <kbd>space</kbd> play or pause.
   </footer>
 
-  <script src="wasm/algolab.js" onerror="window.ALGOLAB_MISSING = true"></script>
+  <script src="wasm/stepgraph.js" onerror="window.STEPGRAPH_MISSING = true"></script>
   <script src="js/request.js"></script>
   <script src="js/samples.js"></script>
   <script src="js/applications.js"></script>

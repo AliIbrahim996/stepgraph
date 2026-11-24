@@ -4,8 +4,8 @@
 //! The public entry points of the core: the algorithm catalogue, the request format, and the
 //! algorithms themselves.
 
-#ifndef ALGOLAB_ALGORITHMS_H
-#define ALGOLAB_ALGORITHMS_H
+#ifndef STEPGRAPH_ALGORITHMS_H
+#define STEPGRAPH_ALGORITHMS_H
 
 #include <string>
 #include <vector>
@@ -13,7 +13,7 @@
 #include "Graph.h"
 #include "Trace.h"
 
-namespace algolab
+namespace stepgraph
 {
 	//! Everything one simulation run needs.
 	struct Request
@@ -178,4 +178,4 @@ namespace algolab
 	//! @param[in,out] tracer  Receives the steps.
 	void runTravellingSalesman(const Request& request, Tracer& tracer);
 }
-#endif // !ALGOLAB_ALGORITHMS_H
+#endif // !STEPGRAPH_ALGORITHMS_H

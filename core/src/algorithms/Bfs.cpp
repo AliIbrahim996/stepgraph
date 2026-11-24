@@ -4,9 +4,9 @@
 #include <deque>
 
 #include "../Common.h"
-#include "algolab/Algorithms.h"
+#include "stepgraph/Algorithms.h"
 
-namespace algolab
+namespace stepgraph
 {
 	void runBfs(const Request& request, Tracer& tr)
 	{

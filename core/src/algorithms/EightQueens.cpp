@@ -7,9 +7,9 @@
 #include <cstdlib>
 
 #include "../Common.h"
-#include "algolab/Algorithms.h"
+#include "stepgraph/Algorithms.h"
 
-namespace algolab
+namespace stepgraph
 {
 	namespace
 	{

@@ -4,9 +4,9 @@
 #include <cmath>
 #include <sstream>
 
-#include "algolab/Algorithms.h"
+#include "stepgraph/Algorithms.h"
 
-namespace algolab
+namespace stepgraph
 {
 	namespace
 	{

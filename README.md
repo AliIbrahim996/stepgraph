@@ -1,4 +1,4 @@
-# AlgoLab
+# Stepgraph
 
 Draw a graph, pick an algorithm, and watch it run one step at a time. Every step highlights the
 vertices and edges involved, the pseudocode line being executed, the queue / stack / open set, and
@@ -36,7 +36,11 @@ edge weight to its length on the canvas, which makes the straight-line heuristic
 2. Change the graph with the tools above the canvas: move, add vertex, add edge, delete. Click an
    edge to edit its weight or capacity.
 3. Choose the source and target, then press **Run simulation**.
-4. Step with the transport buttons, the slider, or the keys `←` `→` (step) and `space` (play/pause).
+4. Step with Back / Next on the step card, the player buttons, or the keys `←` `→` (step) and
+   `space` (play/pause). The ribbon under the canvas has one bar per step, coloured by the
+   pseudocode line it ran; click or drag it to jump. Stepping forward animates what changed: a
+   pulse runs along each edge the algorithm used, vertices pop as they change state, and numbers
+   count to their new value. The moon button switches between the dark and light theme.
 
 ## Real-world uses
 
@@ -80,7 +84,7 @@ cmake --build build/wasm
 ctest --test-dir build/wasm --output-on-failure
 ```
 
-This writes `web/wasm/algolab.js` (the WebAssembly module is embedded in that one file). Then serve
+This writes `web/wasm/stepgraph.js` (the WebAssembly module is embedded in that one file). Then serve
 the `web` folder and open http://localhost:8000:
 
 ```bash
@@ -102,7 +106,7 @@ on every push to `master` (enable it once under *Settings → Pages → Source: 
 ## Layout
 
 ```
-core/include/algolab/   public headers: Graph, Tracer, FlowNetwork, Algorithms
+core/include/stepgraph/   public headers: Graph, Tracer, FlowNetwork, Algorithms
 core/src/               implementation; one file per algorithm in core/src/algorithms/
 wasm/api.cpp            the two functions exported to JavaScript
 tests/tests.cpp         dependency-free tests of the algorithm results
@@ -116,9 +120,9 @@ web/                    the page: index.html, style.css, js/app.js, js/samples.j
 
 The page calls two exported functions:
 
-- `algolab_catalog()` returns the list of algorithms as JSON: name, description, complexity,
+- `stepgraph_catalog()` returns the list of algorithms as JSON: name, description, complexity,
   whether a source / target is needed, and the options to offer.
-- `algolab_run(request)` takes a request in a small line-based format and returns the trace as JSON.
+- `stepgraph_run(request)` takes a request in a small line-based format and returns the trace as JSON.
 
 ```
 algorithm maxflow
@@ -155,7 +159,7 @@ The page picks the new algorithm up from the catalogue; no JavaScript changes ar
 Real-world uses live in `web/js/applications.js`, grouped by algorithm id. Each one has the card
 text, how the problem maps onto the graph, a graph in the same format as `samples.js`, and an
 `explain(outcome)` function that turns the finished run into a plain-language answer. The
-`outcome` comes from `ALGOLAB_OUTCOMES[algorithm](trace, run)`, which reads the trace (and may use `run` to
+`outcome` comes from `STEPGRAPH_OUTCOMES[algorithm](trace, run)`, which reads the trace (and may use `run` to
 run the same graph with another algorithm for comparison); the first demos for a
 new algorithm need an entry there too. Add the expected answer to `tests/demos.js`.
 

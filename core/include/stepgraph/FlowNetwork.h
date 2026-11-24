@@ -3,13 +3,13 @@
 //!
 //! The residual network used by maximum flow and vertex-disjoint paths.
 
-#ifndef ALGOLAB_FLOW_NETWORK_H
-#define ALGOLAB_FLOW_NETWORK_H
+#ifndef STEPGRAPH_FLOW_NETWORK_H
+#define STEPGRAPH_FLOW_NETWORK_H
 
 #include <string>
 #include <vector>
 
-namespace algolab
+namespace stepgraph
 {
 	//! A flow network stored as paired arcs: link `i` owns arc `2i` (as added) and arc `2i+1`
 	//! (its reverse). The residual capacity of an arc is `capacity - flow`, and pushing flow
@@ -129,4 +129,4 @@ namespace algolab
 		std::vector<std::vector<int>> out_; //!< per vertex: arc ids leaving it, sorted by head
 	};
 }
-#endif // !ALGOLAB_FLOW_NETWORK_H
+#endif // !STEPGRAPH_FLOW_NETWORK_H

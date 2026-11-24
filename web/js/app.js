@@ -1,4 +1,4 @@
-// AlgoLab front end: graph editor, renderer and step player.
+// Stepgraph front end: graph editor, renderer and step player.
 // It contains no algorithm logic. It sends the graph to the C++ core (WebAssembly) as text and
 // plays back the list of steps the core returns.
 (function () {
@@ -7,7 +7,7 @@
   const WIDTH = 900;
   const HEIGHT = 520;
   const RADIUS = 20;
-  const REQUEST = window.ALGOLAB_REQUEST; // request.js: request text and length weights
+  const REQUEST = window.STEPGRAPH_REQUEST; // request.js: request text and length weights
   const SVGNS = 'http://www.w3.org/2000/svg';
 
   const $ = id => document.getElementById(id);
@@ -65,7 +65,7 @@
     });
   }
 
-  const runCore = request => JSON.parse(state.core.ccall('algolab_run', 'string', ['string'], [request]));
+  const runCore = request => JSON.parse(state.core.ccall('stepgraph_run', 'string', ['string'], [request]));
 
   function runSimulation() {
     stopPlaying();
@@ -105,7 +105,7 @@
   }
 
   function loadSample(id) {
-    const sample = window.ALGOLAB_SAMPLES.find(s => s.id === id);
+    const sample = window.STEPGRAPH_SAMPLES.find(s => s.id === id);
     if (!sample) return;
     leaveDemo();
     loadGraph(sample);
@@ -358,6 +358,21 @@
   });
 
   // ---- Drawing -------------------------------------------------------------------------------
+  //
+  // The canvas keeps its elements between renders. When the structure is unchanged (same view,
+  // same vertices and edges) a render only updates classes, labels and positions, so colours fade
+  // through CSS transitions, and stepping forward one step adds motion on top: a pulse travels
+  // along each edge the algorithm just used, vertices pop when they change state, and numbers
+  // count up to their new value.
+
+  const svgEl = (tag, attrs, parent) => {
+    const el = document.createElementNS(SVGNS, tag);
+    for (const [key, value] of Object.entries(attrs || {})) el.setAttribute(key, value);
+    if (parent) parent.appendChild(el);
+    return el;
+  };
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const scene = { key: null, picture: null, layers: null, nodes: [], edges: [], squares: [], r: 0 };
 
   // Geometry of one edge: a quadratic curve (straight unless it has a twin running the other way).
   function edgeShape(a, b, radius, directed, bend) {
@@ -384,8 +399,46 @@
     return {
       path: `M${start.x},${start.y} Q${control.x},${control.y} ${end.x},${end.y}`,
       head,
-      label: { x: mid.x + px * 13, y: mid.y + py * 13 },
+      label: { x: mid.x + px * (bend ? 12 : 0), y: mid.y + py * (bend ? 12 : 0) },
     };
+  }
+
+  // A hexagonal prism seen from above at an angle: a squashed hexagon on top and three visible
+  // side faces below it. `r` is the half-width; (0, 0) is the middle of the prism.
+  function prismGeometry(r) {
+    const ry = r * 0.6, h = r * 0.62, top = -h / 2;
+    const p = angle => {
+      const a = angle * Math.PI / 180;
+      return [r * Math.cos(a), ry * Math.sin(a) + top];
+    };
+    const points = list => list.map(([x, y]) => `${x.toFixed(2)},${y.toFixed(2)}`).join(' ');
+    const down = ([x, y]) => [x, y + h];
+    const face = (a, b) => points([p(a), p(b), down(p(b)), down(p(a))]);
+    return {
+      r, ry, h, top,
+      topFace: points([0, 60, 120, 180, 240, 300].map(p)),
+      left: face(180, 120),
+      front: face(120, 60),
+      right: face(60, 0),
+      shadow: { cx: 0, cy: h / 2 + ry * 0.55, rx: r * 1.08, ry: ry * 0.75 },
+      sheen: { cx: -r * 0.28, cy: top - ry * 0.28, rx: r * 0.42, ry: ry * 0.32 },
+      halo: { cx: 0, cy: top, rx: r * 1.45, ry: ry * 1.45 },
+    };
+  }
+
+  // A rounded label pill, sized to its text. Positioned by x/y so it can be animated by CSS.
+  function setPill(group, text, x, y, size = 12) {
+    const rect = group.firstChild, label = group.lastChild;
+    if (label.textContent !== text) label.textContent = text;
+    const width = Math.max(18, text.length * size * 0.62 + 12), height = size + 9;
+    rect.setAttribute('x', x - width / 2);
+    rect.setAttribute('y', y - height / 2);
+    rect.setAttribute('width', width);
+    rect.setAttribute('height', height);
+    rect.setAttribute('rx', height / 2);
+    label.setAttribute('x', x);
+    label.setAttribute('y', y + 0.5);
+    group.style.display = text ? '' : 'none';
   }
 
   // What to draw right now: the graph being edited, or one step of the simulation.
@@ -395,6 +448,7 @@
       // An empty board of the chosen size until the puzzle is run.
       const n = Number(state.options.size) || 8;
       return {
+        key: 'board-empty-' + n,
         editable: false,
         layout: 'board',
         nodes: Array.from({ length: n * n }, (_, i) => ({ label: '', x: i % n, y: Math.floor(i / n), state: 'idle', sub: '' })),
@@ -406,6 +460,7 @@
     if (!state.trace) {
       const algo = state.algo;
       return {
+        key: `edit-${g.nodes.length}-${g.edges.length}-${g.directed}`,
         layout: 'graph',
         editable: true,
         directed: g.directed,
@@ -419,6 +474,7 @@
     const step = trace.steps[state.step];
     const view = trace.views[step.view];
     return {
+      key: `trace-${step.view}-${view.nodes.length}-${view.edges.length}-${view.layout}`,
       editable: false,
       layout: view.layout,
       directed: view.directed,
@@ -432,33 +488,77 @@
     };
   }
 
-  function renderBoard(picture) {
-    const n = Math.round(Math.sqrt(picture.nodes.length));
-    const size = Math.floor((HEIGHT - 60) / n);
-    const left = (WIDTH - size * n) / 2;
-    const top = (HEIGHT - size * n) / 2 - 8;
-    let html = '';
-    picture.nodes.forEach(node => {
-      const x = left + node.x * size, y = top + node.y * size;
-      const shade = (node.x + node.y) % 2 ? 'dark' : 'light';
-      html += `<g class="square ${shade} n-${node.state}"><title>${escapeHtml(node.label)}</title>`
-        + `<rect x="${x}" y="${y}" width="${size}" height="${size}"/>`
-        + (node.sub ? `<text x="${x + size / 2}" y="${y + size / 2}" font-size="${Math.round(size * 0.66)}">${escapeHtml(node.sub)}</text>` : '')
-        + '</g>';
-    });
-    for (let c = 0; c < n; c++) html += `<text class="coord" x="${left + (c + 0.5) * size}" y="${top + n * size + 16}">${String.fromCharCode(97 + c)}</text>`;
-    for (let r = 0; r < n; r++) html += `<text class="coord" x="${left - 14}" y="${top + (r + 0.5) * size}">${n - r}</text>`;
-    html += `<rect class="frame" x="${left}" y="${top}" width="${size * n}" height="${size * n}"/>`;
-    svg.innerHTML = html;
-    svg.classList.remove('editable');
+  // Draw the current picture. `animate` is set when the player moved forward by exactly one step.
+  function renderGraph(animate = false) {
+    const picture = currentPicture();
+    const previous = scene.picture;
+    const fresh = scene.key !== picture.key || scene.trace !== state.trace;
+    if (fresh) (picture.layout === 'board' ? buildBoard : buildGraph)(picture);
+    (picture.layout === 'board' ? updateBoard : updateGraph)(picture);
+    if (animate && !fresh && previous && !reducedMotion.matches) {
+      (picture.layout === 'board' ? animateBoard : animateGraph)(previous, picture);
+    }
+    scene.key = picture.key;
+    scene.trace = state.trace;
+    scene.picture = picture;
+    svg.classList.toggle('editable', picture.editable);
   }
 
-  function renderGraph() {
-    const picture = currentPicture();
-    if (picture.layout === 'board') {
-      renderBoard(picture);
-      return;
-    }
+  // ---- Graph scene
+
+  function buildGraph(picture) {
+    svg.textContent = '';
+    const layers = {
+      edges: svgEl('g', { class: 'edges' }, svg),
+      pulses: svgEl('g', { class: 'pulses' }, svg),
+      nodes: svgEl('g', { class: 'nodes' }, svg),
+      overlay: svgEl('g', { class: 'overlay' }, svg),
+    };
+    scene.layers = layers;
+    scene.r = 0;
+    scene.edges = picture.edges.map((e, i) => {
+      const g = svgEl('g', { 'data-edge': i }, layers.edges);
+      const parts = {
+        g,
+        glow: svgEl('path', { class: 'glow' }, g),
+        hit: svgEl('path', { class: 'hit' }, g),
+        line: svgEl('path', { class: 'line' }, g),
+        head: svgEl('polygon', { class: 'head' }, g),
+        pill: svgEl('g', { class: 'pill' }, g),
+      };
+      svgEl('rect', {}, parts.pill);
+      svgEl('text', {}, parts.pill);
+      return parts;
+    });
+    scene.nodes = picture.nodes.map((n, i) => {
+      const g = svgEl('g', { 'data-node': i }, layers.nodes);
+      const title = svgEl('title', {}, g);
+      const shape = svgEl('g', { class: 'shape' }, g);
+      const parts = {
+        g, title, shape,
+        shadow: svgEl('ellipse', { class: 'shadow' }, shape),
+        halo: svgEl('ellipse', { class: 'halo' }, shape),
+        left: svgEl('polygon', { class: 'left' }, shape),
+        front: svgEl('polygon', { class: 'front' }, shape),
+        right: svgEl('polygon', { class: 'right' }, shape),
+        top: svgEl('polygon', { class: 'top' }, shape),
+        sheen: svgEl('ellipse', { class: 'sheen' }, shape),
+        rim: svgEl('polygon', { class: 'rim' }, shape),
+        name: svgEl('text', { class: 'name' }, shape),
+        sub: svgEl('g', { class: 'sub' }, g),
+        role: svgEl('g', { class: 'role' }, g),
+      };
+      svgEl('rect', {}, parts.sub);
+      svgEl('text', {}, parts.sub);
+      svgEl('rect', {}, parts.role);
+      svgEl('text', {}, parts.role);
+      return parts;
+    });
+    scene.empty = svgEl('text', { class: 'emptyNote', x: WIDTH / 2, y: HEIGHT / 2 }, layers.overlay);
+    scene.rubber = svgEl('line', { class: 'rubber' }, layers.overlay);
+  }
+
+  function updateGraph(picture) {
     const { nodes, edges } = picture;
 
     // Shrink the vertices when they sit close together (the split network of vertex-disjoint paths).
@@ -466,45 +566,238 @@
     for (let i = 0; i < nodes.length; i++) {
       for (let j = i + 1; j < nodes.length; j++) nearest = Math.min(nearest, distance(nodes[i], nodes[j]));
     }
-    const radius = clamp(Math.floor(nearest / 2 - 9), 13, RADIUS);
+    const radius = clamp(Math.floor(nearest / 2 - 8), 13, RADIUS + 3);
+    if (radius !== scene.r) {
+      scene.r = radius;
+      scene.geometry = prismGeometry(radius * 1.22);
+      for (const parts of scene.nodes) setPrism(parts, scene.geometry);
+    }
+    const geo = scene.geometry;
 
     const pairs = new Set(edges.map(e => e.u + '>' + e.v));
-    let html = '';
-
     edges.forEach((e, i) => {
+      const parts = scene.edges[i];
       const twin = picture.directed && pairs.has(e.v + '>' + e.u);
-      const shape = edgeShape(nodes[e.u], nodes[e.v], radius, picture.directed, twin ? 26 : 0);
-      html += `<g class="edge e-${e.state}" data-edge="${i}">`
-        + `<path class="hit" d="${shape.path}"/><path class="line" d="${shape.path}"/>`
-        + (shape.head ? `<polygon class="head" points="${shape.head}"/>` : '')
-        + (e.label ? `<text x="${shape.label.x}" y="${shape.label.y}">${escapeHtml(e.label)}</text>` : '')
-        + '</g>';
+      const shape = edgeShape(nodes[e.u], nodes[e.v], geo.r * 0.92, picture.directed, twin ? 26 : 0);
+      parts.g.setAttribute('class', `edge e-${e.state}`);
+      for (const path of [parts.glow, parts.hit, parts.line]) path.setAttribute('d', shape.path);
+      parts.head.setAttribute('points', shape.head);
+      parts.head.style.display = shape.head ? '' : 'none';
+      setPill(parts.pill, e.label || '', shape.label.x, shape.label.y);
     });
-
-    if (picture.editable && state.tool === 'edge' && state.pendingFrom !== null && state.pointer && nodes[state.pendingFrom]) {
-      const from = nodes[state.pendingFrom];
-      html += `<line class="rubber" x1="${from.x}" y1="${from.y}" x2="${state.pointer.x}" y2="${state.pointer.y}"/>`;
-    }
 
     nodes.forEach((n, i) => {
+      const parts = scene.nodes[i];
       const pending = picture.editable && state.pendingFrom === i ? ' pending' : '';
-      const badge = i === picture.source ? 'S' : i === picture.target ? 'T' : '';
-      const role = badge === 'S' ? ' (source)' : badge === 'T' ? ' (target)' : '';
-      html += `<g class="node n-${n.state}${pending}" data-node="${i}" transform="translate(${n.x},${n.y})">`
-        + `<title>${escapeHtml(n.label + role)}</title>`
-        + `<circle class="body" r="${radius}"/>`
-        + `<text class="name" font-size="${radius >= 18 ? 15 : 12}">${escapeHtml(n.label)}</text>`
-        + (n.sub ? `<text class="sub" y="${radius + 15}">${escapeHtml(n.sub)}</text>` : '')
-        + (badge ? `<g class="badge" transform="translate(${radius * 0.75},${-radius * 0.75})"><circle r="8"/><text>${badge}</text></g>` : '')
-        + '</g>';
+      const role = i === picture.source ? 'S' : i === picture.target ? 'T' : '';
+      parts.g.setAttribute('class', `node n-${n.state}${pending}`);
+      parts.g.setAttribute('transform', `translate(${n.x},${n.y})`);
+      parts.title.textContent = n.label + (role === 'S' ? ' (source)' : role === 'T' ? ' (target)' : '');
+      if (parts.name.textContent !== n.label) parts.name.textContent = n.label;
+      parts.name.setAttribute('font-size', n.label.length > 3 ? 10.5 : radius >= 18 ? 15 : 12);
+      setPill(parts.sub, n.sub || '', 0, geo.top - geo.ry - 13);
+      setPill(parts.role, role, geo.r * 0.95, geo.top - geo.ry * 0.95, 9);
     });
 
-    if (nodes.length === 0) {
-      html += `<text class="emptyNote" x="${WIDTH / 2}" y="${HEIGHT / 2}">The canvas is empty. Choose “Add vertex” and click here, or load an example.</text>`;
+    const pending = picture.editable && state.tool === 'edge' && state.pendingFrom !== null && state.pointer && nodes[state.pendingFrom];
+    scene.rubber.style.display = pending ? '' : 'none';
+    if (pending) {
+      const from = nodes[state.pendingFrom];
+      scene.rubber.setAttribute('x1', from.x);
+      scene.rubber.setAttribute('y1', from.y);
+      scene.rubber.setAttribute('x2', state.pointer.x);
+      scene.rubber.setAttribute('y2', state.pointer.y);
     }
+    scene.empty.textContent = nodes.length ? '' : 'The canvas is empty. Choose “Add vertex” and click here, or load an example.';
+  }
 
-    svg.innerHTML = html;
-    svg.classList.toggle('editable', picture.editable);
+  function setPrism(parts, geo) {
+    parts.top.setAttribute('points', geo.topFace);
+    parts.rim.setAttribute('points', geo.topFace);
+    parts.left.setAttribute('points', geo.left);
+    parts.front.setAttribute('points', geo.front);
+    parts.right.setAttribute('points', geo.right);
+    for (const [el, e] of [[parts.shadow, geo.shadow], [parts.sheen, geo.sheen], [parts.halo, geo.halo]]) {
+      el.setAttribute('cx', e.cx);
+      el.setAttribute('cy', e.cy);
+      el.setAttribute('rx', e.rx);
+      el.setAttribute('ry', e.ry);
+    }
+    parts.name.setAttribute('y', geo.top);
+  }
+
+  // How long one step's motion lasts: most of the time between steps, within limits.
+  const motionTime = () => clamp(Number($('speed').value) * 0.55, 180, 650);
+
+  // Edge states that mean "the algorithm just used this edge", and the colour of their pulse.
+  const PULSE_COLOUR = {
+    considering: 'current', tree: 'visited', path: 'path', pathreverse: 'path', flow: 'flow', saturated: 'saturated',
+    cycle: 'cycle', back: 'cycle', path0: 'p0', path1: 'p1', path2: 'p2', path3: 'p3', path4: 'p4', path5: 'p5',
+  };
+  const DRAW_ON = new Set(['tree', 'path', 'cycle', 'flow', 'saturated', 'path0', 'path1', 'path2', 'path3', 'path4', 'path5']);
+  const POP = new Set(['current', 'path', 'cycle', 'frontier', 'cutside', 'path0', 'path1', 'path2', 'path3', 'path4', 'path5']);
+  const PROGRESS = { idle: 0, frontier: 1, current: 3, visited: 2, path: 2, cycle: 2, cutside: 1 };
+
+  function animateGraph(before, after) {
+    const time = motionTime();
+    after.edges.forEach((e, i) => {
+      const was = before.edges[i];
+      if (!was) return;
+      const parts = scene.edges[i];
+      if (was.state !== e.state && PULSE_COLOUR[e.state]) {
+        // Which way the pulse runs: along the edge, unless it is walked backwards or, on an
+        // undirected edge, the far end is the one the algorithm is working from.
+        const rank = v => PROGRESS[after.nodes[v].state] ?? 2;
+        let reverse = e.state === 'pathreverse';
+        if (!after.directed) reverse = rank(e.v) > rank(e.u);
+        pulse(parts.line, reverse, PULSE_COLOUR[e.state], time);
+        if (DRAW_ON.has(e.state)) drawOn(parts.line, reverse, time);
+      }
+      if (was.label !== e.label && e.label) pop(parts.pill, 1.25, time);
+    });
+    after.nodes.forEach((n, i) => {
+      const was = before.nodes[i];
+      if (!was) return;
+      const parts = scene.nodes[i];
+      if (was.state !== n.state) {
+        if (POP.has(n.state)) pop(parts.shape, 1.16, time);
+        if (n.state === 'current') ripple(parts.halo, time);
+      }
+      if (was.sub !== n.sub && n.sub) {
+        pop(parts.sub, 1.3, time);
+        countUp(parts.sub.lastChild, was.sub, n.sub, time);
+      }
+    });
+  }
+
+  // A glowing dot that travels along `path`.
+  function pulse(path, reverse, colour, time) {
+    const length = path.getTotalLength();
+    if (!length) return;
+    const dot = svgEl('circle', { class: 'pulse', r: 5.5 }, scene.layers.pulses);
+    dot.style.setProperty('--pulse', `var(--${colour})`);
+    const started = performance.now();
+    const frame = now => {
+      const t = Math.min(1, (now - started) / time);
+      const eased = 1 - Math.pow(1 - t, 3);
+      const point = path.getPointAtLength(length * (reverse ? 1 - eased : eased));
+      dot.setAttribute('cx', point.x);
+      dot.setAttribute('cy', point.y);
+      dot.setAttribute('opacity', t < 0.85 ? 1 : (1 - t) / 0.15);
+      if (t < 1 && dot.isConnected) requestAnimationFrame(frame);
+      else dot.remove();
+    };
+    requestAnimationFrame(frame);
+  }
+
+  // The edge's new colour grows along it from the end the pulse leaves.
+  function drawOn(path, reverse, time) {
+    const length = path.getTotalLength();
+    path.animate([
+      { strokeDasharray: `${length} ${length}`, strokeDashoffset: reverse ? -length : length },
+      { strokeDasharray: `${length} ${length}`, strokeDashoffset: 0 },
+    ], { duration: time, easing: 'cubic-bezier(.2,.7,.2,1)' });
+  }
+
+  function pop(element, scale, time) {
+    element.animate([
+      { transform: 'scale(1)' },
+      { transform: `scale(${scale})`, offset: 0.4 },
+      { transform: 'scale(1)' },
+    ], { duration: Math.max(260, time * 0.8), easing: 'cubic-bezier(.3,1.4,.5,1)' });
+  }
+
+  function ripple(halo, time) {
+    halo.animate([
+      { opacity: 0.8, transform: 'scale(0.7)' },
+      { opacity: 0, transform: 'scale(1.8)' },
+    ], { duration: Math.max(420, time * 1.2), easing: 'ease-out' });
+  }
+
+  // Count the last number in a label up (or down) to its new value, keeping the text around it:
+  // "d=∞" → "d=7", "d=4" → "d=7", "2+5.4=7.4" → "3+4.4=7.4". A run stops as soon as anything else
+  // writes the label (the next step, a step back, a jump), so it never overwrites a newer value.
+  const lastNumber = text => /(-?\d+(?:\.\d+)?)(?!.*\d)/.exec(text || '');
+  let countRuns = 0;
+  function countUp(text, from, to, time) {
+    const target = lastNumber(to);
+    if (!target) return;
+    const source = lastNumber(from);
+    const end = Number(target[1]);
+    const start = source ? Number(source[1]) : 0;
+    if (start === end) return;
+    const before = to.slice(0, target.index), after = to.slice(target.index + target[1].length);
+    const decimals = (target[1].split('.')[1] || '').length;
+    const run = String(++countRuns);
+    text.dataset.count = run;
+    let written = before + start.toFixed(decimals) + after; // start from the old value, no flash of the new one
+    text.textContent = written;
+    const began = performance.now();
+    const frame = now => {
+      if (!text.isConnected || text.dataset.count !== run || text.textContent !== written) return;
+      const t = Math.min(1, (now - began) / time);
+      const value = start + (end - start) * (1 - Math.pow(1 - t, 3));
+      written = t < 1 ? before + value.toFixed(decimals) + after : to;
+      text.textContent = written;
+      if (t < 1) requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  }
+
+  // ---- Board scene (N-queens)
+
+  function buildBoard(picture) {
+    svg.textContent = '';
+    const n = Math.round(Math.sqrt(picture.nodes.length));
+    const size = Math.floor((HEIGHT - 60) / n);
+    const left = (WIDTH - size * n) / 2;
+    const top = (HEIGHT - size * n) / 2 - 8;
+    const layer = svgEl('g', { class: 'board' }, svg);
+    scene.layers = { board: layer };
+    scene.squares = picture.nodes.map(node => {
+      const x = left + node.x * size, y = top + node.y * size;
+      const g = svgEl('g', {}, layer);
+      const title = svgEl('title', {}, g);
+      svgEl('rect', { x, y, width: size, height: size, rx: Math.min(6, size * 0.08) }, g);
+      const piece = svgEl('g', { class: 'piece' }, g);
+      const text = svgEl('text', { x: x + size / 2, y: y + size / 2 + size * 0.02, 'font-size': Math.round(size * 0.62) }, piece);
+      return { g, title, piece, text, shade: (node.x + node.y) % 2 ? 'dark' : 'light' };
+    });
+    for (let c = 0; c < n; c++) svgEl('text', { class: 'coord', x: left + (c + 0.5) * size, y: top + n * size + 16 }, layer).textContent = String.fromCharCode(97 + c);
+    for (let r = 0; r < n; r++) svgEl('text', { class: 'coord', x: left - 14, y: top + (r + 0.5) * size }, layer).textContent = String(n - r);
+    svgEl('rect', { class: 'frame', x: left, y: top, width: size * n, height: size * n, rx: 6 }, layer);
+  }
+
+  function updateBoard(picture) {
+    picture.nodes.forEach((node, i) => {
+      const square = scene.squares[i];
+      square.g.setAttribute('class', `square ${square.shade} n-${node.state}`);
+      square.title.textContent = node.label;
+      if (square.text.textContent !== (node.sub || '')) square.text.textContent = node.sub || '';
+    });
+  }
+
+  function animateBoard(before, after) {
+    const time = motionTime();
+    after.nodes.forEach((node, i) => {
+      const was = before.nodes[i];
+      if (!was) return;
+      const piece = scene.squares[i].piece;
+      if (!was.sub && node.sub) {
+        // A queen drops onto the square.
+        piece.animate([
+          { transform: 'translateY(-40px) scale(0.8)', opacity: 0 },
+          { transform: 'translateY(4px) scale(1.04)', opacity: 1, offset: 0.7 },
+          { transform: 'none', opacity: 1 },
+        ], { duration: Math.max(280, time), easing: 'cubic-bezier(.3,.9,.4,1)' });
+      } else if (was.state !== node.state && node.state === 'cycle' && node.sub) {
+        // A queen in conflict shakes.
+        piece.animate([
+          { transform: 'translateX(0)' }, { transform: 'translateX(-4px)' }, { transform: 'translateX(4px)' },
+          { transform: 'translateX(-3px)' }, { transform: 'translateX(0)' },
+        ], { duration: Math.max(260, time * 0.8) });
+      }
+    });
   }
 
   const HINTS = {
@@ -539,8 +832,8 @@
     for (const [name, text] of Object.entries(NODE_LEGEND)) {
       if (!nodeStates.has(name)) continue;
       const swatch = board
-        ? `<g class="square light n-${name}"><rect x="6" y="1" width="14" height="14"/></g>`
-        : `<g class="node n-${name}"><circle class="body" cx="13" cy="8" r="6.5"/></g>`;
+        ? `<g class="square light n-${name}"><rect x="6" y="1" width="14" height="14" rx="3"/></g>`
+        : `<g class="node n-${name}"><polygon class="front" points="5,8 21,8 21,11 13,15 5,11"/><polygon class="top" points="13,2 21,6 21,8 13,12 5,8 5,6"/></g>`;
       html += `<li><svg viewBox="0 0 26 16">${swatch}</svg>${escapeHtml(words.node[name] || text)}</li>`;
     }
     for (const [name, text] of Object.entries(EDGE_LEGEND)) {
@@ -563,15 +856,22 @@
     // Pseudocode comes from the core with the trace; before the first run there is none yet.
     const code = trace ? trace.pseudocode : pseudocodeFor(algo);
     $('pseudocode').innerHTML = code.length
-      ? code.map((line, i) => `<li class="${step && step.line === i ? 'active' : ''}">${escapeHtml(line)}</li>`).join('')
+      ? code.map((line, i) => `<li class="${step && step.line === i ? 'active' : ''}"><span>${escapeHtml(line)}</span></li>`).join('')
       : '<li>Run the simulation to see the pseudocode.</li>';
 
+    // Entries that were not in the same panel one step earlier slide in.
     const panels = step ? step.panels : [];
+    const before = step && state.step > 0 ? trace.steps[state.step - 1].panels : [];
+    const known = title => new Set(((before.find(p => p.title === title) || {}).items) || []);
     $('panelsCard').hidden = panels.length === 0;
-    $('panels').innerHTML = panels.map(panel =>
-      `<div class="panel"><h3>${escapeHtml(panel.title)}</h3><div class="chips">`
-      + (panel.items.length ? panel.items.map(item => `<span class="chip">${escapeHtml(item)}</span>`).join('') : '<span class="empty">empty</span>')
-      + '</div></div>').join('');
+    $('panels').innerHTML = panels.map(panel => {
+      const old = known(panel.title);
+      return `<div class="panel"><h3>${escapeHtml(panel.title)}</h3><div class="chips">`
+        + (panel.items.length
+          ? panel.items.map(item => `<span class="chip${state.animateNext && !old.has(item) ? ' enter' : ''}">${escapeHtml(item)}</span>`).join('')
+          : '<span class="empty">empty</span>')
+        + '</div></div>';
+    }).join('');
 
     const finished = trace && state.step === trace.steps.length - 1;
     $('resultCard').hidden = !finished || !trace.summary;
@@ -582,8 +882,17 @@
 
     const message = $('message');
     message.classList.toggle('idle', !step);
-    message.textContent = step ? step.msg
+    const text = step ? step.msg
       : 'Edit the graph or pick an example, then press “Run simulation”. Each step explains what the algorithm just did and why.';
+    if (message.textContent !== text) {
+      message.textContent = text;
+      message.classList.remove('fresh');
+      void message.offsetWidth; // restart the entrance animation
+      message.classList.add('fresh');
+    }
+    $('stepNo').textContent = trace ? `Step ${state.step + 1} of ${trace.steps.length}` : 'Ready';
+    $('stepLine').hidden = !(step && step.line >= 0);
+    $('stepLine').textContent = step && step.line >= 0 ? `line ${step.line + 1}` : '';
 
     const view = step ? trace.views[step.view] : null;
     $('viewTitle').hidden = !(trace && trace.views.length > 1);
@@ -593,15 +902,87 @@
   function renderPlayer() {
     const trace = state.trace;
     const last = trace ? trace.steps.length - 1 : 0;
-    for (const id of ['first', 'prev', 'play', 'next', 'last', 'scrub']) $(id).disabled = !trace;
+    for (const id of ['first', 'prev', 'play', 'next', 'last']) $(id).disabled = !trace;
     if (trace) {
       $('first').disabled = $('prev').disabled = state.step === 0;
       $('next').disabled = $('last').disabled = state.step === last;
     }
-    $('scrub').max = last;
-    $('scrub').value = state.step;
     $('counter').textContent = trace ? `${state.step + 1} / ${last + 1}` : '–';
     $('play').textContent = state.timer ? 'Pause' : (trace && state.step === last ? 'Replay' : 'Play');
+    // Before a run, the step card's Next button starts one.
+    $('stepBack').disabled = !trace || state.step === 0;
+    $('stepNext').disabled = !!trace && state.step === last;
+    $('stepNext').textContent = trace ? 'Next →' : 'Run →';
+    drawRibbon();
+  }
+
+  // ---- The ribbon: one bar per step, coloured by its pseudocode line ---------------------------
+
+  const ribbon = $('ribbon');
+  // The bars depend only on the trace, the size and the theme, so they are painted once onto an
+  // offscreen canvas; each step then copies it (dim, then bright up to the current step) and adds
+  // the marker.
+  const ribbonCache = { key: null, bars: null, marker: '', glow: '' };
+
+  function ribbonBars(trace, width, height) {
+    const theme = document.documentElement.dataset.theme;
+    const key = [trace.steps.length, width, height, theme].join('|');
+    if (ribbonCache.trace === trace && ribbonCache.key === key) return ribbonCache.bars;
+    const css = getComputedStyle(document.documentElement);
+    const colours = ['--p0', '--p2', '--p3', '--p1', '--p4', '--p5', '--frontier', '--visited'].map(v => css.getPropertyValue(v).trim());
+    const faint = css.getPropertyValue('--border-strong').trim();
+    const bars = document.createElement('canvas');
+    bars.width = width;
+    bars.height = height;
+    const ctx = bars.getContext('2d');
+    const bar = width / trace.steps.length;
+    trace.steps.forEach((step, i) => {
+      ctx.fillStyle = step.line >= 0 ? colours[step.line % colours.length] : faint;
+      const x = Math.floor(i * bar);
+      ctx.fillRect(x, height * 0.18, Math.max(1, Math.floor((i + 1) * bar) - x - (bar > 4 ? 1 : 0)), height * 0.64);
+    });
+    Object.assign(ribbonCache, {
+      trace, key, bars,
+      marker: css.getPropertyValue('--text').trim(),
+      glow: css.getPropertyValue('--accent').trim(),
+    });
+    return bars;
+  }
+
+  function drawRibbon() {
+    const box = ribbon.getBoundingClientRect();
+    if (!box.width) return;
+    const ratio = window.devicePixelRatio || 1;
+    const width = Math.round(box.width * ratio), height = Math.round(box.height * ratio);
+    if (ribbon.width !== width || ribbon.height !== height) { ribbon.width = width; ribbon.height = height; }
+    const ctx = ribbon.getContext('2d');
+    ctx.clearRect(0, 0, width, height);
+    const trace = state.trace;
+    const total = trace ? trace.steps.length : 0;
+    ribbon.setAttribute('aria-valuemax', String(Math.max(1, total)));
+    ribbon.setAttribute('aria-valuenow', String(trace ? state.step + 1 : 1));
+    if (!trace) return;
+    const bars = ribbonBars(trace, width, height);
+    const bar = width / total;
+    const done = Math.min(width, Math.floor((state.step + 1) * bar));
+    ctx.globalAlpha = 0.3;
+    ctx.drawImage(bars, 0, 0);
+    ctx.clearRect(0, 0, done, height);
+    ctx.globalAlpha = 0.95;
+    if (done > 0) ctx.drawImage(bars, 0, 0, done, height, 0, 0, done, height);
+    ctx.globalAlpha = 1;
+    const x = (state.step + 0.5) * bar;
+    ctx.fillStyle = ribbonCache.marker;
+    ctx.shadowColor = ribbonCache.glow;
+    ctx.shadowBlur = 8 * ratio;
+    ctx.fillRect(x - ratio, 0, 2 * ratio, height);
+    ctx.shadowBlur = 0;
+  }
+
+  function seekRibbon(event) {
+    if (!state.trace) return;
+    const box = ribbon.getBoundingClientRect();
+    manualStep(Math.floor((event.clientX - box.left) / box.width * state.trace.steps.length));
   }
 
   function renderControls() {
@@ -609,8 +990,14 @@
     const g = state.graph;
     const tracing = !!state.trace;
 
+    $('algoName').textContent = algo.name;
+    $('algoCategory').textContent = algo.category;
     $('algoDescription').textContent = algo.description;
     $('algoComplexity').textContent = algo.complexity;
+    for (const item of document.querySelectorAll('[data-algo]')) {
+      item.classList.toggle('active', item.dataset.algo === algo.id);
+      item.setAttribute('aria-current', item.dataset.algo === algo.id ? 'true' : 'false');
+    }
     $('directed').checked = g.directed;
     $('graphCard').hidden = !algo.usesGraph;
     renderDemoCard();
@@ -675,7 +1062,7 @@
     if (!pseudocodeCache.has(key)) {
       const probe = `algorithm ${algo.id}\ndirected 0\nsource 0\ntarget 1\n${options}size 1\n`
         + 'node 0 0 A\nnode 100 0 B\nnode 50 80 C\nedge 0 1 1\nedge 1 2 1\nedge 2 0 1\n';
-      const result = JSON.parse(state.core.ccall('algolab_run', 'string', ['string'], [probe]));
+      const result = JSON.parse(state.core.ccall('stepgraph_run', 'string', ['string'], [probe]));
       pseudocodeCache.set(key, result.pseudocode || []);
     }
     return pseudocodeCache.get(key);
@@ -688,7 +1075,7 @@
   const meanings = new WeakMap();
   function demoMeaning(trace) {
     const demo = state.demo;
-    const outcome = (window.ALGOLAB_OUTCOMES || {})[demo && demo.algo];
+    const outcome = (window.STEPGRAPH_OUTCOMES || {})[demo && demo.algo];
     if (!demo || demo.algo !== state.algo.id || !outcome) return '';
     if (!meanings.has(trace)) {
       let html = '';
@@ -703,7 +1090,7 @@
     return meanings.get(trace);
   }
 
-  const applications = () => window.ALGOLAB_APPLICATIONS || {};
+  const applications = () => window.STEPGRAPH_APPLICATIONS || {};
 
   function renderDemoCard() {
     const demo = state.demo;
@@ -729,8 +1116,8 @@
       + (ids.length < state.catalog.length ? '<span class="usesMore">More algorithms coming soon</span>' : '');
     const group = groups[state.usesAlgo];
     $('usesIntro').textContent = group ? group.intro : '';
-    $('usesGrid').innerHTML = group ? group.uses.map(use => `
-      <article class="card useCard">
+    $('usesGrid').innerHTML = group ? group.uses.map((use, i) => `
+      <article class="card useCard" style="--i:${i}">
         <p class="demoField">${escapeHtml(use.field)}</p>
         <h3>${escapeHtml(use.title)}</h3>
         <p>${escapeHtml(use.summary)}</p>
@@ -747,7 +1134,6 @@
     const algo = state.catalog.find(a => a.id === algoId);
     if (!use || !algo) return;
     state.algo = algo;
-    $('algo').value = algoId;
     state.options = {};
     for (const option of algo.options) state.options[option.key] = option.choices[0].id;
     Object.assign(state.options, use.options || {});
@@ -783,10 +1169,13 @@
 
   function goTo(index) {
     if (!state.trace) return;
-    state.step = clamp(index, 0, state.trace.steps.length - 1);
-    renderGraph();
+    const next = clamp(index, 0, state.trace.steps.length - 1);
+    state.animateNext = next === state.step + 1;
+    state.step = next;
+    renderGraph(state.animateNext);
     renderSide();
     renderPlayer();
+    state.animateNext = false;
   }
 
   function stopPlaying() {
@@ -834,14 +1223,23 @@
     }
     // Show the example that suits the algorithm, unless the user is working on a graph of their own.
     if (!state.edited) {
-      loadSample(window.ALGOLAB_DEFAULT_SAMPLE[id] || 'basic');
+      loadSample(window.STEPGRAPH_DEFAULT_SAMPLE[id] || 'basic');
     } else {
       graphChanged(false);
     }
   }
 
   function bind() {
-    $('algo').addEventListener('change', event => selectAlgorithm(event.target.value));
+    $('algoList').addEventListener('click', event => {
+      const item = event.target.closest('[data-algo]');
+      if (item && item.dataset.algo !== state.algo.id) selectAlgorithm(item.dataset.algo);
+    });
+    $('theme').addEventListener('click', () => {
+      const theme = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+      document.documentElement.dataset.theme = theme;
+      try { localStorage.setItem('stepgraph-theme', theme); } catch (error) { /* private mode */ }
+      drawRibbon();
+    });
     $('sample').addEventListener('change', event => {
       const id = event.target.value;
       if (id === 'demo' && state.demo) startDemo(state.demo.algo, state.demo.use.id);
@@ -910,7 +1308,19 @@
     $('next').addEventListener('click', () => manualStep(state.step + 1));
     $('last').addEventListener('click', () => manualStep(Infinity));
     $('play').addEventListener('click', togglePlaying);
-    $('scrub').addEventListener('input', event => manualStep(Number(event.target.value)));
+    $('stepBack').addEventListener('click', () => manualStep(state.step - 1));
+    $('stepNext').addEventListener('click', () => (state.trace ? manualStep(state.step + 1) : runSimulation()));
+    ribbon.addEventListener('pointerdown', event => {
+      if (!state.trace) return;
+      ribbon.setPointerCapture(event.pointerId);
+      seekRibbon(event);
+    });
+    ribbon.addEventListener('pointermove', event => { if (ribbon.hasPointerCapture(event.pointerId)) seekRibbon(event); });
+    ribbon.addEventListener('keydown', event => {
+      if (event.key === 'Home') { manualStep(0); event.preventDefault(); }
+      if (event.key === 'End') { manualStep(Infinity); event.preventDefault(); }
+    });
+    new ResizeObserver(() => drawRibbon()).observe(ribbon);
     $('speed').addEventListener('change', () => { if (state.timer) startPlaying(); });
 
     document.addEventListener('keydown', event => {
@@ -929,27 +1339,27 @@
   }
 
   async function start() {
-    if (window.ALGOLAB_MISSING || typeof createAlgoLab !== 'function') {
+    if (window.STEPGRAPH_MISSING || typeof createStepgraph !== 'function') {
       fatal('<b>The C++ core has not been built yet.</b> Build it with Emscripten: '
         + '<code>emcmake cmake -S . -B build/wasm</code> then <code>cmake --build build/wasm</code>. '
-        + 'That creates <code>web/wasm/algolab.js</code>; reload this page afterwards.');
+        + 'That creates <code>web/wasm/stepgraph.js</code>; reload this page afterwards.');
       return;
     }
     try {
-      state.core = await createAlgoLab();
-      state.catalog = JSON.parse(state.core.ccall('algolab_catalog', 'string', [], []));
+      state.core = await createStepgraph();
+      state.catalog = JSON.parse(state.core.ccall('stepgraph_catalog', 'string', [], []));
     } catch (error) {
       fatal('<b>The C++ core failed to load.</b> ' + escapeHtml(error && error.message ? error.message : error));
       return;
     }
 
     const categories = [...new Set(state.catalog.map(a => a.category))];
-    $('algo').innerHTML = categories.map(category =>
-      `<optgroup label="${escapeHtml(category)}">`
-      + state.catalog.filter(a => a.category === category).map(a => `<option value="${a.id}">${escapeHtml(a.name)}</option>`).join('')
-      + '</optgroup>').join('');
+    $('algoList').innerHTML = categories.map(category =>
+      `<p class="algoGroup">${escapeHtml(category)}</p>`
+      + state.catalog.filter(a => a.category === category)
+        .map(a => `<button type="button" class="algoItem" data-algo="${a.id}">${escapeHtml(a.name)}</button>`).join('')).join('');
     $('sample').innerHTML = '<option value="">Custom graph</option>'
-      + window.ALGOLAB_SAMPLES.map(s => `<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('');
+      + window.STEPGRAPH_SAMPLES.map(s => `<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('');
 
     bind();
     selectAlgorithm(state.catalog[0].id);

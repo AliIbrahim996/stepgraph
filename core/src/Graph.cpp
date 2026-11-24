@@ -1,13 +1,13 @@
 //! @copyright 2022-2026 Ali Ibrahim. Licensed under the MIT License (see LICENSE).
 //! @author Ali Ibrahim
 
-#include "algolab/Graph.h"
+#include "stepgraph/Graph.h"
 
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
 
-namespace algolab
+namespace stepgraph
 {
 	int Graph::addNode(const std::string& label, double x, double y)
 	{

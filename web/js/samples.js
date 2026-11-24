@@ -3,7 +3,7 @@
 // nodes: [label, x, y] on a 900 x 520 canvas      edges: [from, to, weight]
 // "geometric: true" derives each weight from the edge's length on the canvas, which makes the
 // straight-line heuristic of A* admissible.
-window.ALGOLAB_SAMPLES = [
+window.STEPGRAPH_SAMPLES = [
   {
     id: 'basic',
     name: 'Small undirected graph',
@@ -108,6 +108,6 @@ function completeGraph(n) {
 }
 
 // The example that shows each algorithm at its most instructive.
-window.ALGOLAB_DEFAULT_SAMPLE = {
+window.STEPGRAPH_DEFAULT_SAMPLE = {
   bfs: 'basic', dfs: 'basic', cycle: 'cycle', dijkstra: 'map', astar: 'map', greedy: 'trap', maxflow: 'flow', vdp: 'hub', tsp: 'cities',
 };

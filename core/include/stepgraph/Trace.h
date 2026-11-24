@@ -5,8 +5,8 @@
 //! vertex, label that edge, show this queue) and takes a snapshot at each moment worth showing.
 //! The finished list of snapshots is serialised to JSON, which the web page plays back.
 
-#ifndef ALGOLAB_TRACE_H
-#define ALGOLAB_TRACE_H
+#ifndef STEPGRAPH_TRACE_H
+#define STEPGRAPH_TRACE_H
 
 #include <map>
 #include <string>
@@ -15,7 +15,7 @@
 
 #include "Graph.h"
 
-namespace algolab
+namespace stepgraph
 {
 	//! How a vertex is drawn in one step. Keep in sync with the name table in Trace.cpp.
 	enum class NodeState : int
@@ -236,4 +236,4 @@ namespace algolab
 	//! @returns the text in double quotes, with quotes, backslashes and control characters escaped.
 	std::string jsonString(const std::string& text);
 }
-#endif // !ALGOLAB_TRACE_H
+#endif // !STEPGRAPH_TRACE_H

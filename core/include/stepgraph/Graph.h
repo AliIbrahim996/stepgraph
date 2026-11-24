@@ -4,13 +4,13 @@
 //! The graph model shared by every algorithm: vertices with canvas positions, weighted edges,
 //! and adjacency lists built from them.
 
-#ifndef ALGOLAB_GRAPH_H
-#define ALGOLAB_GRAPH_H
+#ifndef STEPGRAPH_GRAPH_H
+#define STEPGRAPH_GRAPH_H
 
 #include <string>
 #include <vector>
 
-namespace algolab
+namespace stepgraph
 {
 	//! A vertex with a display label and a position on the canvas.
 	//! The position is also what the geometric heuristics (A*, greedy) measure.
@@ -95,4 +95,4 @@ namespace algolab
 	//! @returns "3", "2.5", or the infinity sign for an infinite value.
 	std::string formatNumber(double value);
 }
-#endif // !ALGOLAB_GRAPH_H
+#endif // !STEPGRAPH_GRAPH_H

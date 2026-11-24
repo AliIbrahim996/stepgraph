@@ -1,11 +1,11 @@
 //! @copyright 2022-2026 Ali Ibrahim. Licensed under the MIT License (see LICENSE).
 //! @author Ali Ibrahim
 
-#include "algolab/Trace.h"
+#include "stepgraph/Trace.h"
 
 #include <cstdio>
 
-namespace algolab
+namespace stepgraph
 {
 	namespace
 	{

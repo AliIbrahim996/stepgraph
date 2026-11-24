@@ -7,7 +7,7 @@
 
 #include <emscripten/emscripten.h>
 
-#include "algolab/Algorithms.h"
+#include "stepgraph/Algorithms.h"
 
 namespace
 {
@@ -17,16 +17,16 @@ namespace
 extern "C"
 {
 	//! JSON list of the available algorithms.
-	EMSCRIPTEN_KEEPALIVE const char* algolab_catalog()
+	EMSCRIPTEN_KEEPALIVE const char* stepgraph_catalog()
 	{
-		buffer = algolab::catalogJson();
+		buffer = stepgraph::catalogJson();
 		return buffer.c_str();
 	}
 
 	//! Run a simulation described in the line-based request format and return its trace as JSON.
-	EMSCRIPTEN_KEEPALIVE const char* algolab_run(const char* request)
+	EMSCRIPTEN_KEEPALIVE const char* stepgraph_run(const char* request)
 	{
-		buffer = algolab::runFromText(request ? request : "");
+		buffer = stepgraph::runFromText(request ? request : "");
 		return buffer.c_str();
 	}
 }

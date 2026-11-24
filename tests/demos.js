@@ -9,8 +9,8 @@ const root = path.join(__dirname, '..');
 global.window = {};
 require(path.join(root, 'web/js/request.js'));
 require(path.join(root, 'web/js/applications.js'));
-const createAlgoLab = require(path.join(root, 'web/wasm/algolab.js'));
-const { graphFromSample, requestText, DEFAULT_SCALE } = window.ALGOLAB_REQUEST;
+const createStepgraph = require(path.join(root, 'web/wasm/stepgraph.js'));
+const { graphFromSample, requestText, DEFAULT_SCALE } = window.STEPGRAPH_REQUEST;
 
 // For each demo: values the outcome must have, and text the explanation must contain.
 const EXPECTED = {
@@ -74,7 +74,7 @@ function demoRequest(algorithm, use, { options = {}, edit } = {}) {
   };
 }
 
-createAlgoLab().then(core => {
+createStepgraph().then(core => {
   let checks = 0, failures = 0;
   const check = (ok, what) => {
     checks++;
@@ -84,9 +84,9 @@ createAlgoLab().then(core => {
 
   // Run one demo (or variant) and check its outcome and explanation.
   function runCase(name, algorithm, use, setup, expect, says = [], lacks = []) {
-    const outcome = window.ALGOLAB_OUTCOMES[algorithm];
+    const outcome = window.STEPGRAPH_OUTCOMES[algorithm];
     const request = demoRequest(algorithm, use, setup);
-    const run = overrides => JSON.parse(core.ccall('algolab_run', 'string', ['string'], [request(overrides).text]));
+    const run = overrides => JSON.parse(core.ccall('stepgraph_run', 'string', ['string'], [request(overrides).text]));
     const trace = run({});
     check(!trace.error, `${name}: ${trace.error}`);
     if (trace.error || !outcome) return;
@@ -98,8 +98,8 @@ createAlgoLab().then(core => {
     for (const phrase of lacks) check(!text.includes(phrase), `${name}: explanation should not say "${phrase}": ${text}`);
   }
 
-  for (const [algorithm, group] of Object.entries(window.ALGOLAB_APPLICATIONS)) {
-    check(typeof window.ALGOLAB_OUTCOMES[algorithm] === 'function', `${algorithm}: no ALGOLAB_OUTCOMES entry`);
+  for (const [algorithm, group] of Object.entries(window.STEPGRAPH_APPLICATIONS)) {
+    check(typeof window.STEPGRAPH_OUTCOMES[algorithm] === 'function', `${algorithm}: no STEPGRAPH_OUTCOMES entry`);
     for (const use of group.uses) {
       const name = `${algorithm}/${use.id}`;
       for (const field of ['field', 'title', 'summary', 'story']) check(!!use[field], `${name}: missing ${field}`);
@@ -112,7 +112,7 @@ createAlgoLab().then(core => {
   }
 
   for (const variant of VARIANTS) {
-    const use = window.ALGOLAB_APPLICATIONS[variant.algorithm].uses.find(u => u.id === variant.use);
+    const use = window.STEPGRAPH_APPLICATIONS[variant.algorithm].uses.find(u => u.id === variant.use);
     runCase(`${variant.algorithm}/${variant.use} (edited)`, variant.algorithm, use, variant, variant.expect, variant.says, variant.lacks);
   }
 
