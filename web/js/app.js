@@ -83,6 +83,16 @@
     if (result.steps.length > 1) startPlaying();
   }
 
+  // On phones the Run button sits below the canvas, so after a run bring the canvas back into view,
+  // just under the sticky header.
+  const phoneLayout = window.matchMedia('(max-width: 800px)');
+  function scrollToStage() {
+    const header = document.querySelector('.top');
+    const top = document.querySelector('.stage').getBoundingClientRect().top + window.scrollY
+      - (header ? header.offsetHeight : 0) - 8;
+    window.scrollTo({ top: Math.max(0, top), behavior: reducedMotion.matches ? 'auto' : 'smooth' });
+  }
+
   function clearTrace() {
     stopPlaying();
     state.trace = null;
@@ -1265,7 +1275,10 @@
       for (const e of g.edges) e.w = lengthWeight(g.nodes[e.u], g.nodes[e.v]);
       graphChanged();
     });
-    $('run').addEventListener('click', runSimulation);
+    $('run').addEventListener('click', () => {
+      runSimulation();
+      if (state.trace && phoneLayout.matches) scrollToStage();
+    });
 
     const followHash = () => showView(location.hash === '#uses' ? 'uses' : 'simulator');
     window.addEventListener('hashchange', followHash);
