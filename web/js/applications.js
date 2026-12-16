@@ -180,6 +180,26 @@
     closed: ['d2-e2', 'd3-e3', 'd4-e4', 'd5-e5', 'f1-f2', 'g1-g2'],
   });
 
+  // ---- How each demo looks: 3D models drawn by models.js instead of the plain vertex prisms.
+  // look.nodes maps a vertex label (or '*' for any other) to a model kind, or { kind, ...options };
+  // look.source / look.target override the model at the run's source and target. look.edges is the
+  // edge style (road, pipe, corridor, lane, path, link; edges touching a beacon are always links).
+  // Max-flow demos send look.tokens along every edge that carries flow; A* demos move
+  // look.traveller along the route once it is found. look.scenery: [kind, x, y, options] drawn
+  // behind the graph. Labels, not indexes, pick the models, so editing the graph keeps them right.
+  const cell = name => [100 + (name.charCodeAt(0) - 97) * 100, 60 + (Number(name.slice(1)) - 1) * 100];
+  const between = (a, b) => { const p = cell(a), q = cell(b); return [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; };
+  const BEACONS = labels => Object.fromEntries(labels.map(l => [l, 'beacon']));
+  const named = (labels, kind, extra = () => ({})) => Object.fromEntries(labels.map((l, i) => [l, { kind, ...extra(l, i) }]));
+
+  const CITY_BLOCKS = [];
+  for (let c = 0; c < 7; c++) {
+    for (let r = 0; r < 4; r++) {
+      CITY_BLOCKS.push(['block', 150 + c * 100, 110 + r * 100,
+        { h: 0.9 + ((c * 7 + r * 3) % 5) * 0.32, mat: (c + r) % 3 ? 'wall2' : 'glasstower', tree: (c * 5 + r) % 4 === 0 }]);
+    }
+  }
+
   // Sports elimination: wins so far, and the best record PHI can still reach.
   const WINS = { ATL: 83, NY: 78, MTL: 77 };
   const PHI_BEST = 83;
@@ -206,6 +226,7 @@
             + 'Max flow finds the best way to spread the traffic over the roads, and the minimum cut shows the bottleneck.',
           key: [['Port', 'container port (source)'], ['J1–J4', 'road junctions'], ['Hub', 'distribution hub (sink)']],
           tryThis: 'Click the label of a road outside the cut, raise its capacity and run again: the answer does not change. Now raise a cut road.',
+          look: { nodes: { Port: 'port', Hub: 'warehouse', '*': 'junction' }, edges: 'road', tokens: 'truck' },
           graph: {
             directed: true, source: 0, target: 5,
             nodes: [['Port', 90, 260], ['J1', 310, 120], ['J2', 310, 400], ['J3', 580, 120], ['J4', 580, 400], ['Hub', 810, 260]],
@@ -233,6 +254,7 @@
             + 'Watch how max flow undoes that choice: an augmenting path walks backwards along Ann→Dev and moves Ann to QA.',
           key: [['Ann, Bob, Cat, Dan', 'applicants'], ['Dev, QA, Ops, UX', 'open positions'], ['S / T', 'added source and sink']],
           tryThis: 'Delete the edge Cat→Ops and run again: one job must now stay empty, and the result says which one.',
+          look: { nodes: { ...BEACONS(['S', 'T']), ...named(['Ann', 'Bob', 'Cat', 'Dan'], 'person', (l, i) => ({ shirt: ['red', 'blue', 'go', 'amber'][i] })), ...named(['Dev', 'QA', 'Ops', 'UX'], 'desk') }, edges: 'link', tokens: 'spark' },
           graph: {
             directed: true, source: 0, target: 9,
             nodes: [['S', 80, 260], ['Ann', 320, 80], ['Bob', 320, 200], ['Cat', 320, 320], ['Dan', 320, 440],
@@ -264,6 +286,7 @@
           key: [['P1–P6', 'pixels, left to right'], ['Obj', 'object terminal (source)'], ['Bg', 'background terminal (sink)']],
           keyHtml: strip(PIXELS),
           tryThis: 'Lower the neighbour capacities between P1, P2 and P3 to 1 and run again: P2 is now labelled by its own brightness.',
+          look: { nodes: { ...BEACONS(['Obj', 'Bg']), ...named(PIXELS.map((_, i) => `P${i + 1}`), 'pixel', (l, i) => ({ shade: PIXELS[i] })) }, edges: 'link' },
           graph: {
             directed: true, source: 0, target: 7,
             nodes: [['Obj', 450, 55], ...PIXELS.map((_, i) => [`P${i + 1}`, 140 + i * 124, 260]), ['Bg', 450, 465]],
@@ -302,6 +325,7 @@
           key: [['All', 'everyone in the building (super source)'], ['F1–F3', 'floors'], ['StA, StB', 'staircases'],
             ['ExN, ExS', 'north and south exits'], ['Safe', 'assembly point (super sink)']],
           tryThis: 'Raise the south exit (ExS→Safe) from 15 to 25 and run again. How much faster is the evacuation, and what is the new bottleneck?',
+          look: { nodes: { All: 'beacon', F1: 'floor', F2: 'floor', F3: 'floor', StA: 'stairs', StB: 'stairs', ExN: 'exit', ExS: 'exit', Safe: 'flag' }, edges: 'corridor', tokens: 'runner' },
           graph: {
             directed: true, source: 0, target: 8,
             nodes: [['All', 70, 260], ['F3', 250, 90], ['F2', 250, 260], ['F1', 250, 430], ['StA', 480, 150], ['StB', 480, 320],
@@ -332,6 +356,7 @@
             + 'The AI feature earns 6 but needs GPUs (cost 9). Shared costs make the choice hard to see by hand.',
           key: [['Web, App, AI', 'projects'], ['Srv, Lic, GPU', 'resources: server, licence, GPUs'], ['S / T', 'added source and sink'], ['99', 'stands for "unlimited"']],
           tryThis: 'Lower the GPU cost (GPU→T) to 4 and run again: the AI feature joins the plan.',
+          look: { nodes: { ...BEACONS(['S', 'T']), Web: { kind: 'project', accent: 'blue' }, App: { kind: 'project', accent: 'go' }, AI: { kind: 'project', accent: 'c3' }, Srv: 'server', Lic: 'licence', GPU: 'gpu' }, edges: 'link', tokens: 'coin' },
           graph: {
             directed: true, source: 0, target: 7,
             nodes: [['S', 80, 260], ['Web', 330, 110], ['App', 330, 260], ['AI', 330, 410], ['Srv', 600, 110], ['Lic', 600, 260], ['GPU', 600, 410], ['T', 830, 260]],
@@ -364,6 +389,7 @@
             + 'The same model plans power grids, with line capacities instead of pipes.',
           key: [['Res', 'reservoir (source)'], ['P1, P2', 'pumping stations'], ['Tnk', 'storage tank'], ['DA, DB, DC', 'districts'], ['Use', 'all consumers (super sink)']],
           tryThis: 'Raise the pipe P2→DC to 15 and run again: does every district get its water now?',
+          look: { nodes: { Res: 'reservoir', P1: 'pump', P2: 'pump', Tnk: 'watertower', DA: 'houses', DB: 'houses', DC: 'houses', Use: 'beacon' }, edges: 'pipe', tokens: 'drop' },
           graph: {
             directed: true, source: 0, target: 7,
             nodes: [['Res', 80, 260], ['P1', 280, 140], ['P2', 280, 380], ['Tnk', 480, 260], ['DA', 680, 110], ['DB', 680, 260], ['DC', 680, 410], ['Use', 850, 260]],
@@ -395,6 +421,7 @@
             + 'Atlanta and New York still play each other 6 times, and Atlanta and Montreal once. Someone has to win those games.',
           key: [['A-N, A-M', 'remaining games: Atlanta–New York (6), Atlanta–Montreal (1)'], ['ATL, NY, MTL', 'the other teams'], ['S / T', 'added source and sink']],
           tryThis: 'Lower the Atlanta–New York games (S→A-N) from 6 to 5 and run again: Philadelphia is alive again.',
+          look: { nodes: { ...BEACONS(['S', 'T']), 'A-N': 'scoreboard', 'A-M': 'scoreboard', ATL: { kind: 'pennant', colour: 'red' }, NY: { kind: 'pennant', colour: 'blue' }, MTL: { kind: 'pennant', colour: 'c3' } }, edges: 'link', tokens: 'spark' },
           graph: {
             directed: true, source: 0, target: 6,
             nodes: [['S', 80, 260], ['A-N', 310, 170], ['A-M', 310, 350], ['ATL', 570, 260], ['NY', 570, 110], ['MTL', 570, 410], ['T', 830, 260]],
@@ -437,6 +464,7 @@
             + 'Unlike one-to-one matching, a crew can take several flights, set by its capacity from the source.',
           key: [['Ana, Ben, Cy', 'crews'], ['F1–F5', 'today\'s flights'], ['S / T', 'added source and sink']],
           tryThis: 'Certify Ben for F5: add an edge Ben→F5 with capacity 1 and run again.',
+          look: { nodes: { ...BEACONS(['S', 'T']), ...named(['Ana', 'Ben', 'Cy'], 'pilot'), ...named(['F1', 'F2', 'F3', 'F4', 'F5'], 'plane') }, edges: 'link', tokens: 'spark' },
           graph: {
             directed: true, source: 0, target: 9,
             nodes: [['S', 80, 260], ['Ana', 320, 120], ['Ben', 320, 290], ['Cy', 320, 420],
@@ -477,6 +505,13 @@
           key: [['Home, Work', 'start and destination'], ['Other labels', 'junctions, named after a nearby place (library, station, university, …)'], ['Weights', 'road length in km']],
           tryThis: 'Change the heuristic to "None" (that is Dijkstra) and run again: same route, but look how much more of the town gets explored.',
           options: { heuristic: 'euclidean' },
+          look: {
+            nodes: { Home: 'home', Work: 'office', Fort: { kind: 'building', h: 1.0, w: 1.3, mat: 'stone' }, Lake: 'pond', Gym: { kind: 'building', h: 0.7, w: 1.5 },
+              Zoo: 'park', Farm: 'barn', Pier: 'pond', Lib: { kind: 'building', h: 1.1, mat: 'wall' }, Mall: { kind: 'building', h: 0.8, w: 1.6, mat: 'wall' },
+              Stn: { kind: 'building', h: 0.9, mat: 'roof2' }, Univ: { kind: 'building', h: 1.5 }, Hosp: { kind: 'building', h: 1.3, mat: 'wall' },
+              Bank: { kind: 'building', h: 1.7, w: 1.0, mat: 'glasstower' }, Mkt: 'houses', Park: 'park' },
+            edges: 'road', traveller: { kind: 'car', paint: 'blue' },
+          },
           graph: {
             directed: false, geometric: true, source: 0, target: 15,
             nodes: [['Home', 330, 290], ['Fort', 190, 220], ['Lake', 170, 440], ['Gym', 280, 100], ['Zoo', 70, 110], ['Farm', 60, 330],
@@ -508,6 +543,7 @@
           key: [['a1 … h5', 'tiles: column letter, row number'], ['Gaps', 'walls fill columns d (rows 1–4) and f (rows 2–5)'], ['Weights', 'one step = 1']],
           tryThis: 'Delete tile d5 to close the gap in the first wall and run again: the treasure becomes unreachable, and A* has to prove it by searching everything.',
           options: { heuristic: 'manhattan', scale: 100 },
+          look: { nodes: { '*': 'tile' }, source: 'start', target: 'chest', edges: 'path', traveller: 'hero', scenery: ['d1', 'd2', 'd3', 'd4', 'f2', 'f3', 'f4', 'f5'].map(n => ['wall', ...cell(n), { w: 3.4, d: 3.2, h: 1.5 }]) },
           graph: { directed: false, source: GAME.at('a3'), target: GAME.at('h3'), nodes: GAME.nodes, edges: GAME.edges },
           explain(o) {
             if (!o.found) return '<p>The treasure cannot be reached: A* explored every tile it could get to before giving up. '
@@ -531,6 +567,7 @@
           key: [['a1 … h5', 'floor spots: column letter, row number'], ['Missing spots', 'shelves in rows 2 and 4'], ['Weight 4', 'busy aisle b3–c3–d3']],
           tryThis: 'Set the two busy edges (b3–c3, c3–d3) back to 1 and run again: the robot takes the middle aisle.',
           options: { heuristic: 'manhattan', scale: 100 },
+          look: { nodes: { '*': 'tile' }, source: 'dock', target: 'station', edges: 'lane', traveller: 'robot', scenery: [...['b2', 'c2', 'd2', 'f2', 'g2', 'b4', 'c4', 'd4', 'f4', 'g4'].map(n => ['shelf', ...cell(n), { w: 4.6 }]), ['forklift', 235, 232, { front: true }]] },
           graph: { directed: false, source: WAREHOUSE.at('a3'), target: WAREHOUSE.at('h3'), nodes: WAREHOUSE.nodes, edges: WAREHOUSE.edges },
           explain(o) {
             if (!o.found) return '<p>The packing station cannot be reached.</p>';
@@ -555,8 +592,9 @@
           story: 'From the entrance three corridors branch off. The middle one heads straight for the exit and looks perfect to the heuristic, '
             + 'but it ends at a wall just before the exit. The real ways out go around the top or the bottom.',
           key: [['In, Out', 'entrance and exit'], ['A–K', 'junctions'], ['F', 'the dead end next to the exit']],
-          tryThis: 'Add an edge from F to Out and run again: the tempting corridor becomes the way out.',
+          tryThis: 'Knock through the wall: add an edge from F to Out and run again. The tempting corridor becomes the way out.',
           options: { heuristic: 'euclidean' },
+          look: { nodes: { In: 'door', Out: { kind: 'door', open: true }, '*': 'tile' }, edges: 'corridor', traveller: 'walker', scenery: [['wall', 752, 262, { w: 0.8, d: 3.4, h: 1.7 }]] },
           graph: {
             directed: false, geometric: true, source: 0, target: 12,
             nodes: [['In', 70, 260], ['A', 200, 260], ['B', 200, 100], ['C', 200, 420], ['D', 380, 260], ['E', 540, 260], ['F', 690, 260],
@@ -590,6 +628,7 @@
           key: [['a1 … h5', 'corners: avenue letter, street number'], ['Missing edges', 'streets closed for roadworks'], ['Weights', 'one block = 1']],
           tryThis: 'Change the heuristic to "Straight line" and run again: the drive is still 13 blocks, but A* expands more corners, because the straight line underestimates more.',
           options: { heuristic: 'manhattan', scale: 100 },
+          look: { nodes: { '*': 'crossing' }, source: 'pickup', target: 'dropoff', edges: 'road', traveller: { kind: 'car', paint: 'amber', taxi: true }, scenery: [...CITY_BLOCKS, ...['d2-e2', 'd3-e3', 'd4-e4', 'd5-e5', 'f1-f2', 'g1-g2'].map(s => ['cone', ...between(...s.split('-')), {}])] },
           graph: { directed: false, source: TAXI.at('a5'), target: TAXI.at('h3'), nodes: TAXI.nodes, edges: TAXI.edges },
           explain(o) {
             if (!o.found) return '<p>The drop-off cannot be reached with these streets closed.</p>';
@@ -617,6 +656,7 @@
           key: [['Farm, City', 'start and destination'], ['Town', 'country road through town'], ['On, Off', 'motorway junctions'], ['Weights', 'minutes']],
           tryThis: 'Change the heuristic to "None" (Dijkstra) and run again: the motorway route is found. A heuristic must never overestimate the real cost.',
           options: { heuristic: 'euclidean' },
+          look: { nodes: { Farm: 'barn', Town: 'houses', City: 'city', On: 'sign', Off: 'sign' }, edges: 'road', traveller: { kind: 'car', paint: 'red' } },
           graph: {
             directed: false, source: 0, target: 2,
             nodes: [['Farm', 100, 260], ['Town', 450, 190], ['City', 800, 260], ['On', 160, 450], ['Off', 740, 450]],

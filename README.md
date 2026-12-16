@@ -45,7 +45,10 @@ edge weight to its length on the canvas, which makes the straight-line heuristic
 ## Real-world uses
 
 The **Real-world uses** tab shows where an algorithm is used outside the classroom, each with a
-demo that loads into the simulator and runs.
+demo that loads into the simulator and runs. Each demo draws the scenario as small 3D models
+(a port and road junctions, pumps and houses, shelves and a robot, …) on plates that keep the
+algorithm's state colours. In the max-flow demos, trucks, water drops or people move along every
+edge that carries flow. In the A* demos, a car, hero or robot drives the route once it is found.
 
 **Maximum flow:**
 
@@ -113,6 +116,7 @@ tests/tests.cpp         dependency-free tests of the algorithm results
 tests/demos.js          runs every real-world demo through the wasm build (node tests/demos.js)
 web/                    the page: index.html, style.css, js/app.js, js/samples.js,
                         js/applications.js (the real-world uses and their demos),
+                        js/models.js (the 3D models the demos are drawn with),
                         js/request.js (request text, shared with tests/demos.js)
 ```
 
@@ -162,6 +166,13 @@ text, how the problem maps onto the graph, a graph in the same format as `sample
 `outcome` comes from `STEPGRAPH_OUTCOMES[algorithm](trace, run)`, which reads the trace (and may use `run` to
 run the same graph with another algorithm for comparison); the first demos for a
 new algorithm need an entry there too. Add the expected answer to `tests/demos.js`.
+
+A demo's `look` says how it is drawn: which model each vertex label gets (`'*'` for the rest, and
+`source` / `target` for the run's endpoints), the edge style (`road`, `pipe`, `corridor`, `lane`,
+`path` or `link`), the `tokens` that run along edges with flow or the `traveller` that drives the
+found route, and `scenery` drawn behind the graph. Models are keyed by label, so they stay right
+when the graph is edited; a vertex the user adds gets the `'*'` model, or a plain prism if the look
+has none. The models themselves are in `web/js/models.js`.
 
 ## License
 

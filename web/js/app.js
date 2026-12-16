@@ -408,6 +408,7 @@
     const mid = { x: 0.25 * start.x + 0.5 * control.x + 0.25 * end.x, y: 0.25 * start.y + 0.5 * control.y + 0.25 * end.y };
     return {
       path: `M${start.x},${start.y} Q${control.x},${control.y} ${end.x},${end.y}`,
+      full: `M${a.x},${a.y} Q${control.x},${control.y} ${b.x},${b.y}`,
       head,
       label: { x: mid.x + px * (bend ? 12 : 0), y: mid.y + py * (bend ? 12 : 0) },
     };
@@ -451,8 +452,22 @@
     group.style.display = text ? '' : 'none';
   }
 
+  // The real-world demo whose 3D look applies to the graph on screen, or null.
+  function activeLook() {
+    const demo = state.demo;
+    return demo && demo.algo === state.algo.id && demo.use.look ? demo.use : null;
+  }
+
   // What to draw right now: the graph being edited, or one step of the simulation.
   function currentPicture() {
+    const picture = basicPicture();
+    const use = picture.layout === 'graph' ? activeLook() : null;
+    picture.look = use ? use.look : null;
+    if (use) picture.key = `look-${use.id}-${picture.key}`;
+    return picture;
+  }
+
+  function basicPicture() {
     const g = state.graph;
     if (!state.trace && !state.algo.usesGraph) {
       // An empty board of the chosen size until the puzzle is run.
@@ -505,6 +520,8 @@
     const fresh = scene.key !== picture.key || scene.trace !== state.trace;
     if (fresh) (picture.layout === 'board' ? buildBoard : buildGraph)(picture);
     (picture.layout === 'board' ? updateBoard : updateGraph)(picture);
+    if (picture.layout === 'board') stopAmbient();
+    else updateAmbient(picture);
     if (animate && !fresh && previous && !reducedMotion.matches) {
       (picture.layout === 'board' ? animateBoard : animateGraph)(previous, picture);
     }
@@ -519,17 +536,24 @@
   function buildGraph(picture) {
     svg.textContent = '';
     const layers = {
+      scenery: svgEl('g', { class: 'scenery' }, svg),
       edges: svgEl('g', { class: 'edges' }, svg),
+      tokens: svgEl('g', { class: 'tokens' }, svg),
       pulses: svgEl('g', { class: 'pulses' }, svg),
       nodes: svgEl('g', { class: 'nodes' }, svg),
+      actors: svgEl('g', { class: 'actors' }, svg),
       overlay: svgEl('g', { class: 'overlay' }, svg),
     };
     scene.layers = layers;
     scene.r = 0;
+    scene.sceneryU = 0;
+    stopAmbient();
     scene.edges = picture.edges.map((e, i) => {
       const g = svgEl('g', { 'data-edge': i }, layers.edges);
       const parts = {
         g,
+        bed: svgEl('path', { class: 'bed' }, g),
+        mark: svgEl('path', { class: 'mark' }, g),
         glow: svgEl('path', { class: 'glow' }, g),
         hit: svgEl('path', { class: 'hit' }, g),
         line: svgEl('path', { class: 'line' }, g),
@@ -554,6 +578,7 @@
         top: svgEl('polygon', { class: 'top' }, shape),
         sheen: svgEl('ellipse', { class: 'sheen' }, shape),
         rim: svgEl('polygon', { class: 'rim' }, shape),
+        model: svgEl('g', { class: 'model' }, shape),
         name: svgEl('text', { class: 'name' }, shape),
         sub: svgEl('g', { class: 'sub' }, g),
         role: svgEl('g', { class: 'role' }, g),
@@ -580,17 +605,26 @@
     if (radius !== scene.r) {
       scene.r = radius;
       scene.geometry = prismGeometry(radius * 1.22);
-      for (const parts of scene.nodes) setPrism(parts, scene.geometry);
+      for (const parts of scene.nodes) {
+        parts.modelKey = null;
+        setPrism(parts, scene.geometry);
+      }
     }
     const geo = scene.geometry;
+    const look = picture.look;
+    const unit = geo.r * MODEL_SCALE; // screen pixels per model unit
+    const specs = nodes.map((n, i) => (look ? modelSpec(look, n, i, picture) : null));
+    if (look && look.scenery && scene.sceneryU !== geo.r * SCENERY_SCALE) drawScenery(look.scenery, geo.r * SCENERY_SCALE);
 
     const pairs = new Set(edges.map(e => e.u + '>' + e.v));
     edges.forEach((e, i) => {
       const parts = scene.edges[i];
       const twin = picture.directed && pairs.has(e.v + '>' + e.u);
       const shape = edgeShape(nodes[e.u], nodes[e.v], geo.r * 0.92, picture.directed, twin ? 26 : 0);
-      parts.g.setAttribute('class', `edge e-${e.state}`);
+      const style = look ? edgeStyle(look, specs[e.u], specs[e.v]) : '';
+      parts.g.setAttribute('class', `edge e-${e.state}${style ? ' styled style-' + style : ''}`);
       for (const path of [parts.glow, parts.hit, parts.line]) path.setAttribute('d', shape.path);
+      if (style) for (const path of [parts.bed, parts.mark]) path.setAttribute('d', shape.full);
       parts.head.setAttribute('points', shape.head);
       parts.head.style.display = shape.head ? '' : 'none';
       setPill(parts.pill, e.label || '', shape.label.x, shape.label.y);
@@ -600,13 +634,28 @@
       const parts = scene.nodes[i];
       const pending = picture.editable && state.pendingFrom === i ? ' pending' : '';
       const role = i === picture.source ? 'S' : i === picture.target ? 'T' : '';
-      parts.g.setAttribute('class', `node n-${n.state}${pending}`);
+      const spec = specs[i];
+      parts.g.setAttribute('class', `node n-${n.state}${pending}${spec ? ' modelled' : ''}`);
       parts.g.setAttribute('transform', `translate(${n.x},${n.y})`);
       parts.title.textContent = n.label + (role === 'S' ? ' (source)' : role === 'T' ? ' (target)' : '');
       if (parts.name.textContent !== n.label) parts.name.textContent = n.label;
-      parts.name.setAttribute('font-size', n.label.length > 3 ? 10.5 : radius >= 18 ? 15 : 12);
-      setPill(parts.sub, n.sub || '', 0, geo.top - geo.ry - 13);
-      setPill(parts.role, role, geo.r * 0.95, geo.top - geo.ry * 0.95, 9);
+      const modelKey = spec ? JSON.stringify(spec) + unit : '';
+      if (parts.modelKey !== modelKey) {
+        parts.modelKey = modelKey;
+        parts.model.textContent = '';
+        setPrism(parts, geo);
+        if (spec) setModel(parts, spec, unit);
+      }
+      if (spec) {
+        const top = -parts.modelHeight * unit + MODEL_LIFT * unit;
+        parts.name.setAttribute('font-size', 10.5);
+        setPill(parts.sub, n.sub || '', 0, top - 14);
+        setPill(parts.role, role, unit * 1.45, Math.min(top, -unit * 0.4), 9);
+      } else {
+        parts.name.setAttribute('font-size', n.label.length > 3 ? 10.5 : radius >= 18 ? 15 : 12);
+        setPill(parts.sub, n.sub || '', 0, geo.top - geo.ry - 13);
+        setPill(parts.role, role, geo.r * 0.95, geo.top - geo.ry * 0.95, 9);
+      }
     });
 
     const pending = picture.editable && state.tool === 'edge' && state.pendingFrom !== null && state.pointer && nodes[state.pendingFrom];
@@ -634,6 +683,205 @@
       el.setAttribute('ry', e.ry);
     }
     parts.name.setAttribute('y', geo.top);
+  }
+
+  // ---- Real-world demo models (models.js)
+
+  const MODELS = window.STEPGRAPH_MODELS;
+  const MODEL_LIFT = 0.3; // models sit a little below the vertex point, so their mass is centred on it
+  const MODEL_SCALE = 0.95;  // model units per vertex radius
+  const SCENERY_SCALE = 0.72; // scenery is sized to map cells, which do not grow with the vertices
+
+  // The model for vertex `i` under a demo look, as { kind, ...options }, or null for a plain prism.
+  // A vertex the user adds gets the look's '*' model, or a prism when the look has none.
+  function modelSpec(look, node, i, picture) {
+    const byRole = i === picture.source ? look.source : i === picture.target ? look.target : null;
+    const raw = byRole || look.nodes[node.label] || look.nodes['*'];
+    const spec = typeof raw === 'string' ? { kind: raw } : raw;
+    return spec && MODELS && MODELS.has(spec.kind) ? spec : null;
+  }
+
+  // Edges to or from a beacon (an added source or sink, not a real place) are drawn as plain links.
+  function edgeStyle(look, a, b) {
+    if ((a && a.kind === 'beacon') || (b && b.kind === 'beacon')) return 'link';
+    return look.edges || 'link';
+  }
+
+  function setModel(parts, spec, unit) {
+    const { kind, ...options } = spec;
+    parts.model.setAttribute('transform', `translate(0,${MODEL_LIFT * unit})`);
+    parts.modelHeight = MODELS.draw(parts.model, kind, unit, options).height;
+    // The ripple and the name follow the plate instead of the prism.
+    parts.halo.setAttribute('cx', 0);
+    parts.halo.setAttribute('cy', MODEL_LIFT * unit);
+    parts.halo.setAttribute('rx', unit * 1.7);
+    parts.halo.setAttribute('ry', unit * 0.95);
+    parts.name.setAttribute('y', MODEL_LIFT * unit + unit * 0.75 + 11);
+  }
+
+  // Props behind the graph; one with { front: true } stands in front of it (the warehouse forklift).
+  function drawScenery(items, unit) {
+    scene.layers.scenery.textContent = '';
+    for (const prop of scene.layers.actors.querySelectorAll('.prop')) prop.remove();
+    scene.sceneryU = unit;
+    for (const [kind, x, y, options = {}] of [...items].sort((a, b) => a[2] - b[2])) {
+      if (!MODELS || !MODELS.has(kind)) continue;
+      const layer = options.front ? scene.layers.actors : scene.layers.scenery;
+      const g = svgEl('g', { class: 'prop', transform: `translate(${x},${y + unit * 0.4})` }, layer);
+      MODELS.draw(g, kind, unit, options);
+    }
+  }
+
+  // ---- Things that keep moving in a demo: tokens along the edges that carry flow (max flow) and
+  // the traveller that drives the route once A* has found it. One animation loop serves them all;
+  // it is rebuilt from the picture on every render and stops when there is nothing to move, when
+  // the scene is rebuilt, or when the simulator is not on screen.
+
+  const ambient = { items: [], running: false, templates: new Map() };
+
+  function stopAmbient() {
+    ambient.items = [];
+    ambient.templates.clear();
+    if (scene.traveller) scene.traveller.remove();
+    scene.traveller = null;
+  }
+
+  function actorTemplate(spec, unit) {
+    const { kind, ...options } = typeof spec === 'string' ? { kind: spec } : spec;
+    const key = JSON.stringify([kind, options, unit]);
+    if (!ambient.templates.has(key)) {
+      const g = document.createElementNS(SVGNS, 'g');
+      if (MODELS && MODELS.has(kind)) MODELS.draw(g, kind, unit, options);
+      ambient.templates.set(key, g);
+    }
+    return ambient.templates.get(key).cloneNode(true);
+  }
+
+  // The flow on an edge from its label: "f/c" on a directed edge, "f/c A→B" on an undirected one,
+  // where A→B is the way the flow runs. `reverse`: it runs from the edge's v to its u.
+  function flowOf(edge, nodes) {
+    const match = /^(-?[\d.]+)\/([\d.]+)(?: (.+)→(.+))?$/.exec(edge.label || '');
+    if (!match) return { flow: 0, reverse: false };
+    const reverse = match[3] !== undefined && match[3] === nodes[edge.v].label && match[4] === nodes[edge.u].label;
+    return { flow: Math.max(0, Number(match[1])), reverse };
+  }
+
+  function updateAmbient(picture) {
+    const layers = scene.layers;
+    const look = picture.look;
+    const items = [];
+    const unit = scene.geometry ? scene.geometry.r * MODEL_SCALE : 24;
+    if (look && look.tokens && !reducedMotion.matches) {
+      const flowing = picture.edges.map(e => flowOf(e, picture.nodes));
+      const flows = flowing.map(f => f.flow);
+      const most = Math.max(0, ...flows);
+      scene.edges.forEach((parts, i) => {
+        // Up to three tokens per edge, in proportion to its flow; a flow of 1 gets one token.
+        const count = flows[i] > 0 ? clamp(Math.ceil(flows[i] / Math.max(1, most / 3)), 1, 3) : 0;
+        parts.tokens = parts.tokens || [];
+        while (parts.tokens.length > count) parts.tokens.pop().remove();
+        while (parts.tokens.length < count) {
+          const token = actorTemplate(look.tokens, unit * 0.5);
+          token.setAttribute('class', 'token');
+          layers.tokens.appendChild(token);
+          parts.tokens.push(token);
+        }
+        parts.tokens.forEach((token, k) => items.push({ token, path: parts.line, offset: k / count, reverse: flowing[i].reverse }));
+      });
+    } else {
+      for (const parts of scene.edges) for (const token of parts.tokens || []) token.remove();
+      for (const parts of scene.edges) parts.tokens = [];
+    }
+
+    const route = look && look.traveller ? travellerRoute(picture) : null;
+    if (route) {
+      if (!scene.traveller || scene.travellerFor !== look) {
+        if (scene.traveller) scene.traveller.remove();
+        scene.traveller = actorTemplate(look.traveller, unit * 0.7);
+        scene.traveller.setAttribute('class', 'traveller');
+        scene.travellerFor = look;
+        layers.actors.appendChild(scene.traveller);
+      }
+      const traveller = { traveller: scene.traveller, points: route, started: performance.now() };
+      if (route.length < 2 || reducedMotion.matches) placeActor(scene.traveller, route[route.length - 1], route[route.length - 2] || null);
+      else items.push(traveller);
+    } else if (scene.traveller) {
+      scene.traveller.remove();
+      scene.traveller = null;
+    }
+
+    ambient.items = items;
+    if (items.length && !ambient.running) {
+      ambient.running = true;
+      requestAnimationFrame(tickAmbient);
+    }
+  }
+
+  // The route as points from the source: the whole path once every edge of it is marked as the
+  // path, otherwise just the source (the traveller waits there while the algorithm searches).
+  function travellerRoute(picture) {
+    const { nodes, edges, source, target } = picture;
+    if (source < 0 || !nodes[source]) return null;
+    const next = new Map();
+    for (const e of edges) {
+      if (e.state !== 'path') continue;
+      next.set(e.u, [...(next.get(e.u) || []), e.v]);
+      if (!picture.directed) next.set(e.v, [...(next.get(e.v) || []), e.u]);
+    }
+    const order = [source];
+    const seen = new Set(order);
+    while (order[order.length - 1] !== target) {
+      const step = (next.get(order[order.length - 1]) || []).find(v => !seen.has(v));
+      if (step === undefined) break;
+      seen.add(step);
+      order.push(step);
+    }
+    if (order[order.length - 1] !== target) return [nodes[source]];
+    return order.map(i => nodes[i]);
+  }
+
+  function placeActor(el, point, from) {
+    const facing = from && point.x < from.x ? -1 : 1;
+    el.setAttribute('transform', `translate(${point.x.toFixed(1)},${(point.y + 4).toFixed(1)}) scale(${facing},1)`);
+  }
+
+  const TOKEN_SPEED = 46;     // canvas units per second
+  const TRAVELLER_SPEED = 120;
+  function tickAmbient(now) {
+    const items = ambient.items;
+    if (!items.length || $('simulatorView').hidden || !svg.isConnected) {
+      ambient.running = false;
+      return;
+    }
+    for (const item of items) {
+      if (item.token) {
+        if (!item.token.isConnected) continue;
+        const length = item.path.getTotalLength();
+        if (!length) continue;
+        const run = ((now / 1000) * TOKEN_SPEED / length + item.offset) % 1;
+        const at = item.reverse ? 1 - run : run;
+        const point = item.path.getPointAtLength(at * length);
+        const ahead = item.path.getPointAtLength(clamp(at * length + (item.reverse ? -2 : 2), 0, length));
+        placeActor(item.token, point, { x: point.x - (ahead.x - point.x), y: point.y });
+        // Fade out at both ends and while passing the capacity label in the middle.
+        const gap = Math.min(at, 1 - at, Math.abs(at - 0.5) - 0.06);
+        item.token.style.opacity = clamp(gap / 0.06, 0, 1).toFixed(2);
+      } else if (item.traveller && item.traveller.isConnected) {
+        const points = item.points;
+        if (!item.lengths) {
+          item.lengths = points.slice(1).map((p, k) => distance(points[k], p));
+          item.total = item.lengths.reduce((a, b) => a + b, 0);
+        }
+        const travel = item.total / TRAVELLER_SPEED * 1000, rest = 900;
+        let along = ((now - item.started) % (travel + rest)) / travel;
+        along = Math.min(1, along) * item.total;
+        let k = 0;
+        while (k < item.lengths.length - 1 && along > item.lengths[k]) along -= item.lengths[k++];
+        const a = points[k], b = points[k + 1], t = item.lengths[k] ? Math.min(1, along / item.lengths[k]) : 1;
+        placeActor(item.traveller, { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t }, a);
+      }
+    }
+    requestAnimationFrame(tickAmbient);
   }
 
   // How long one step's motion lasts: most of the time between steps, within limits.
@@ -1172,6 +1420,8 @@
       stopPlaying();
       renderPlayer();
       renderUses();
+    } else if (state.core) {
+      renderGraph(); // restarts the demo's moving tokens, which stop while the view is hidden
     }
   }
 

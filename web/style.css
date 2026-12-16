@@ -577,6 +577,96 @@ kbd { font: 12px ui-monospace, Consolas, monospace; border: 1px solid var(--bord
 @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @keyframes chipIn { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: none; } }
 
+/* ---- Real-world demo models (models.js). Faces are shaded from one material colour (--m). */
+:root {
+  --mat-wall: #dfe6f0;
+  --mat-wall2: #a9b8cf;
+  --mat-glasstower: #7aa7d9;
+  --mat-roof: #e2725b;
+  --mat-roof2: #5b7fd6;
+  --mat-dark: #2b3547;
+  --mat-metal: #93a1b5;
+  --mat-glass: #9be3ff;
+  --mat-wood: #b9845a;
+  --mat-paper: #f4f6fa;
+  --mat-ink: #8592a8;
+  --mat-gold: #f6c343;
+  --mat-skin: #f2c9a5;
+  --mat-water: #3cb7f0;
+  --mat-tank: #9fb7d4;
+  --mat-pipe: #7f8ea5;
+  --mat-stone: #78869b;
+  --mat-shelf: #4f5d73;
+  --mat-cardboard: #d3a26e;
+  --mat-board: #1f7a4d;
+  --mat-leaf: #4cc77a;
+  --mat-green: #1f9d63;
+  --mat-go: #34d399;
+  --mat-red: #f26d6d;
+  --mat-blue: #5b9cf5;
+  --mat-amber: #f5b83d;
+  --mat-orange: #f8893c;
+  --mat-navy: #34497e;
+  --mat-sign: #2f6fd1;
+  --mat-robot: #f0f3f8;
+  --mat-c1: #f3833d;
+  --mat-c2: #2fc4d8;
+  --mat-c3: #a68bf5;
+  --mat-road: #2a3242;
+  --mat-pavement: #39455a;
+  --road: #273041;
+  --road-edge: #3a465c;
+  --road-mark: #e9edf3;
+  --pipe: #6b7a91;
+  --pipe-shine: #c9d4e3;
+  --corridor: rgba(203, 213, 225, 0.13);
+  --lane: #f5b83d;
+}
+:root[data-theme="light"] {
+  --mat-road: #8b95a6;
+  --mat-pavement: #cfd7e3;
+  --mat-wall: #d5dde9;
+  --road: #9aa4b5;
+  --road-edge: #b9c2d0;
+  --road-mark: #ffffff;
+  --corridor: rgba(100, 116, 139, 0.16);
+}
+
+.mf { fill: var(--m); transition: fill .4s ease; }
+.mf.mt { fill: var(--m); }
+.mf.ml { fill: color-mix(in srgb, var(--m) 80%, #000); }
+.mf.mr { fill: color-mix(in srgb, var(--m) 62%, #000); }
+.mf.mp { fill: var(--m); opacity: 0.92; }
+.mf.shine { fill: #fff; opacity: 0.35; }
+.scenery, .tokens, .actors { pointer-events: none; }
+.node.modelled :is(.left, .front, .right, .top, .rim, .sheen, .shadow) { display: none; }
+.node.modelled .shape { transform-origin: 50% 85%; }
+.node.modelled text.name {
+  fill: var(--text);
+  stroke: var(--stage);
+  stroke-width: 3.5px;
+  paint-order: stroke;
+  font-weight: 700;
+}
+.scenery .prop { opacity: 0.96; }
+
+/* Edge styles: a bed (asphalt, pipe, corridor) under the state-coloured line. */
+.edge .bed, .edge .mark { fill: none; display: none; pointer-events: none; stroke-linecap: round; }
+.style-road .bed { display: inline; stroke: var(--road); stroke-width: 15; }
+.style-road .mark { display: inline; stroke: var(--road-mark); stroke-width: 1.4; stroke-dasharray: 7 8; opacity: 0.7; }
+.style-pipe .bed { display: inline; stroke: var(--pipe); stroke-width: 11; }
+.style-pipe .mark { display: inline; stroke: var(--pipe-shine); stroke-width: 2.5; opacity: 0.55; transform: translateY(-2.5px); }
+.style-corridor .bed { display: inline; stroke: var(--corridor); stroke-width: 22; }
+.style-path .bed { display: inline; stroke: var(--corridor); stroke-width: 16; }
+.style-lane .bed { display: inline; stroke: var(--corridor); stroke-width: 16; }
+.style-lane .mark { display: inline; stroke: var(--lane); stroke-width: 1.4; stroke-dasharray: 3 7; opacity: 0.8; }
+.styled.e-idle .line { opacity: 0.45; }
+.style-road.e-idle .line, .style-pipe.e-idle .line { opacity: 0; }
+
+/* Moving tokens and travellers */
+.tokens .token { --c: var(--flow); filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.45)); }
+.actors .traveller { --c: var(--path); filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.45)); }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
