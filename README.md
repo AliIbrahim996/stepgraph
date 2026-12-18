@@ -13,6 +13,20 @@ town where breadth-first search finds the way and a car drives it; the simulator
 `web/app.html`. Old links to the simulator's tabs or to a shared scenario are forwarded there.
 Stepgraph is made by Tech with Ali (@techWithAli) and uses its brand colours and fonts.
 
+### Search and answer engines (SEO, AEO, GEO)
+
+`web/learn/` has one static page per algorithm that reads fine without JavaScript: a direct
+answer first, when to use it, the steps, the pseudocode the simulator runs, real-world uses and a
+FAQ, with `LearningResource`, `FAQPage` and `BreadcrumbList` structured data. The landing page
+carries `WebSite`, `WebApplication` and `FAQPage` data and a visible FAQ; every page has a
+canonical URL and social cards (`web/og.png`). `web/sitemap.xml`, `web/robots.txt` (every
+crawler, AI ones included, is allowed) and `web/llms.txt` are there for crawlers.
+
+These files are generated: edit `tools/learn-content.js` (the words) or `tools/site.json` (the
+site address, FAQ and description) and run `node tools/build-site.js` (needs the wasm build). CI
+fails when they are out of date. For a custom domain, change `url` in `tools/site.json` and rerun.
+`tools/cards/` holds the pages the social card and touch icon were rendered from.
+
 This repository started as a solver for the vertex-disjoint path problem. That solver is still
 here, now as one of ten simulations.
 
@@ -70,7 +84,7 @@ Draw your own real-world scenario and run any graph algorithm on it:
   so a demo is a quick starting point.
 
 The scenario you work on (once you place an object, pick a look or a model, or rename a vertex) is kept in
-this browser and comes back after a reload; "My saved scenario" in the Example menu brings it back
+this browser; the simulator opens on a clean example, and "My saved scenario" in the Example menu brings it back
 after you try another graph. Trying an example, a demo or Random does not replace it, and neither
 does opening a file or a link until you change what you opened. **Download** saves the scenario as
 a JSON file, **Open file** loads one, and **Share link** copies a link that opens it. The scenario travels in

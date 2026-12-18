@@ -1,0 +1,28 @@
+# Stepgraph
+
+> Watch graph algorithms think, step by step. Draw a graph or a whole town, run BFS, DFS, Dijkstra, A*, max flow, N-queens or the travelling salesman, and follow every decision with its pseudocode line. Free, in the browser, powered by C++ compiled to WebAssembly.
+
+Stepgraph is made by Tech with Ali (@techWithAli). Every algorithm is implemented in C++17, compiled to WebAssembly, and recorded as a trace of steps that the page plays back with the matching pseudocode line and a plain-language explanation. Users can also build real-world scenarios from 3D objects (roads, warehouses, pipes, people) and run any graph algorithm on them.
+
+## Learn: one page per algorithm
+
+- [Breadth-first search (BFS)](https://aliibrahim996.github.io/stepgraph/learn/breadth-first-search/): Breadth-first search (BFS) explores a graph in rings around a starting vertex: first every vertex one edge away, then every vertex two edges away, and so on.
+- [Depth-first search (DFS)](https://aliibrahim996.github.io/stepgraph/learn/depth-first-search/): Depth-first search (DFS) explores a graph by following one path as deep as it can go, then backing up to the most recent vertex with an unexplored edge.
+- [Cycle detection](https://aliibrahim996.github.io/stepgraph/learn/cycle-detection/): To detect a cycle in a directed graph, run depth-first search and colour each vertex white (unvisited), grey (on the current path) or black (finished).
+- [Dijkstra's algorithm](https://aliibrahim996.github.io/stepgraph/learn/dijkstra/): Dijkstra's algorithm finds the shortest paths from one vertex to all others in a graph whose edge weights are not negative.
+- [A* search](https://aliibrahim996.github.io/stepgraph/learn/a-star-search/): A* search finds the shortest path from a start to a goal by expanding the vertex with the smallest f = g + h, where g is the cost so far and h is an estimate of the cost still to go.
+- [Greedy best-first search](https://aliibrahim996.github.io/stepgraph/learn/greedy-best-first-search/): Greedy best-first search always expands the vertex whose heuristic estimate to the goal is smallest, ignoring how much the path has cost so far.
+- [Maximum flow](https://aliibrahim996.github.io/stepgraph/learn/maximum-flow/): The maximum flow problem asks how much can be sent from a source to a sink through a network whose edges have capacities.
+- [Vertex-disjoint paths](https://aliibrahim996.github.io/stepgraph/learn/vertex-disjoint-paths/): Vertex-disjoint paths are routes between two vertices that share no vertex except their ends.
+- [Eight queens (backtracking)](https://aliibrahim996.github.io/stepgraph/learn/eight-queens-backtracking/): The eight queens puzzle asks you to place eight queens on a chessboard so that no two attack each other.
+- [Travelling salesman problem (TSP)](https://aliibrahim996.github.io/stepgraph/learn/travelling-salesman-problem/): The travelling salesman problem (TSP) asks for the shortest tour that visits every city exactly once and returns to the start.
+
+## Use it
+
+- [Simulator](https://aliibrahim996.github.io/stepgraph/app.html): draw a graph or a scenario and run any algorithm step by step.
+- [Real-world uses](https://aliibrahim996.github.io/stepgraph/app.html#uses): demos for maximum flow (logistics, matching, image segmentation, evacuation, project selection, water networks, sports elimination, crew scheduling) and A* (navigation, games, warehouse robots, mazes, taxis, misleading heuristics).
+
+## Facts
+
+- Free, no sign-up, nothing to install; runs in any modern browser.
+- Algorithms: Breadth-first search (BFS), Depth-first search (DFS), Cycle detection, Dijkstra's algorithm, A* search, Greedy best-first search, Maximum flow, Vertex-disjoint paths, Eight queens (backtracking), Travelling salesman problem (TSP).

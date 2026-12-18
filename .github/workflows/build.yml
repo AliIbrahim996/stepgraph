@@ -37,6 +37,8 @@ jobs:
           ctest --test-dir build/wasm --output-on-failure
       - name: Check the real-world demos
         run: node tests/demos.js
+      - name: Check the Learn pages, sitemap and structured data are up to date
+        run: node tools/build-site.js --check
       - uses: actions/upload-pages-artifact@v3
         with:
           path: web

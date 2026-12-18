@@ -1,0 +1,42 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+  @font-face { font-family: 'Bricolage Grotesque'; font-weight: 800; src: url(../../web/fonts/bricolage-grotesque-800-latin.woff2); }
+  @font-face { font-family: 'JetBrains Mono'; font-weight: 100 800; src: url(../../web/fonts/jetbrains-mono-latin.woff2); }
+  @font-face { font-family: 'IBM Plex Sans'; font-weight: 100 700; src: url(../../web/fonts/ibm-plex-sans-latin.woff2); }
+  html, body { margin: 0; width: 1200px; height: 630px; background: #121317; overflow: hidden; }
+  body { position: relative; font-family: 'IBM Plex Sans'; color: #eef2f8;
+    background-image: radial-gradient(circle at 1px 1px, rgba(238,242,248,.07) 1.4px, transparent 1.8px); background-size: 26px 26px; }
+  .eyebrow { position: absolute; left: 72px; top: 64px; font: 600 22px 'JetBrains Mono'; letter-spacing: .16em; color: #f2a541; text-transform: uppercase; }
+  h1 { position: absolute; left: 72px; top: 110px; margin: 0; font: 800 88px/1.02 'Bricolage Grotesque'; letter-spacing: -0.04em; width: 640px; }
+  .mark { background: #f2a541; color: #121317; padding: 0 .12em; }
+  p { position: absolute; left: 72px; top: 440px; margin: 0; width: 600px; font-size: 26px; line-height: 1.4; color: #9aa3b2; }
+  .foot { position: absolute; left: 72px; bottom: 52px; font: 600 20px 'JetBrains Mono'; color: #eef2f8; }
+  .foot b { color: #f2a541; }
+  svg { position: absolute; right: 40px; top: 60px; width: 500px; height: 500px; }
+</style></head>
+<body>
+  <div class="eyebrow">Tech with Ali · Stepgraph</div>
+  <h1>Watch algorithms <span class="mark">think</span>.</h1>
+  <p>BFS, DFS, Dijkstra, A*, max flow and more, step by step, free in your browser.</p>
+  <div class="foot">Stepgraph by <b>Tech with Ali</b> · @techWithAli</div>
+  <svg viewBox="0 0 500 500">
+    <g stroke-linecap="round">
+      <g stroke="#3a3e47" stroke-width="26">
+        <line x1="90" y1="330" x2="220" y2="250"/><line x1="90" y1="330" x2="210" y2="420"/><line x1="220" y1="250" x2="360" y2="320"/>
+        <line x1="210" y1="420" x2="360" y2="320"/><line x1="220" y1="250" x2="330" y2="130"/><line x1="330" y1="130" x2="440" y2="210"/><line x1="360" y1="320" x2="440" y2="210"/>
+      </g>
+      <g stroke-width="9"><line x1="90" y1="330" x2="220" y2="250" stroke="#38bdf8"/><line x1="220" y1="250" x2="360" y2="320" stroke="#38bdf8"/>
+        <line x1="220" y1="250" x2="330" y2="130" stroke="#5fb89a"/><line x1="90" y1="330" x2="210" y2="420" stroke="#5fb89a"/></g>
+    </g>
+    <g>
+      <!-- isometric plates: top, left, right faces -->
+      <g transform="translate(90,330)"><path d="M0-18 32 0 0 18-32 0Z" fill="#38bdf8"/><path d="M-32 0 0 18 0 28-32 10Z" fill="#2384b0"/><path d="M32 0 0 18 0 28 32 10Z" fill="#1b6a8e"/></g>
+      <g transform="translate(220,250)"><path d="M0-18 32 0 0 18-32 0Z" fill="#38bdf8"/><path d="M-32 0 0 18 0 28-32 10Z" fill="#2384b0"/><path d="M32 0 0 18 0 28 32 10Z" fill="#1b6a8e"/></g>
+      <g transform="translate(360,320)"><path d="M0-18 32 0 0 18-32 0Z" fill="#38bdf8"/><path d="M-32 0 0 18 0 28-32 10Z" fill="#2384b0"/><path d="M32 0 0 18 0 28 32 10Z" fill="#1b6a8e"/></g>
+      <g transform="translate(210,420)"><path d="M0-18 32 0 0 18-32 0Z" fill="#5fb89a"/><path d="M-32 0 0 18 0 28-32 10Z" fill="#45907a"/><path d="M32 0 0 18 0 28 32 10Z" fill="#387564"/></g>
+      <g transform="translate(330,130)"><path d="M0-18 32 0 0 18-32 0Z" fill="#fde047"/><path d="M-32 0 0 18 0 28-32 10Z" fill="#c9ad2c"/><path d="M32 0 0 18 0 28 32 10Z" fill="#a38b22"/></g>
+      <g transform="translate(440,210)"><path d="M0-18 32 0 0 18-32 0Z" fill="#f2a541"/><path d="M-32 0 0 18 0 28-32 10Z" fill="#c2802f"/><path d="M32 0 0 18 0 28 32 10Z" fill="#9a6526"/></g>
+    </g>
+  </svg>
+</body></html>

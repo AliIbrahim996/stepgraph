@@ -228,55 +228,27 @@
     }
   }
 
-  // ---- The algorithm grid
-
-  const ALGORITHMS = [
-    ['Traversal', 'Breadth-first search', 'Explores in rings around the source; finds the path with the fewest edges.', 'O(V + E)'],
-    ['Traversal', 'Depth-first search', 'Goes as deep as it can, then backs up: the heart of backtracking.', 'O(V + E)'],
-    ['Traversal', 'Cycle detection', 'Finds a loop by spotting an edge back to a vertex still being explored.', 'O(V + E)'],
-    ['Shortest path', 'Dijkstra', 'Always settles the closest unsettled vertex next. Needs non-negative weights.', 'O((V + E) log V)'],
-    ['Shortest path', 'A* search', 'Dijkstra with a sense of direction: a heuristic pulls it towards the goal.', 'heuristic-dependent'],
-    ['Shortest path', 'Greedy best-first', 'Chases whatever looks closest to the goal; fast, but can be fooled.', 'heuristic-dependent'],
-    ['Network flow', 'Maximum flow', 'Pushes as much as the network can carry, then proves it with a minimum cut.', 'O(V E²)'],
-    ['Network flow', 'Vertex-disjoint paths', 'Routes that never share a junction, found by splitting every vertex in two.', 'O(V E)'],
-    ['Combinatorial', 'Eight queens', 'Backtracking on a board: place, check, undo, try the next square.', 'exponential'],
-    ['Combinatorial', 'Travelling salesman', 'The shortest tour through every city, with pruning to skip hopeless tours.', 'O(n!) worst case'],
-  ];
+  // ---- The algorithm grid: static links to the Learn pages (written by tools/build-site.js);
+  // here they only get a staggered fade-in.
 
   function fillAlgorithms() {
-    const grid = $('algoGrid');
-    ALGORITHMS.forEach(([category, name, text, cost], i) => {
-      const card = document.createElement('article');
-      card.className = 'algoCard reveal';
+    document.querySelectorAll('#algoGrid .algoCard').forEach((card, i) => {
+      card.classList.add('reveal');
       card.style.setProperty('--d', `${(i % 5) * 70}ms`);
-      const parts = [['p', 'algoCat', category], ['h3', '', name], ['p', '', text], ['p', 'algoCost', cost]];
-      for (const [tag, cls, value] of parts) {
-        const node = document.createElement(tag);
-        if (cls) node.className = cls;
-        node.textContent = value;
-        card.appendChild(node);
-      }
-      grid.appendChild(card);
     });
   }
 
   // ---- The band of demos
 
-  const DEMOS = ['Driving directions across town', 'Freight through roads', 'Building evacuation', 'Applicants to jobs', 'Warehouse robot',
-    'Image segmentation', 'Water distribution', 'Getting out of a maze', 'Project selection', 'Sports elimination', 'Taxi with roadworks',
-    'Airline crews', 'A game character around walls', 'When the heuristic lies'];
-
+  // The chips are links to each demo (written by tools/build-site.js). A second, hidden copy
+  // lets the band loop without a gap.
   function fillMarquee() {
     const track = $('marquee');
-    // Two copies, so the band can loop without a gap.
-    for (let copy = 0; copy < 2; copy++) {
-      for (const name of DEMOS) {
-        const chip = document.createElement('span');
-        chip.className = 'demoChip';
-        chip.textContent = name;
-        if (copy) chip.setAttribute('aria-hidden', 'true');
-        track.appendChild(chip);
-      }
+    for (const chip of [...track.children]) {
+      const copy = chip.cloneNode(true);
+      copy.setAttribute('aria-hidden', 'true');
+      copy.tabIndex = -1;
+      track.appendChild(copy);
     }
   }
 

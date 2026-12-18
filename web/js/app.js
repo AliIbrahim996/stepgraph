@@ -2281,9 +2281,19 @@
     selectAlgorithm(state.catalog[0].id);
     // A share link wins; otherwise bring back the scenario saved in this browser.
     if (location.hash.startsWith(SCENES.SHARE_PREFIX)) importShare();
-    else {
-      const saved = savedScenario();
-      if (saved) applyScenario(saved);
+    else if (savedScenario()) {
+      // The simulator opens on a clean example; the saved scenario waits in the Example menu.
+      setSceneStatus('Your saved scenario is in Example → My saved scenario.');
+      renderControls(); // adds that menu entry
+    }
+    // app.html?algo=bfs opens that algorithm; app.html?demo=astar.gps opens that real-world demo.
+    const params = new URLSearchParams(location.search);
+    const wanted = params.get('algo');
+    if (wanted && wanted !== state.algo.id && state.catalog.some(a => a.id === wanted)) selectAlgorithm(wanted);
+    const demo = (params.get('demo') || '').split('.');
+    if (demo.length === 2 && applications()[demo[0]]) {
+      startDemo(demo[0], demo[1]);
+      history.replaceState(null, '', location.pathname);
     }
     showView(location.hash === '#uses' ? 'uses' : 'simulator');
   }
