@@ -89,10 +89,12 @@ namespace stepgraph
 			return input;
 		}
 
-		TextInput withInputUnit(TextInput input, const std::string& unit, std::vector<Choice> maxLengthByMode = {})
+		TextInput withInputUnit(TextInput input, const std::string& unit, std::vector<Choice> maxLengthByMode = {},
+			std::vector<Choice> unitByMode = {})
 		{
 			input.unit = unit;
 			input.maxLengthByMode = std::move(maxLengthByMode);
+			input.unitByMode = std::move(unitByMode);
 			return input;
 		}
 
@@ -192,7 +194,7 @@ namespace stepgraph
 					"O(n) time and space", Need::No, Need::No, false, "", { xorModeOption, shownInModes(xorPadOption, { "encrypt", "decrypt" }),
 						shownInModes(xorSeedOption, { "encrypt", "decrypt" }), xorCribOffsetOption() }, &runXor },
 					{ withInputUnit({ "message", "Message (max 12 UTF-8 bytes; ciphertext hex when decrypting)", "Meet", 12,
-						{ { "decrypt", "2B D6 39 7A" }, { "reuse", "the cat" } } }, "bytes", { { "decrypt", "36" } }),
+						{ { "decrypt", "2B D6 39 7A" }, { "reuse", "the cat" } } }, "bytes", { { "decrypt", "36" } }, { { "decrypt", "characters" } }),
 					shownInModes(shownForOption({ "key", "Key (repeating mode)", "key", 12, {} }, "pad", "repeat"), { "encrypt", "decrypt" }),
 					shownInModes({ "message2", "Second message (reuse mode)", "a map", 12, {} }, { "reuse" }),
 					shownInModes({ "crib", "Word guessed in first message", "the ", 12, {} }, { "reuse" }) }) };
@@ -303,6 +305,12 @@ namespace stepgraph
 				{
 					if (m) out += ',';
 					out += jsonString(input.maxLengthByMode[m].id) + ":" + input.maxLengthByMode[m].label;
+				}
+				out += "},\"unitByMode\":{";
+				for (std::size_t m = 0; m < input.unitByMode.size(); m++)
+				{
+					if (m) out += ',';
+					out += jsonString(input.unitByMode[m].id) + ":" + jsonString(input.unitByMode[m].label);
 				}
 				out += "}}";
 			}

@@ -1525,11 +1525,12 @@
     for (const input of algo.inputs || []) {
       if (!visibleControl(input)) continue;
       const limit = Number((input.maxLengthByMode || {})[state.options.mode] || input.maxLength);
+      const unit = (input.unitByMode || {})[state.options.mode] || input.unit || 'characters';
       const value = state.options[input.key] || '';
-      const count = input.unit === 'bytes' ? new TextEncoder().encode(value).length : Array.from(value).length;
-      html += `<label class="field textField"><span>${escapeHtml(input.label)}</span><input type="text" data-input="${input.key}" data-max="${limit}" data-unit="${input.unit || 'characters'}" maxlength="${limit}"`
+      const count = unit === 'bytes' ? new TextEncoder().encode(value).length : Array.from(value).length;
+      html += `<label class="field textField"><span>${escapeHtml(input.label)}</span><input type="text" data-input="${input.key}" data-max="${limit}" data-unit="${unit}" maxlength="${limit}"`
         + ` value="${escapeHtml(state.options[input.key] || '')}" spellcheck="false" autocomplete="off"${tracing ? ' disabled' : ''}>`
-        + `<small class="count" data-count-for="${input.key}">${count} / ${limit} ${input.unit === 'bytes' ? 'bytes' : 'characters'}</small></label>`;
+        + `<small class="count" data-count-for="${input.key}">${count} / ${limit} ${unit}</small></label>`;
     }
     if (!html) html = '<p class="complexity">This algorithm inspects the whole graph, so there is nothing to choose.</p>';
     $('runFields').innerHTML = html;
@@ -2344,7 +2345,7 @@
       if (box.value !== chars.join('')) box.value = chars.join('');
       state.options[box.dataset.input] = box.value;
       const counter = $('runFields').querySelector(`[data-count-for="${box.dataset.input}"]`);
-      if (counter) counter.textContent = `${measure(box.value)} / ${limit} ${box.dataset.unit === 'bytes' ? 'bytes' : 'characters'}`;
+      if (counter) counter.textContent = `${measure(box.value)} / ${limit} ${box.dataset.unit}`;
       if (state.trace) { clearTrace(); renderPlayer(); renderSide(); renderLegend(); }
       showError('');
       renderGraph();

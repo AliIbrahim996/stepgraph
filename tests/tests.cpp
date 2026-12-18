@@ -291,7 +291,7 @@ namespace
 		}
 		const std::string xorCatalog = catalogJson();
 		checks++;
-		if (xorCatalog.find("\"unit\":\"bytes\",\"maxLengthByMode\":{\"decrypt\":36}") == std::string::npos
+		if (xorCatalog.find("\"unit\":\"bytes\",\"maxLengthByMode\":{\"decrypt\":36},\"unitByMode\":{\"decrypt\":\"characters\"}") == std::string::npos
 			|| xorCatalog.find("\"key\":\"key\",\"label\":\"Key (repeating mode)\"") == std::string::npos)
 		{
 			failures++;
