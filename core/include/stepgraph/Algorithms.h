@@ -36,6 +36,14 @@ namespace stepgraph
 		int size{ 8 };
 		//! TSP method: "exact", "nearest" or "2opt".
 		std::string method{ "exact" };
+		//! Cipher mode: "encrypt", "decrypt" or (Caesar only) "crack".
+		std::string mode{ "encrypt" };
+		//! Caesar shift, 1 to 25.
+		int shift{ 3 };
+		//! Text a cipher works on (UTF-8). Read to the end of its line, so it may contain spaces.
+		std::string message;
+		//! Vigenère key; only its English letters count. Read to the end of its line.
+		std::string key;
 	};
 
 	//! Whether an algorithm needs a source or target vertex.
@@ -56,9 +64,21 @@ namespace stepgraph
 	//! A drop-down the UI should offer for an algorithm.
 	struct Option
 	{
-		std::string key;             //!< request keyword it sets: "heuristic", "strategy", "size" or "method"
+		std::string key;             //!< request keyword it sets: "heuristic", "strategy", "size", "method", "mode" or "shift"
 		std::string label;           //!< text shown next to the drop-down
 		std::vector<Choice> choices; //!< the first one is the default
+	};
+
+	//! A text box the UI should offer for an algorithm (a message, a key).
+	struct TextInput
+	{
+		std::string key;          //!< request keyword it sets: "message" or "key"
+		std::string label;        //!< text shown next to the box
+		std::string defaultValue; //!< initial text
+		int maxLength{ 64 };      //!< most characters allowed
+		//! Initial text for particular values of the "mode" option (choice id, text), for example a
+		//! ciphertext to crack instead of a plaintext to encrypt.
+		std::vector<Choice> byMode;
 	};
 
 	//! Catalogue entry: what the UI needs to know to offer an algorithm.
@@ -76,8 +96,12 @@ namespace stepgraph
 		std::vector<Option> options;
 		//! The implementation. Called only with a request that passed validate().
 		void (*run)(const Request&, Tracer&) { nullptr };
-		//! false for puzzles that do not work on the drawn graph (N-queens).
+		//! false for puzzles that do not work on the drawn graph (N-queens, ciphers).
 		bool usesGraph{ true };
+		//! Text boxes, for algorithms that work on text.
+		std::vector<TextInput> inputs{};
+		//! How the canvas shows it before a run: "graph", "board" or "strip".
+		std::string layout{ "graph" };
 	};
 
 	//! @returns every available algorithm, in menu order.
@@ -177,5 +201,22 @@ namespace stepgraph
 	//! @param[in]     request The validated request: undirected, 3 to 10 cities.
 	//! @param[in,out] tracer  Receives the steps.
 	void runTravellingSalesman(const Request& request, Tracer& tracer);
+
+	//! Caesar cipher: shift every English letter by `shift`, or back by it to decrypt; "crack"
+	//! tries all 26 shifts and keeps the one whose letter counts are closest to English.
+	//! Results: "output"; when cracking also "shift". Other characters pass through unchanged.
+	void runCaesar(const Request& request, Tracer& tracer);
+
+	//! Vigenère cipher: each English letter is shifted by the next letter of the repeating key.
+	//! Results: "output" and "key" (the key's letters in capitals).
+	void runVigenere(const Request& request, Tracer& tracer);
+
+	//! @param[in] text UTF-8 text.
+	//! @returns the number of characters (code points) in it.
+	std::size_t characterCount(const std::string& text);
+
+	//! @param[in] text UTF-8 text.
+	//! @returns whether it contains at least one letter A-Z or a-z.
+	bool hasEnglishLetter(const std::string& text);
 }
 #endif // !STEPGRAPH_ALGORITHMS_H

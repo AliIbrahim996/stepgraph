@@ -110,6 +110,14 @@
     state.step = 0;
   }
 
+  // The algorithm's drop-downs at their first choice and its text boxes at their initial text.
+  function defaultOptions(algo) {
+    const options = {};
+    for (const option of algo.options) options[option.key] = option.choices[0].id;
+    for (const input of algo.inputs || []) options[input.key] = input.default;
+    return options;
+  }
+
   function showError(text) {
     $('error').textContent = text;
     $('error').hidden = !text;
@@ -121,7 +129,7 @@
   // offer (such as its own heuristic scale). The graph stays as it is.
   function leaveDemo() {
     state.demo = null;
-    const offered = new Set(state.algo.options.map(o => o.key));
+    const offered = new Set([...state.algo.options.map(o => o.key), ...(state.algo.inputs || []).map(i => i.key)]);
     for (const key of Object.keys(state.options)) if (!offered.has(key)) delete state.options[key];
   }
 
@@ -549,6 +557,22 @@
 
   function basicPicture() {
     const g = state.graph;
+    if (!state.trace && state.algo.layout === 'strip') {
+      // The message, one character per cell, laid out as the core will lay it out.
+      const chars = Array.from(state.options.message || '');
+      return {
+        key: 'strip-preview-' + chars.length,
+        editable: false,
+        layout: 'strip',
+        nodes: [
+          ...chars.map((c, i) => ({ label: c, x: i % STRIP_COLUMNS, y: Math.floor(i / STRIP_COLUMNS) * 4, state: 'idle', sub: c })),
+          ...Array.from({ length: Math.ceil(chars.length / STRIP_COLUMNS) }, (_, line) => ({ label: 'Message', x: -1, y: line * 4, state: 'idle', sub: '' })),
+        ],
+        edges: [],
+        source: -1,
+        target: -1,
+      };
+    }
     if (!state.trace && !state.algo.usesGraph) {
       // An empty board of the chosen size until the puzzle is run.
       const n = Number(state.options.size) || 8;
@@ -598,13 +622,12 @@
     const picture = currentPicture();
     const previous = scene.picture;
     const fresh = scene.key !== picture.key || scene.trace !== state.trace;
-    if (fresh) (picture.layout === 'board' ? buildBoard : buildGraph)(picture);
-    (picture.layout === 'board' ? updateBoard : updateGraph)(picture);
-    if (picture.layout === 'board') stopAmbient();
-    else updateAmbient(picture);
-    if (animate && !fresh && previous && !reducedMotion.matches) {
-      (picture.layout === 'board' ? animateBoard : animateGraph)(previous, picture);
-    }
+    const draw = LAYOUTS[picture.layout] || LAYOUTS.graph;
+    if (fresh) draw.build(picture);
+    draw.update(picture);
+    if (picture.layout === 'graph') updateAmbient(picture);
+    else stopAmbient();
+    if (animate && !fresh && previous && !reducedMotion.matches) draw.animate(previous, picture);
     scene.key = picture.key;
     scene.trace = state.trace;
     scene.picture = picture;
@@ -1157,6 +1180,71 @@
     });
   }
 
+  // ---- Strip scene (ciphers): rows of character cells, row headings at column -1
+
+  const STRIP_COLUMNS = 20; // matches `columns` in core/src/algorithms/Ciphers.cpp
+
+  function buildStrip(picture) {
+    svg.textContent = '';
+    const cells = picture.nodes.filter(n => n.x >= 0);
+    const columns = Math.max(1, ...cells.map(n => n.x + 1));
+    const rows = Math.max(1, ...picture.nodes.map(n => n.y + 1));
+    const headWidth = 76;
+    const size = Math.min(44, Math.floor((WIDTH - headWidth - 40) / columns), Math.floor((HEIGHT - 40) / rows));
+    const left = (WIDTH - headWidth - size * columns) / 2 + headWidth;
+    const top = (HEIGHT - size * rows) / 2;
+    const layer = svgEl('g', { class: 'strip' }, svg);
+    scene.layers = { strip: layer };
+    scene.squares = picture.nodes.map(node => {
+      if (node.x < 0) {
+        const head = svgEl('text', { class: 'rowHead', x: left - 12, y: top + (node.y + 0.5) * size }, layer);
+        head.textContent = node.label;
+        return { head };
+      }
+      const x = left + node.x * size + 2, y = top + node.y * size + 2, inner = size - 4;
+      const g = svgEl('g', {}, layer);
+      const title = svgEl('title', {}, g);
+      svgEl('rect', { x, y, width: inner, height: inner, rx: Math.min(6, inner * 0.16) }, g);
+      const piece = svgEl('g', { class: 'piece' }, g);
+      const text = svgEl('text', { x: x + inner / 2, y: y + inner / 2 + 1, 'font-size': Math.round(inner * 0.5) }, piece);
+      return { g, title, piece, text };
+    });
+  }
+
+  function updateStrip(picture) {
+    picture.nodes.forEach((node, i) => {
+      const cell = scene.squares[i];
+      if (!cell || cell.head) {
+        if (cell && cell.head.textContent !== node.label) cell.head.textContent = node.label;
+        return;
+      }
+      cell.g.setAttribute('class', `cell n-${node.state}${node.sub ? '' : ' empty'}`);
+      cell.title.textContent = node.sub ? `${node.sub}` : '';
+      if (cell.text.textContent !== (node.sub || '')) cell.text.textContent = node.sub || '';
+    });
+  }
+
+  function animateStrip(before, after) {
+    const time = motionTime();
+    after.nodes.forEach((node, i) => {
+      const was = before.nodes[i];
+      const cell = scene.squares[i];
+      if (!was || !cell || cell.head || !node.sub || was.sub === node.sub) return;
+      // A character appears or changes: it pops into its cell.
+      cell.piece.animate([
+        { transform: 'translateY(-10px) scale(0.6)', opacity: 0 },
+        { transform: 'translateY(1px) scale(1.08)', opacity: 1, offset: 0.7 },
+        { transform: 'none', opacity: 1 },
+      ], { duration: Math.max(240, time * 0.8), easing: 'cubic-bezier(.3,.9,.4,1)' });
+    });
+  }
+
+  const LAYOUTS = {
+    graph: { build: buildGraph, update: updateGraph, animate: animateGraph },
+    board: { build: buildBoard, update: updateBoard, animate: animateBoard },
+    strip: { build: buildStrip, update: updateStrip, animate: animateStrip },
+  };
+
   const HINTS = {
     move: 'Drag a vertex to move it.',
     node: 'Click an empty spot to add a vertex.',
@@ -1187,10 +1275,13 @@
     }
     const words = { node: {}, edge: {}, ...trace.legend };
     const board = trace.views.some(view => view.layout === 'board');
+    const strip = trace.views.some(view => view.layout === 'strip');
     let html = '';
     for (const [name, text] of Object.entries(NODE_LEGEND)) {
       if (!nodeStates.has(name)) continue;
-      const swatch = board
+      const swatch = strip
+        ? `<g class="cell n-${name}"><rect x="6" y="1" width="14" height="14" rx="3"/></g>`
+        : board
         ? `<g class="square light n-${name}"><rect x="6" y="1" width="14" height="14" rx="3"/></g>`
         : `<g class="node n-${name}"><polygon class="front" points="5,8 21,8 21,11 13,15 5,11"/><polygon class="top" points="13,2 21,6 21,8 13,12 5,8 5,6"/></g>`;
       html += `<li><svg viewBox="0 0 26 16">${swatch}</svg>${escapeHtml(words.node[name] || text)}</li>`;
@@ -1407,7 +1498,8 @@
       button.disabled = tracing || !algo.usesGraph;
     }
     $('edit').hidden = !tracing;
-    $('hint').textContent = !algo.usesGraph ? (tracing ? 'Go back to choose another board size.' : 'This puzzle has its own board. Choose a size and press “Run simulation”.')
+    $('hint').textContent = algo.layout === 'strip' ? (tracing ? 'Go back to editing to change the message.' : 'Type a message, pick the options and press “Run simulation”.')
+      : !algo.usesGraph ? (tracing ? 'Go back to choose another board size.' : 'This puzzle has its own board. Choose a size and press “Run simulation”.')
       : tracing ? 'Simulation running. Go back to editing to change the graph.'
       : HINTS[state.tool] + (algo.usesWeights ? ` Click an edge to change its ${algo.weightName}.` : '');
 
@@ -1427,6 +1519,11 @@
         + option.choices.map(c => `<option value="${c.id}"${state.options[option.key] === c.id ? ' selected' : ''}>${escapeHtml(c.label)}</option>`).join('')
         + '</select></label>';
     }
+    for (const input of algo.inputs || []) {
+      html += `<label class="field textField"><span>${escapeHtml(input.label)}</span><input type="text" data-input="${input.key}" data-max="${input.maxLength}"`
+        + ` value="${escapeHtml(state.options[input.key] || '')}" spellcheck="false" autocomplete="off"${tracing ? ' disabled' : ''}>`
+        + `<small class="count" data-count-for="${input.key}">${Array.from(state.options[input.key] || '').length} / ${input.maxLength}</small></label>`;
+    }
     if (!html) html = '<p class="complexity">This algorithm inspects the whole graph, so there is nothing to choose.</p>';
     $('runFields').innerHTML = html;
   }
@@ -1444,8 +1541,13 @@
   // board for the queens. Cached per algorithm and option combination.
   const pseudocodeCache = new Map();
   function pseudocodeFor(algo) {
-    const options = Object.entries(state.options).map(([key, value]) => `${key} ${value}\n`).join('');
-    const key = algo.id + '|' + options;
+    // Text boxes are probed with their initial text: the pseudocode does not depend on what is typed,
+    // and an empty or invalid message must not blank the panel.
+    const typed = new Set((algo.inputs || []).map(input => input.key));
+    const probeOptions = { ...state.options };
+    for (const input of algo.inputs || []) probeOptions[input.key] = (input.byMode || {})[state.options.mode] || input.default;
+    const options = Object.entries(probeOptions).map(([key, value]) => `${key} ${value}\n`).join('');
+    const key = algo.id + '|' + Object.entries(state.options).filter(([k]) => !typed.has(k)).map(([k, v]) => `${k} ${v}`).join('|');
     if (!pseudocodeCache.has(key)) {
       const probe = `algorithm ${algo.id}\ndirected 0\nsource 0\ntarget 1\n${options}size 1\n`
         + 'node 0 0 A\nnode 100 0 B\nnode 50 80 C\nedge 0 1 1\nedge 1 2 1\nedge 2 0 1\n';
@@ -1521,8 +1623,7 @@
     const algo = state.catalog.find(a => a.id === algoId);
     if (!use || !algo) return;
     state.algo = algo;
-    state.options = {};
-    for (const option of algo.options) state.options[option.key] = option.choices[0].id;
+    state.options = defaultOptions(algo);
     Object.assign(state.options, use.options || {});
     state.demo = { algo: algoId, use };
     state.ownScenario = false;
@@ -2100,8 +2201,7 @@
   function selectAlgorithm(id) {
     if (state.algo) leaveDemo();
     state.algo = state.catalog.find(a => a.id === id);
-    state.options = {};
-    for (const option of state.algo.options) state.options[option.key] = option.choices[0].id;
+    state.options = defaultOptions(state.algo);
     if (!state.algo.usesGraph) {
       clearTrace();
       showError('');
@@ -2207,10 +2307,39 @@
     $('runFields').addEventListener('change', event => {
       const select = event.target;
       if (select.dataset.field) state[select.dataset.field] = Number(select.value);
-      if (select.dataset.option) state.options[select.dataset.option] = select.value;
+      if (select.dataset.option) {
+        const before = state.options[select.dataset.option];
+        state.options[select.dataset.option] = select.value;
+        // Switching mode swaps an untouched example text for that mode's example (a ciphertext to crack).
+        if (select.dataset.option === 'mode') {
+          for (const input of state.algo.inputs || []) {
+            const example = mode => (input.byMode || {})[mode] || input.default;
+            if (state.options[input.key] === example(before)) state.options[input.key] = example(select.value);
+          }
+        }
+      }
+      if (select.dataset.input) return; // typed text is handled on 'input'
       clearTrace();
       showError('');
       renderAll();
+    });
+
+    $('runFields').addEventListener('keydown', event => {
+      if (event.key === 'Enter' && event.target.dataset.input) { event.preventDefault(); runSimulation(); }
+    });
+    // Typing in a text box updates the preview without rebuilding the controls (which would lose focus).
+    $('runFields').addEventListener('input', event => {
+      const box = event.target;
+      if (!box.dataset.input) return;
+      // The limit counts characters as the core does (code points), not UTF-16 units like maxlength.
+      const limit = Number(box.dataset.max), chars = Array.from(box.value);
+      if (chars.length > limit) box.value = chars.slice(0, limit).join('');
+      state.options[box.dataset.input] = box.value;
+      const counter = $('runFields').querySelector(`[data-count-for="${box.dataset.input}"]`);
+      if (counter) counter.textContent = `${Math.min(chars.length, limit)} / ${limit}`;
+      if (state.trace) { clearTrace(); renderPlayer(); renderSide(); renderLegend(); }
+      showError('');
+      renderGraph();
     });
 
     for (const button of document.querySelectorAll('[data-tool]')) {

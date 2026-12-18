@@ -28,7 +28,7 @@ fails when they are out of date. The same command stamps local CSS and JS links 
 `tools/cards/` holds the pages the social card and touch icon were rendered from.
 
 This repository started as a solver for the vertex-disjoint path problem. That solver is still
-here, now as one of ten simulations.
+here, now as one of twelve simulations.
 
 ## Algorithms
 
@@ -44,6 +44,11 @@ here, now as one of ten simulations.
 | Vertex-disjoint paths | the vertex-splitting reduction to max-flow, then the resulting paths on the original graph |
 | Eight queens (N-queens, 3–8) | backtracking on a chessboard: attacked squares, conflicts, and every queen that gets taken back |
 | Travelling salesman | exact branch and bound (with pruning by a lower bound), nearest neighbour, and 2-opt repair, compared with the optimum |
+| Caesar cipher | each letter shifted along the alphabet (encrypt and decrypt), and cracking by scoring all 26 shifts against English letter frequencies |
+| Vigenère cipher | a repeating key written under the message, each letter shifted by its own key letter |
+
+The ciphers are teaching implementations, not a way to protect real data. Only the letters A–Z
+are shifted; everything else, including non-English text, passes through unchanged.
 
 The heuristics of A\* and greedy search are measured on the canvas (straight-line or Manhattan
 distance to the target), so dragging a vertex changes the heuristic. "Weights = lengths" sets every

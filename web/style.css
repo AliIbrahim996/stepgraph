@@ -239,6 +239,11 @@ button.big { padding: 10px 14px; font-size: 15px; }
 }
 .field { display: grid; gap: 4px; }
 .field > span { font-size: 13px; color: var(--muted); }
+.textField { position: relative; }
+.textField input { font: 500 14px var(--font-mono); color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; width: 100%; box-sizing: border-box; }
+.textField input:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: transparent; }
+.textField input:disabled { opacity: .6; }
+.textField .count { justify-self: end; font: 500 11px var(--font-mono); color: var(--faint); }
 .check { display: flex; align-items: center; gap: 8px; }
 .check input { accent-color: var(--accent); }
 .buttons { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -664,6 +669,18 @@ kbd { font: 12px var(--font-mono); border: 1px solid var(--border); border-radiu
 .square.n-current .piece text { fill: var(--current); }
 .square.n-cycle .piece text { fill: var(--cycle); }
 .coord { fill: var(--faint); font-size: 12.5px; text-anchor: middle; dominant-baseline: central; }
+
+/* Strip (ciphers): one character per cell */
+.strip .rowHead { fill: var(--muted); font: 600 12px var(--font-mono); text-anchor: end; dominant-baseline: central; letter-spacing: .02em; }
+.cell rect { fill: var(--sq-light); stroke: var(--border); stroke-width: 1; transition: fill .3s ease, stroke .3s ease; }
+.cell.empty rect { fill: transparent; stroke-dasharray: 3 3; }
+.cell .piece { pointer-events: none; transform-box: fill-box; transform-origin: 50% 50%; }
+.cell .piece text { text-anchor: middle; dominant-baseline: central; fill: var(--text); font-family: var(--font-mono); font-weight: 600; }
+.cell.n-current rect { fill: color-mix(in srgb, var(--current) 34%, var(--sq-light)); stroke: var(--current); }
+.cell.n-visited rect { fill: var(--sq-light); }
+.cell.n-visited .piece text { fill: var(--muted); }
+.cell.n-path rect { fill: color-mix(in srgb, var(--path) 26%, var(--sq-light)); stroke: color-mix(in srgb, var(--path) 70%, var(--border)); }
+.cell.n-path .piece text { fill: var(--text); }
 .frame { fill: none; stroke: var(--border-strong); stroke-width: 1.5; }
 
 .rubber { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 5 5; pointer-events: none; }

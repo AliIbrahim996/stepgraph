@@ -21,7 +21,8 @@ add_library(stepgraph_core STATIC
   core/src/algorithms/MaxFlow.cpp
   core/src/algorithms/VertexDisjointPaths.cpp
   core/src/algorithms/EightQueens.cpp
-  core/src/algorithms/TravellingSalesman.cpp)
+  core/src/algorithms/TravellingSalesman.cpp
+  core/src/algorithms/Ciphers.cpp)
 target_include_directories(stepgraph_core PUBLIC core/include)
 if(MSVC)
   target_compile_options(stepgraph_core PRIVATE /W4 /utf-8)

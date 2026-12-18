@@ -4,7 +4,7 @@
   "author": "Tech with Ali",
   "handle": "@techWithAli",
   "issues": "https://github.com/AliIbrahim996/stepgraph/issues/new?template=bug_report.yml",
-  "description": "Watch graph algorithms think, step by step. Draw a graph or a whole town, run BFS, DFS, Dijkstra, A*, max flow, N-queens or the travelling salesman, and follow every decision with its pseudocode line. Free, in the browser, powered by C++ compiled to WebAssembly.",
+  "description": "Watch graph algorithms think, step by step. Draw a graph or a whole town, run BFS, DFS, Dijkstra, A*, max flow, N-queens, the travelling salesman or classical ciphers, and follow every decision with its pseudocode line. Free, in the browser, powered by C++ compiled to WebAssembly.",
   "faq": [
     [
       "What is Stepgraph?",
@@ -12,7 +12,7 @@
     ],
     [
       "Which algorithms does Stepgraph cover?",
-      "Ten: breadth-first search, depth-first search, cycle detection, Dijkstra's algorithm, A* search, greedy best-first search, maximum flow, vertex-disjoint paths, the N-queens puzzle with backtracking, and the travelling salesman problem."
+      "Twelve: breadth-first search, depth-first search, cycle detection, Dijkstra's algorithm, A* search, greedy best-first search, maximum flow, vertex-disjoint paths, the N-queens puzzle with backtracking, the travelling salesman problem, and the Caesar and Vigenère ciphers. More security and AI algorithms are on the way."
     ],
     [
       "Is Stepgraph free, and do I need to install anything?",
