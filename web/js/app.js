@@ -1514,15 +1514,23 @@
     if (algo.target !== 'no') {
       html += `<label class="field"><span>Target</span><select data-field="target">${vertexOptions(state.target, algo.target === 'optional')}</select></label>`;
     }
+    const visibleControl = control => (!control.modes || !control.modes.length || control.modes.includes(state.options.mode))
+      && (!control.optionKey || state.options[control.optionKey] === control.optionValue);
     for (const option of algo.options) {
+      if (!visibleControl(option)) continue;
       html += `<label class="field"><span>${escapeHtml(option.label)}</span><select data-option="${option.key}">`
         + option.choices.map(c => `<option value="${c.id}"${state.options[option.key] === c.id ? ' selected' : ''}>${escapeHtml(c.label)}</option>`).join('')
         + '</select></label>';
     }
     for (const input of algo.inputs || []) {
-      html += `<label class="field textField"><span>${escapeHtml(input.label)}</span><input type="text" data-input="${input.key}" data-max="${input.maxLength}"`
+      if (!visibleControl(input)) continue;
+      const limit = Number((input.maxLengthByMode || {})[state.options.mode] || input.maxLength);
+      const unit = (input.unitByMode || {})[state.options.mode] || input.unit || 'characters';
+      const value = state.options[input.key] || '';
+      const count = unit === 'bytes' ? new TextEncoder().encode(value).length : Array.from(value).length;
+      html += `<label class="field textField"><span>${escapeHtml(input.label)}</span><input type="text" data-input="${input.key}" data-max="${limit}" data-unit="${unit}" maxlength="${limit}"`
         + ` value="${escapeHtml(state.options[input.key] || '')}" spellcheck="false" autocomplete="off"${tracing ? ' disabled' : ''}>`
-        + `<small class="count" data-count-for="${input.key}">${Array.from(state.options[input.key] || '').length} / ${input.maxLength}</small></label>`;
+        + `<small class="count" data-count-for="${input.key}">${count} / ${limit} ${unit}</small></label>`;
     }
     if (!html) html = '<p class="complexity">This algorithm inspects the whole graph, so there is nothing to choose.</p>';
     $('runFields').innerHTML = html;
@@ -2331,12 +2339,13 @@
     $('runFields').addEventListener('input', event => {
       const box = event.target;
       if (!box.dataset.input) return;
-      // The limit counts characters as the core does (code points), not UTF-16 units like maxlength.
       const limit = Number(box.dataset.max), chars = Array.from(box.value);
-      if (chars.length > limit) box.value = chars.slice(0, limit).join('');
+      const measure = value => box.dataset.unit === 'bytes' ? new TextEncoder().encode(value).length : Array.from(value).length;
+      while (chars.length && measure(chars.join('')) > limit) chars.pop();
+      if (box.value !== chars.join('')) box.value = chars.join('');
       state.options[box.dataset.input] = box.value;
       const counter = $('runFields').querySelector(`[data-count-for="${box.dataset.input}"]`);
-      if (counter) counter.textContent = `${Math.min(chars.length, limit)} / ${limit}`;
+      if (counter) counter.textContent = `${measure(box.value)} / ${limit} ${box.dataset.unit}`;
       if (state.trace) { clearTrace(); renderPlayer(); renderSide(); renderLegend(); }
       showError('');
       renderGraph();

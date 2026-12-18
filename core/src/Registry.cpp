@@ -40,6 +40,14 @@ namespace stepgraph
 		const int maxMessage = 60; //!< characters a cipher animates
 		const int maxKey = 20;
 
+		int hexDigit(char value)
+		{
+			if (value >= '0' && value <= '9') return value - '0';
+			if (value >= 'A' && value <= 'F') return value - 'A' + 10;
+			if (value >= 'a' && value <= 'f') return value - 'a' + 10;
+			return -1;
+		}
+
 		const Option caesarModeOption{ "mode", "Mode", {
 			{ "encrypt", "Encrypt" },
 			{ "decrypt", "Decrypt" },
@@ -48,6 +56,47 @@ namespace stepgraph
 		const Option vigenereModeOption{ "mode", "Mode", {
 			{ "encrypt", "Encrypt" },
 			{ "decrypt", "Decrypt" } } };
+		const Option xorModeOption{ "mode", "Mode", {
+			{ "encrypt", "Encrypt" }, { "decrypt", "Decrypt" }, { "reuse", "Show a reused key attack" } } };
+		const Option xorPadOption{ "pad", "Key style", {
+			{ "pad", "One-time pad (generated key)" }, { "repeat", "Repeat a short key (weak)" } } };
+		const Option xorSeedOption{ "seed", "New pad key", {
+			{ "42", "Seed 42 (default)" }, { "73", "New key (seed 73)" }, { "101", "New key (seed 101)" } } };
+		Option xorCribOffsetOption()
+		{
+			Option option{ "cribAt", "Guess starts at byte", {} };
+			for (int i = 0; i < 12; i++) option.choices.push_back({ std::to_string(i), std::to_string(i) });
+			option.modes = { "reuse" };
+			return option;
+		}
+
+		Option shownInModes(Option option, std::vector<std::string> modes)
+		{
+			option.modes = std::move(modes);
+			return option;
+		}
+
+		TextInput shownInModes(TextInput input, std::vector<std::string> modes)
+		{
+			input.modes = std::move(modes);
+			return input;
+		}
+
+		TextInput shownForOption(TextInput input, const std::string& key, const std::string& value)
+		{
+			input.optionKey = key;
+			input.optionValue = value;
+			return input;
+		}
+
+		TextInput withInputUnit(TextInput input, const std::string& unit, std::vector<Choice> maxLengthByMode = {},
+			std::vector<Choice> unitByMode = {})
+		{
+			input.unit = unit;
+			input.maxLengthByMode = std::move(maxLengthByMode);
+			input.unitByMode = std::move(unitByMode);
+			return input;
+		}
 
 		Option shiftOption()
 		{
@@ -139,7 +188,16 @@ namespace stepgraph
 					"O(n)", Need::No, Need::No, false, "", { vigenereModeOption }, &runVigenere },
 					{ { "message", "Message", "Attack at dawn!", maxMessage,
 						{ { "decrypt", "Lxfopv ef rnhr!" } } },
-					  { "key", "Key", "LEMON", maxKey, {} } }) };
+					  { "key", "Key", "LEMON", maxKey, {} } }),
+				textAlgorithm({ "xor", "XOR cipher and one-time pad", "Security",
+					"XOR each message byte with a key byte. A random key as long as the message can be unbreakable when used once, but reusing it leaks information. A teaching implementation, never a way to protect real data.",
+					"O(n) time and space", Need::No, Need::No, false, "", { xorModeOption, shownInModes(xorPadOption, { "encrypt", "decrypt" }),
+						shownInModes(xorSeedOption, { "encrypt", "decrypt" }), xorCribOffsetOption() }, &runXor },
+					{ withInputUnit({ "message", "Message (max 12 UTF-8 bytes; ciphertext hex when decrypting)", "Meet", 12,
+						{ { "decrypt", "2B D6 39 7A" }, { "reuse", "the cat" } } }, "bytes", { { "decrypt", "36" } }, { { "decrypt", "characters" } }),
+					shownInModes(shownForOption({ "key", "Key (repeating mode)", "key", 12, {} }, "pad", "repeat"), { "encrypt", "decrypt" }),
+					shownInModes({ "message2", "Second message (reuse mode)", "a map", 12, {} }, { "reuse" }),
+					shownInModes({ "crib", "Word guessed in first message", "the ", 12, {} }, { "reuse" }) }) };
 		}
 
 		const char* needName(Need need)
@@ -173,6 +231,27 @@ namespace stepgraph
 		return entries;
 	}
 
+	bool parseHexBytes(const std::string& text, std::vector<unsigned char>& out)
+	{
+		std::vector<unsigned char> parsed;
+		int high = -1;
+		for (char value : text)
+		{
+			if (value == ' ' || value == '\t' || value == '\r' || value == '\n') continue;
+			const int digit = hexDigit(value);
+			if (digit < 0) { out.clear(); return false; }
+			if (high < 0) high = digit;
+			else
+			{
+				parsed.push_back(static_cast<unsigned char>((high << 4) | digit));
+				high = -1;
+			}
+		}
+		if (high >= 0 || parsed.empty()) { out.clear(); return false; }
+		out = std::move(parsed);
+		return true;
+	}
+
 	std::string catalogJson()
 	{
 		std::string out{ "[" };
@@ -196,7 +275,9 @@ namespace stepgraph
 			{
 				const Option& option = info.options[o];
 				if (o) out += ',';
-				out += "{\"key\":" + jsonString(option.key) + ",\"label\":" + jsonString(option.label) + ",\"choices\":[";
+				out += "{\"key\":" + jsonString(option.key) + ",\"label\":" + jsonString(option.label) + ",\"modes\":[";
+				for (std::size_t m = 0; m < option.modes.size(); m++) { if (m) out += ','; out += jsonString(option.modes[m]); }
+				out += "],\"optionKey\":" + jsonString(option.optionKey) + ",\"optionValue\":" + jsonString(option.optionValue) + ",\"choices\":[";
 				for (std::size_t c = 0; c < option.choices.size(); c++)
 				{
 					if (c) out += ',';
@@ -215,6 +296,21 @@ namespace stepgraph
 				{
 					if (m) out += ',';
 					out += jsonString(input.byMode[m].id) + ":" + jsonString(input.byMode[m].label);
+				}
+				out += "},\"modes\":[";
+				for (std::size_t m = 0; m < input.modes.size(); m++) { if (m) out += ','; out += jsonString(input.modes[m]); }
+				out += "],\"optionKey\":" + jsonString(input.optionKey) + ",\"optionValue\":" + jsonString(input.optionValue)
+					+ ",\"unit\":" + jsonString(input.unit) + ",\"maxLengthByMode\":{";
+				for (std::size_t m = 0; m < input.maxLengthByMode.size(); m++)
+				{
+					if (m) out += ',';
+					out += jsonString(input.maxLengthByMode[m].id) + ":" + input.maxLengthByMode[m].label;
+				}
+				out += "},\"unitByMode\":{";
+				for (std::size_t m = 0; m < input.unitByMode.size(); m++)
+				{
+					if (m) out += ',';
+					out += jsonString(input.unitByMode[m].id) + ":" + jsonString(input.unitByMode[m].label);
 				}
 				out += "}}";
 			}
@@ -251,14 +347,20 @@ namespace stepgraph
 			else if (keyword == "scale") ok = static_cast<bool>(fields >> request.heuristicScale);
 			else if (keyword == "mode") ok = static_cast<bool>(fields >> request.mode);
 			else if (keyword == "shift") ok = static_cast<bool>(fields >> request.shift);
-			else if (keyword == "message" || keyword == "key")
+			else if (keyword == "message" || keyword == "key" || keyword == "message2" || keyword == "crib")
 			{
 				// The text is the rest of the line after one separating space, kept exactly as typed.
 				std::string text;
 				std::getline(fields, text);
 				if (!text.empty() && (text[0] == ' ' || text[0] == '\t')) text.erase(0, 1);
-				(keyword == "message" ? request.message : request.key) = text;
+				if (keyword == "message") request.message = text;
+				else if (keyword == "key") request.key = text;
+				else if (keyword == "message2") request.message2 = text;
+				else request.crib = text;
 			}
+			else if (keyword == "pad") ok = static_cast<bool>(fields >> request.pad);
+			else if (keyword == "seed") ok = static_cast<bool>(fields >> request.seed);
+			else if (keyword == "cribAt") ok = static_cast<bool>(fields >> request.cribAt);
 			else if (keyword == "directed")
 			{
 				int flag = 0;
@@ -311,15 +413,42 @@ namespace stepgraph
 			{
 				return "The board size must be between 1 and 10.";
 			}
-			if (info->id == "caesar" || info->id == "vigenere")
+			if (info->id == "caesar" || info->id == "vigenere" || info->id == "xor")
 			{
 				const bool crack = info->id == "caesar" && request.mode == "crack";
-				if (request.mode != "encrypt" && request.mode != "decrypt" && !crack) return "Unknown mode '" + request.mode + "'.";
-				const std::size_t length = characterCount(request.message);
-				if (length == 0) return "Type a message first.";
-				if (length > static_cast<std::size_t>(maxMessage))
+				const bool reuse = info->id == "xor" && request.mode == "reuse";
+				const bool decrypt = info->id == "xor" && request.mode == "decrypt";
+				if (request.mode != "encrypt" && request.mode != "decrypt" && !crack && !reuse) return "Choose encrypt, decrypt, or the key reuse attack.";
+				if (info->id == "xor")
 				{
-					return "Use at most " + std::to_string(maxMessage) + " characters, so every step stays watchable.";
+					if (request.message.empty()) return decrypt ? "Enter ciphertext as hex bytes first." : "Type a message first.";
+					if (decrypt)
+					{
+						std::vector<unsigned char> parsed;
+						if (!parseHexBytes(request.message, parsed)) return "Enter ciphertext as pairs of hex digits, separated by spaces.";
+						if (parsed.size() > 12) return "Use at most 12 ciphertext bytes, so every step stays watchable.";
+					}
+					else if (request.message.size() > 12) return "Use at most 12 UTF-8 bytes, so every step stays watchable.";
+					if (request.pad != "pad" && request.pad != "repeat") return "Choose a one-time pad or repeating key.";
+					if (request.seed < 1 || request.seed > 1000000) return "Choose a pad seed from 1 to 1000000.";
+					if (request.cribAt < 0 || request.cribAt > 11) return "The crib position must be from 0 to 11.";
+					if (reuse)
+					{
+						if (request.message2.empty()) return "Type a second message for the reuse attack.";
+						if (request.message2.size() > 12) return "Use at most 12 UTF-8 bytes in the second message.";
+						if (request.crib.empty()) return "Type a word to guess in the first message.";
+						if (request.crib.size() > 12) return "Use a guess of at most 12 UTF-8 bytes.";
+						if (request.cribAt + static_cast<int>(request.crib.size()) > static_cast<int>(request.message.size())) return "The guessed word must fit inside the first message.";
+						if (request.cribAt + static_cast<int>(request.crib.size()) > static_cast<int>(request.message2.size())) return "The guessed word must fit inside the second message.";
+					}
+					else if (request.pad == "repeat" && request.key.empty()) return "Type a key for repeating mode.";
+					else if (request.pad == "repeat" && request.key.size() > 12) return "Use a repeating key of at most 12 UTF-8 bytes.";
+				}
+				else
+				{
+					const std::size_t length = characterCount(request.message);
+					if (length == 0) return "Type a message first.";
+					if (length > static_cast<std::size_t>(maxMessage)) return "Use at most " + std::to_string(maxMessage) + " characters, so every step stays watchable.";
 				}
 				if (crack && !hasEnglishLetter(request.message)) return "There are no letters A\xE2\x80\x93Z to count. Paste an English ciphertext.";
 				if (info->id == "caesar" && (request.shift < 1 || request.shift > 25)) return "The shift must be between 1 and 25.";

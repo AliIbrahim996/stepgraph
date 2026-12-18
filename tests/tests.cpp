@@ -268,6 +268,61 @@ namespace
 		expect("no crack for vigenere", cipher("algorithm vigenere\nmode crack\nmessage abc\nkey k\n"), "error");
 	}
 
+	void testXor()
+	{
+		expect("xor official byte example", cipher("algorithm xor\nmode encrypt\npad repeat\nmessage A\nkey *\n", "hex"), "6B");
+		expect("xor decrypt", cipher("algorithm xor\nmode decrypt\npad repeat\nmessage 6B\nkey *\n"), "A");
+		expect("xor seed 42 known answer", cipher("algorithm xor\nmode encrypt\npad pad\nseed 42\nmessage Meet\n", "hex"), "2B D6 39 7A");
+		expect("xor decrypts its generated ciphertext", cipher("algorithm xor\nmode decrypt\npad pad\nseed 42\nmessage 2B D6 39 7A\n"), "Meet");
+		const std::string helloCipher = cipher("algorithm xor\nmode encrypt\npad pad\nseed 42\nmessage Hello there!\n", "hex");
+		expect("xor decrypts all 12 bytes from a full hex box", cipher("algorithm xor\nmode decrypt\npad pad\nseed 42\nmessage " + helloCipher + "\n"), "Hello there!");
+		std::vector<unsigned char> parsedHex;
+		checks++;
+		if (!parseHexBytes("2BD6 397A", parsedHex) || parsedHex.size() != 4 || parsedHex[0] != 0x2B || parsedHex[3] != 0x7A)
+		{
+			failures++;
+			std::printf("FAIL  shared hex parser did not decode compact bytes\n");
+		}
+		checks++;
+		if (parseHexBytes("6B 4G", parsedHex) || !parsedHex.empty())
+		{
+			failures++;
+			std::printf("FAIL  shared hex parser did not reject and clear invalid input\n");
+		}
+		const std::string xorCatalog = catalogJson();
+		checks++;
+		if (xorCatalog.find("\"unit\":\"bytes\",\"maxLengthByMode\":{\"decrypt\":36},\"unitByMode\":{\"decrypt\":\"characters\"}") == std::string::npos
+			|| xorCatalog.find("\"key\":\"key\",\"label\":\"Key (repeating mode)\"") == std::string::npos)
+		{
+			failures++;
+			std::printf("FAIL  xor catalogue is missing byte unit or mode length metadata\n");
+		}
+		expect("xor key reuse leak", cipher("algorithm xor\nmode reuse\nmessage the cat\nmessage2 a map\ncrib the \n", "revealed"), "a ma");
+		expect("xor reuse shows exact leak", cipher("algorithm xor\nmode reuse\nmessage the cat\nmessage2 a map\ncrib the \n", "leakHex"), "15 48 08 41 13");
+		const std::string arabicCribTrace = runFromText("algorithm xor\nmode reuse\nmessage \xD9\x85\xD8\xB1\xD8\xAD\xD8\xA8\xD8\xA7\nmessage2 \xD8\xA3\xD9\x87\xD9\x84\xD8\xA7\ncrib \xD9\x85\n");
+		checks++;
+		if (arabicCribTrace.find("Guess byte 0 as hex D9") == std::string::npos || arabicCribTrace.find("reveals hex") == std::string::npos)
+		{
+			failures++;
+			std::printf("FAIL  xor Arabic crib step text did not describe bytes as hex\n");
+		}
+		const std::string fixedPad = "algorithm xor\nmode encrypt\npad pad\nseed 73\nmessage repeat\n";
+		const std::string firstRun = runFromText(fixedPad), secondRun = runFromText(fixedPad);
+		checks++;
+		if (firstRun != secondRun || firstRun.find("\"hex\":\"\"") != std::string::npos)
+		{
+			failures++;
+			std::printf("FAIL  xor fixed seed did not repeat a ciphertext\n");
+		}
+		expect("xor empty input", cipher("algorithm xor\nmessage \n"), "error");
+		expect("xor missing repeating key", cipher("algorithm xor\npad repeat\nmessage hi\nkey \n"), "error");
+		expect("xor oversized input", cipher("algorithm xor\nmessage " + std::string(13, 'a') + "\n"), "error");
+		expect("xor rejects multi-byte text over byte cap", cipher("algorithm xor\nmessage \xD9\x85\xD8\xB1\xD8\xAD\xD8\xA8\xD8\xA7\xD8\xA8\xD8\xA7\n"), "error");
+		expect("xor decrypt rejects malformed hex", cipher("algorithm xor\nmode decrypt\nmessage 6B 4G\n"), "error");
+		expect("xor decrypt rejects odd hex digits", cipher("algorithm xor\nmode decrypt\nmessage 6B F\n"), "error");
+		expect("xor reuse missing second message", cipher("algorithm xor\nmode reuse\nmessage hello\nmessage2 \ncrib he\n"), "error");
+	}
+
 	//! Complete graph on points of a line, weight = distance.
 	Graph lineCities(const std::vector<double>& positions)
 	{
@@ -393,7 +448,7 @@ namespace
 			const std::string extra = algorithm == "maxflow" || algorithm == "vdp" ? "strategy dfs\n" : "";
 			expect("200-vertex chain (" + algorithm + ")", isError(runFromText("algorithm " + algorithm + "\n" + extra + chain)), "ok");
 		}
-		expect("catalog size", std::to_string(catalog().size()), "12");
+		expect("catalog size", std::to_string(catalog().size()), "13");
 	}
 }
 
@@ -406,6 +461,7 @@ int main()
 	testVertexDisjointPaths();
 	testEightQueens();
 	testCiphers();
+	testXor();
 	testTravellingSalesman();
 	testRequests();
 	std::printf("%d checks, %d failed\n", checks, failures);

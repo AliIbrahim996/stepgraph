@@ -8,6 +8,7 @@
 #define STEPGRAPH_ALGORITHMS_H
 
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "Graph.h"
@@ -44,6 +45,13 @@ namespace stepgraph
 		std::string message;
 		//! Vigenère key; only its English letters count. Read to the end of its line.
 		std::string key;
+		//! Second message and crib for the XOR key reuse demonstration.
+		std::string message2;
+		std::string crib;
+		//! XOR key style, deterministic pad seed, and crib position.
+		std::string pad{ "pad" };
+		int seed{ 42 };
+		int cribAt{ 0 };
 	};
 
 	//! Whether an algorithm needs a source or target vertex.
@@ -64,14 +72,30 @@ namespace stepgraph
 	//! A drop-down the UI should offer for an algorithm.
 	struct Option
 	{
+		Option(std::string keyValue, std::string labelValue, std::vector<Choice> choicesValue,
+			std::vector<std::string> modesValue = {}, std::string optionKeyValue = {}, std::string optionValueValue = {})
+			: key(std::move(keyValue)), label(std::move(labelValue)), choices(std::move(choicesValue)), modes(std::move(modesValue)),
+			optionKey(std::move(optionKeyValue)), optionValue(std::move(optionValueValue)) {}
+
 		std::string key;             //!< request keyword it sets: "heuristic", "strategy", "size", "method", "mode" or "shift"
 		std::string label;           //!< text shown next to the drop-down
 		std::vector<Choice> choices; //!< the first one is the default
+		std::vector<std::string> modes; //!< operation modes in which this control is shown; empty means all
+		std::string optionKey;       //!< optional other option that controls visibility
+		std::string optionValue;     //!< value required for optionKey to show this control
 	};
 
 	//! A text box the UI should offer for an algorithm (a message, a key).
 	struct TextInput
 	{
+		TextInput(std::string keyValue, std::string labelValue, std::string defaultValueValue, int maxLengthValue,
+			std::vector<Choice> byModeValue, std::vector<std::string> modesValue = {},
+			std::string optionKeyValue = {}, std::string optionValueValue = {}, std::string unitValue = "characters",
+			std::vector<Choice> maxLengthByModeValue = {}, std::vector<Choice> unitByModeValue = {})
+			: key(std::move(keyValue)), label(std::move(labelValue)), defaultValue(std::move(defaultValueValue)), maxLength(maxLengthValue),
+			byMode(std::move(byModeValue)), modes(std::move(modesValue)), optionKey(std::move(optionKeyValue)), optionValue(std::move(optionValueValue)),
+			unit(std::move(unitValue)), maxLengthByMode(std::move(maxLengthByModeValue)), unitByMode(std::move(unitByModeValue)) {}
+
 		std::string key;          //!< request keyword it sets: "message" or "key"
 		std::string label;        //!< text shown next to the box
 		std::string defaultValue; //!< initial text
@@ -79,6 +103,12 @@ namespace stepgraph
 		//! Initial text for particular values of the "mode" option (choice id, text), for example a
 		//! ciphertext to crack instead of a plaintext to encrypt.
 		std::vector<Choice> byMode;
+		std::vector<std::string> modes; //!< operation modes in which this field is shown; empty means all
+		std::string optionKey;           //!< optional other option that controls visibility
+		std::string optionValue;         //!< value required for optionKey to show this field
+		std::string unit;                //!< how the page counts the input: characters or bytes
+		std::vector<Choice> maxLengthByMode; //!< maxLength overrides keyed by operation mode
+		std::vector<Choice> unitByMode;   //!< count unit overrides keyed by operation mode
 	};
 
 	//! Catalogue entry: what the UI needs to know to offer an algorithm.
@@ -210,10 +240,14 @@ namespace stepgraph
 	//! Vigenère cipher: each English letter is shifted by the next letter of the repeating key.
 	//! Results: "output" and "key" (the key's letters in capitals).
 	void runVigenere(const Request& request, Tracer& tracer);
+	//! XOR encryption, decryption, and a demonstration of one-time pad key reuse.
+	void runXor(const Request& request, Tracer& tracer);
 
 	//! @param[in] text UTF-8 text.
 	//! @returns the number of characters (code points) in it.
 	std::size_t characterCount(const std::string& text);
+	//! Decode space-separated or compact hexadecimal bytes. Clears out on invalid input.
+	bool parseHexBytes(const std::string& text, std::vector<unsigned char>& out);
 
 	//! @param[in] text UTF-8 text.
 	//! @returns whether it contains at least one letter A-Z or a-z.
