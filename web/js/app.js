@@ -1198,7 +1198,7 @@
     scene.squares = picture.nodes.map(node => {
       if (node.x < 0) {
         const head = svgEl('text', { class: 'rowHead', x: left - 12, y: top + (node.y + 0.5) * size }, layer);
-        head.textContent = node.label;
+        head.textContent = node.sub || node.label;
         return { head };
       }
       const x = left + node.x * size + 2, y = top + node.y * size + 2, inner = size - 4;
@@ -1215,7 +1215,8 @@
     picture.nodes.forEach((node, i) => {
       const cell = scene.squares[i];
       if (!cell || cell.head) {
-        if (cell && cell.head.textContent !== node.label) cell.head.textContent = node.label;
+        const heading = node.sub || node.label;
+        if (cell && cell.head.textContent !== heading) cell.head.textContent = heading;
         return;
       }
       cell.g.setAttribute('class', `cell n-${node.state}${node.sub ? '' : ' empty'}`);

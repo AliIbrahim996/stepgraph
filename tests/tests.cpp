@@ -361,6 +361,13 @@ namespace
 		request.rounds = "grouped";
 		Tracer grouped;
 		runSha256(request, grouped);
+		const std::string digestStep = "Join H0-H7 into the 256-bit digest: " + grouped.result("digest") + ".";
+		checks++;
+		if (grouped.toJson("sha256").find(digestStep) == std::string::npos)
+		{
+			failures++;
+			std::printf("FAIL  SHA-256 final playback step does not show the digest\n");
+		}
 		request.rounds = "every";
 		Tracer everyRound;
 		runSha256(request, everyRound);
@@ -370,6 +377,18 @@ namespace
 		{
 			failures++;
 			std::printf("FAIL  SHA-256 every-round mode did not show additional steps\n");
+		}
+
+		request.mode = "avalanche";
+		request.message = std::string(119, 'a');
+		request.rounds = "every";
+		Tracer cappedAvalanche;
+		runSha256(request, cappedAvalanche);
+		checks++;
+		if (cappedAvalanche.stepCount() > 400)
+		{
+			failures++;
+			std::printf("FAIL  119-byte every-round avalanche has %zu steps, expected at most 400\n", cappedAvalanche.stepCount());
 		}
 	}
 
@@ -505,7 +524,22 @@ namespace
 		expect("SHA-256 empty input accepted", validate(emptyHash), "");
 		emptyHash.mode = "avalanche";
 		expect("SHA-256 empty avalanche input rejected", isError(runFromText("algorithm sha256\nmode avalanche\nmessage \n")), "error");
-		expect("SHA-256 input cap", isError(runFromText("algorithm sha256\nmessage " + std::string(120, 'a') + "\n")), "error");
+		const std::string tooLong = runFromText("algorithm sha256\nmode hash\nmessage " + std::string(120, 'a') + "\n");
+		expect("SHA-256 cap rejects 120 bytes", isError(tooLong), "error");
+		checks++;
+		if (tooLong.find("119 UTF-8 bytes") == std::string::npos)
+		{
+			failures++;
+			std::printf("FAIL  SHA-256 over-limit input did not report the 119-byte cap\n");
+		}
+		const std::string maxLength = runFromText("algorithm sha256\nmode hash\nmessage " + std::string(119, 'a') + "\n");
+		expect("SHA-256 accepts 119 bytes", isError(maxLength), "ok");
+		checks++;
+		if (maxLength.find("\"digest\":\"") == std::string::npos)
+		{
+			failures++;
+			std::printf("FAIL  SHA-256 119-byte input produced no digest\n");
+		}
 	}
 }
 
