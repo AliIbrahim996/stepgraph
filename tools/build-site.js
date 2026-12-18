@@ -171,7 +171,7 @@ function algorithmPage(algo, words, catalog) {
       <p class="answer">${esc(words.answer)}</p>
       <div class="ctas">
         <a class="button primary" href="${prefix}app.html?algo=${algo.id}">Run ${esc(words.short)} in the simulator →</a>
-        ${apps ? `<a class="button" href="${prefix}app.html#uses">See it solve real problems</a>` : ''}
+${apps ? `        <a class="button" href="${prefix}app.html#uses">See it solve real problems</a>` : ''}
       </div>
       <dl class="facts">
         <div><dt>Complexity</dt><dd>${esc(algo.complexity)}</dd></div>
@@ -197,7 +197,7 @@ function algorithmPage(algo, words, catalog) {
       <ul>
           ${words.uses.map(u => `<li>${esc(u)}</li>`).join('\n          ')}
       </ul>
-      ${apps ? `<p>Interactive demos in Stepgraph:</p>
+${apps ? `      <p>Interactive demos in Stepgraph:</p>
       <ul>
           ${demos}
       </ul>` : ''}
@@ -412,11 +412,12 @@ require(path.join(web, 'wasm/stepgraph.js'))().then(core => {
 
   let stale = 0;
   for (const [file, text] of files) {
+    const normalized = text.replace(/\r\n/g, '\n');
     const old = fs.existsSync(file) ? fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n') : null;
-    if (old === text) continue;
+    if (old === normalized) continue;
     if (check) { console.error(`out of date: ${path.relative(root, file)}`); stale++; continue; }
     fs.mkdirSync(path.dirname(file), { recursive: true });
-    fs.writeFileSync(file, text);
+    fs.writeFileSync(file, normalized);
     console.log(`wrote ${path.relative(root, file)}`);
   }
   if (check && stale) { console.error('Run: node tools/build-site.js'); process.exit(1); }

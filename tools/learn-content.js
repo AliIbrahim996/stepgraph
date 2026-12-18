@@ -315,4 +315,30 @@ module.exports = {
     ],
     related: ['caesar'],
   },
+  xor: {
+    slug: 'xor-cipher-one-time-pad',
+    title: 'XOR cipher and the one-time pad, step by step',
+    short: 'XOR and one-time pad',
+    meta: 'See message, key and result bits XORed one bit at a time, then learn why a reused one-time pad leaks both messages.',
+    answer: 'XOR is a bit operation that undoes itself: XOR a message with a key, then XOR the result with the same key to recover the message. A one-time pad can be unbreakable when its key is truly random, as long as the message and used only once. Reusing the key lets an attacker XOR two ciphertexts to cancel the key and use a guessed word to uncover the other message. Stepgraph uses a repeatable generated key for teaching, not for protecting real data.',
+    when: [
+      'Seeing how text becomes UTF-8 bytes and then eight bits per byte.',
+      'Learning why XOR encryption can be reversed with the same key.',
+      'Understanding why a one-time pad must stay secret and must never be reused.',
+    ],
+    steps: [
+      'Read the text as UTF-8 bytes. Each non-ASCII character may use more than one byte.',
+      'Write each byte as eight bits and line up one key byte with it.',
+      'XOR matching bits: equal bits give 0 and different bits give 1.',
+      'Group the result bits into bytes and show ciphertext as hexadecimal.',
+      'For decryption, XOR with the same key again. For the reuse attack, XOR two ciphertexts so their shared pad cancels, then try a word as a crib.',
+    ],
+    uses: ['Understanding bitwise logic', 'Teaching the one-time pad proof idea', 'Seeing why key reuse is dangerous', 'Learning why encryption tools must use secure randomness'],
+    faq: [
+      ['Why does XOR undo itself?', 'For each bit, XOR with 0 leaves it unchanged and XOR with 1 flips it. Applying the same flip twice restores the original bit.'],
+      ['What makes a one-time pad unbreakable?', 'The key must be truly random, secret, exactly as long as the message and used once. If any condition fails, the proof no longer applies.'],
+      ['Why is reusing a pad unsafe?', 'XORing two ciphertexts made with the same pad cancels the key and leaves the XOR of the messages. A guessed word in one message can then reveal matching bytes of the other.'],
+    ],
+    related: ['vigenere', 'caesar'],
+  },
 };
