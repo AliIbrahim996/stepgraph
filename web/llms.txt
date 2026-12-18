@@ -1,6 +1,6 @@
 # Stepgraph
 
-> Watch graph algorithms think, step by step. Draw a graph or a whole town, run BFS, DFS, Dijkstra, A*, max flow, N-queens or the travelling salesman, and follow every decision with its pseudocode line. Free, in the browser, powered by C++ compiled to WebAssembly.
+> Watch graph algorithms think, step by step. Draw a graph or a whole town, run BFS, DFS, Dijkstra, A*, max flow, N-queens, the travelling salesman or classical ciphers, and follow every decision with its pseudocode line. Free, in the browser, powered by C++ compiled to WebAssembly.
 
 Stepgraph is made by Tech with Ali (@techWithAli). Every algorithm is implemented in C++17, compiled to WebAssembly, and recorded as a trace of steps that the page plays back with the matching pseudocode line and a plain-language explanation. Users can also build real-world scenarios from 3D objects (roads, warehouses, pipes, people) and run any graph algorithm on them.
 
@@ -16,6 +16,8 @@ Stepgraph is made by Tech with Ali (@techWithAli). Every algorithm is implemente
 - [Vertex-disjoint paths](https://aliibrahim996.github.io/stepgraph/learn/vertex-disjoint-paths/): Vertex-disjoint paths are routes between two vertices that share no vertex except their ends.
 - [Eight queens (backtracking)](https://aliibrahim996.github.io/stepgraph/learn/eight-queens-backtracking/): The eight queens puzzle asks you to place eight queens on a chessboard so that no two attack each other.
 - [Travelling salesman problem (TSP)](https://aliibrahim996.github.io/stepgraph/learn/travelling-salesman-problem/): The travelling salesman problem (TSP) asks for the shortest tour that visits every city exactly once and returns to the start.
+- [Caesar cipher](https://aliibrahim996.github.io/stepgraph/learn/caesar-cipher/): The Caesar cipher replaces every letter with the letter a fixed number of places further along the alphabet: with shift 3, A becomes D, B becomes E and Z wraps round to C.
+- [Vigenère cipher](https://aliibrahim996.github.io/stepgraph/learn/vigenere-cipher/): The Vigenère cipher encrypts each letter with its own Caesar shift, taken from a repeating key word: with the key LEMON the first letter moves by L (11), the second by E (4), and so on, starting over after N.
 
 ## Use it
 
@@ -25,4 +27,4 @@ Stepgraph is made by Tech with Ali (@techWithAli). Every algorithm is implemente
 ## Facts
 
 - Free, no sign-up, nothing to install; runs in any modern browser.
-- Algorithms: Breadth-first search (BFS), Depth-first search (DFS), Cycle detection, Dijkstra's algorithm, A* search, Greedy best-first search, Maximum flow, Vertex-disjoint paths, Eight queens (backtracking), Travelling salesman problem (TSP).
+- Algorithms: Breadth-first search (BFS), Depth-first search (DFS), Cycle detection, Dijkstra's algorithm, A* search, Greedy best-first search, Maximum flow, Vertex-disjoint paths, Eight queens (backtracking), Travelling salesman problem (TSP), Caesar cipher, Vigenère cipher.

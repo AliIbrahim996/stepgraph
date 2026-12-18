@@ -37,6 +37,37 @@ namespace stepgraph
 
 		const int maxCities = 10;
 
+		const int maxMessage = 60; //!< characters a cipher animates
+		const int maxKey = 20;
+
+		const Option caesarModeOption{ "mode", "Mode", {
+			{ "encrypt", "Encrypt" },
+			{ "decrypt", "Decrypt" },
+			{ "crack", "Crack it (letter frequency)" } } };
+
+		const Option vigenereModeOption{ "mode", "Mode", {
+			{ "encrypt", "Encrypt" },
+			{ "decrypt", "Decrypt" } } };
+
+		Option shiftOption()
+		{
+			Option option{ "shift", "Shift", {} };
+			for (int s = 1; s <= 25; s++)
+			{
+				const int at = s == 3 ? 0 : static_cast<int>(option.choices.size());
+				option.choices.insert(option.choices.begin() + at, { std::to_string(s), std::to_string(s) + (s == 3 ? " (Caesar's own)" : "") });
+			}
+			return option;
+		}
+
+		AlgorithmInfo textAlgorithm(AlgorithmInfo info, std::vector<TextInput> inputs)
+		{
+			info.usesGraph = false;
+			info.layout = "strip";
+			info.inputs = std::move(inputs);
+			return info;
+		}
+
 		std::vector<AlgorithmInfo> buildCatalog()
 		{
 			return {
@@ -85,13 +116,30 @@ namespace stepgraph
 					"Place N queens on an N \xC3\x97 N board so that no two share a row, a column or a diagonal. Backtracking fills the "
 					"board one row at a time and tries each column in turn. When no column in a row is safe, it removes the previous "
 					"queen and moves that one to its next column. Most of the possible boards are never looked at.",
-					"O(N!) worst case", Need::No, Need::No, false, "", { sizeOption }, &runEightQueens, false },
+					"O(N!) worst case", Need::No, Need::No, false, "", { sizeOption }, &runEightQueens, false, {}, "board" },
 				{ "tsp", "Travelling salesman (TSP)", "Combinatorial search",
 					"Find the shortest round trip that visits every city exactly once and returns to the start, using the roads you "
 					"drew. The problem is NP-hard: branch and bound finds the optimum but may explore a huge number of partial tours, "
 					"while nearest neighbour is fast but can be far off. 2-opt then improves a tour by swapping pairs of edges until "
 					"no swap makes it shorter.",
-					"Exact: O(n!) worst case; nearest neighbour: O(n\xC2\xB2); 2-opt: O(n\xC2\xB2) per pass", Need::Required, Need::No, true, "distance", { methodOption }, &runTravellingSalesman } };
+					"Exact: O(n!) worst case; nearest neighbour: O(n\xC2\xB2); 2-opt: O(n\xC2\xB2) per pass", Need::Required, Need::No, true, "distance", { methodOption }, &runTravellingSalesman },
+				textAlgorithm({ "caesar", "Caesar cipher", "Security",
+					"Shifts every letter a fixed number of places along the alphabet: with shift 3, A becomes D and Z wraps round to C. "
+					"Decrypting shifts back. There are only 25 possible keys, and letter frequencies survive the shift, so counting "
+					"letters and comparing with English cracks it. A teaching example, never a way to protect data.",
+					"O(n) to encrypt or decrypt; cracking tries 26 shifts: O(26 n)", Need::No, Need::No, false, "",
+					{ caesarModeOption, shiftOption() }, &runCaesar },
+					{ { "message", "Message", "Meet me at the old bridge at seven.", maxMessage,
+						{ { "crack", "Aol aylhzbyl pz opkklu bukly aol aopyk ayll vu aol slma." } } } }),
+				textAlgorithm({ "vigenere", "Vigen\xC3\xA8re cipher", "Security",
+					"A Caesar shift that changes with every letter: the repeating key word says how far to move each one (A = 0, "
+					"B = 1, \xE2\x80\xA6). The same letter no longer always encrypts the same way, which defeated simple letter "
+					"counting for three centuries, until Kasiski showed how to find the key length. A teaching example, never a way "
+					"to protect data.",
+					"O(n)", Need::No, Need::No, false, "", { vigenereModeOption }, &runVigenere },
+					{ { "message", "Message", "Attack at dawn!", maxMessage,
+						{ { "decrypt", "Lxfopv ef rnhr!" } } },
+					  { "key", "Key", "LEMON", maxKey, {} } }) };
 		}
 
 		const char* needName(Need need)
@@ -156,7 +204,21 @@ namespace stepgraph
 				}
 				out += "]}";
 			}
-			out += "]}";
+			out += "],\"inputs\":[";
+			for (std::size_t t = 0; t < info.inputs.size(); t++)
+			{
+				const TextInput& input = info.inputs[t];
+				if (t) out += ',';
+				out += "{\"key\":" + jsonString(input.key) + ",\"label\":" + jsonString(input.label)
+					+ ",\"default\":" + jsonString(input.defaultValue) + ",\"maxLength\":" + std::to_string(input.maxLength) + ",\"byMode\":{";
+				for (std::size_t m = 0; m < input.byMode.size(); m++)
+				{
+					if (m) out += ',';
+					out += jsonString(input.byMode[m].id) + ":" + jsonString(input.byMode[m].label);
+				}
+				out += "}}";
+			}
+			out += "],\"layout\":" + jsonString(info.layout) + "}";
 		}
 		out += "]";
 		return out;
@@ -187,6 +249,16 @@ namespace stepgraph
 			else if (keyword == "source") ok = static_cast<bool>(fields >> request.source);
 			else if (keyword == "target") ok = static_cast<bool>(fields >> request.target);
 			else if (keyword == "scale") ok = static_cast<bool>(fields >> request.heuristicScale);
+			else if (keyword == "mode") ok = static_cast<bool>(fields >> request.mode);
+			else if (keyword == "shift") ok = static_cast<bool>(fields >> request.shift);
+			else if (keyword == "message" || keyword == "key")
+			{
+				// The text is the rest of the line after one separating space, kept exactly as typed.
+				std::string text;
+				std::getline(fields, text);
+				if (!text.empty() && (text[0] == ' ' || text[0] == '\t')) text.erase(0, 1);
+				(keyword == "message" ? request.message : request.key) = text;
+			}
 			else if (keyword == "directed")
 			{
 				int flag = 0;
@@ -238,6 +310,24 @@ namespace stepgraph
 			if (info->id == "queens" && (request.size < 1 || request.size > 10))
 			{
 				return "The board size must be between 1 and 10.";
+			}
+			if (info->id == "caesar" || info->id == "vigenere")
+			{
+				const bool crack = info->id == "caesar" && request.mode == "crack";
+				if (request.mode != "encrypt" && request.mode != "decrypt" && !crack) return "Unknown mode '" + request.mode + "'.";
+				const std::size_t length = characterCount(request.message);
+				if (length == 0) return "Type a message first.";
+				if (length > static_cast<std::size_t>(maxMessage))
+				{
+					return "Use at most " + std::to_string(maxMessage) + " characters, so every step stays watchable.";
+				}
+				if (crack && !hasEnglishLetter(request.message)) return "There are no letters A\xE2\x80\x93Z to count. Paste an English ciphertext.";
+				if (info->id == "caesar" && (request.shift < 1 || request.shift > 25)) return "The shift must be between 1 and 25.";
+				if (info->id == "vigenere")
+				{
+					if (!hasEnglishLetter(request.key)) return "The key needs at least one letter A\xE2\x80\x93Z.";
+					if (characterCount(request.key) > static_cast<std::size_t>(maxKey)) return "Use a key of at most " + std::to_string(maxKey) + " characters.";
+				}
 			}
 			return {};
 		}

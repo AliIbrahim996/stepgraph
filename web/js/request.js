@@ -32,7 +32,8 @@
       'target ' + target,
       'scale ' + DEFAULT_SCALE,
     ];
-    for (const [key, value] of Object.entries(options)) lines.push(key + ' ' + value);
+    // A value runs to the end of its line, so line breaks in typed text become spaces.
+    for (const [key, value] of Object.entries(options)) lines.push(key + ' ' + String(value).replace(/[\r\n]+/g, ' '));
     if (usesGraph) {
       for (const n of graph.nodes) lines.push(`node ${Math.round(n.x)} ${Math.round(n.y)} ${n.label}`);
       for (const e of graph.edges) lines.push(`edge ${e.u} ${e.v} ${e.w}`);

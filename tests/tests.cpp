@@ -226,6 +226,48 @@ namespace
 		expect("queens size checked", runFromText("algorithm queens\nsize 11\n").rfind("{\"error\"", 0) == 0 ? "error" : "ok", "error");
 	}
 
+	//! Run a cipher from the request text format and return one of its results ("" on an error).
+	std::string cipher(const std::string& request, const std::string& key = "output")
+	{
+		const std::string json = runFromText(request);
+		if (json.rfind("{\"error\"", 0) == 0) return "error";
+		const std::string marker = "\"" + key + "\":\"";
+		const std::size_t at = json.find(marker, json.find("\"result\":"));
+		if (at == std::string::npos) return "missing";
+		const std::size_t from = at + marker.size();
+		return json.substr(from, json.find('"', from) - from);
+	}
+
+	void testCiphers()
+	{
+		expect("caesar encrypt", cipher("algorithm caesar\nmode encrypt\nshift 3\nmessage HELLO\n"), "KHOOR");
+		expect("caesar keeps case and punctuation", cipher("algorithm caesar\nshift 3\nmessage Hello, World! xyz\n"), "Khoor, Zruog! abc");
+		expect("caesar decrypt", cipher("algorithm caesar\nmode decrypt\nshift 3\nmessage Khoor, Zruog! abc\n"), "Hello, World! xyz");
+		expect("caesar keeps leading spaces", cipher("algorithm caesar\nshift 3\nmessage   hi\n"), "  kl");
+		expect("caesar shift 25", cipher("algorithm caesar\nshift 25\nmessage ABC\n"), "ZAB");
+		// Characters outside A-Z pass through whole, including multi-byte UTF-8 (Arabic).
+		expect("caesar keeps arabic", cipher("algorithm caesar\nshift 1\nmessage \xD9\x85\xD8\xB1\xD8\xAD\xD8\xA8\xD8\xA7 Ali\n"),
+			"\xD9\x85\xD8\xB1\xD8\xAD\xD8\xA8\xD8\xA7 Bmj");
+
+		// The textbook Vigenère example; the key advances only on letters.
+		expect("vigenere encrypt", cipher("algorithm vigenere\nmessage ATTACKATDAWN\nkey LEMON\n"), "LXFOPVEFRNHR");
+		expect("vigenere skips non-letters", cipher("algorithm vigenere\nmessage Attack at dawn!\nkey lemon\n"), "Lxfopv ef rnhr!");
+		expect("vigenere decrypt", cipher("algorithm vigenere\nmode decrypt\nmessage Lxfopv ef rnhr!\nkey LEMON\n"), "Attack at dawn!");
+		expect("vigenere key letters only", cipher("algorithm vigenere\nmessage ATTACKATDAWN\nkey L-E M0ON\n", "key"), "LEMON");
+
+		// Cracking finds the shift from letter frequencies on an ordinary English sentence.
+		expect("crack shift", cipher("algorithm caesar\nmode crack\nmessage Aol aylhzbyl pz opkklu bukly aol aopyk ayll vu aol slma.\n", "shift"), "7");
+		expect("crack text", cipher("algorithm caesar\nmode crack\nmessage Aol aylhzbyl pz opkklu bukly aol aopyk ayll vu aol slma.\n"),
+			"The treasure is hidden under the third tree on the left.");
+
+		expect("empty message", cipher("algorithm caesar\nmessage \n"), "error");
+		expect("message too long", cipher("algorithm caesar\nmessage " + std::string(61, 'a') + "\n"), "error");
+		expect("shift out of range", cipher("algorithm caesar\nshift 26\nmessage abc\n"), "error");
+		expect("crack needs letters", cipher("algorithm caesar\nmode crack\nmessage 1234\n"), "error");
+		expect("vigenere needs a key letter", cipher("algorithm vigenere\nmessage abc\nkey 123\n"), "error");
+		expect("no crack for vigenere", cipher("algorithm vigenere\nmode crack\nmessage abc\nkey k\n"), "error");
+	}
+
 	//! Complete graph on points of a line, weight = distance.
 	Graph lineCities(const std::vector<double>& positions)
 	{
@@ -351,7 +393,7 @@ namespace
 			const std::string extra = algorithm == "maxflow" || algorithm == "vdp" ? "strategy dfs\n" : "";
 			expect("200-vertex chain (" + algorithm + ")", isError(runFromText("algorithm " + algorithm + "\n" + extra + chain)), "ok");
 		}
-		expect("catalog size", std::to_string(catalog().size()), "10");
+		expect("catalog size", std::to_string(catalog().size()), "12");
 	}
 }
 
@@ -363,6 +405,7 @@ int main()
 	testMaxFlow();
 	testVertexDisjointPaths();
 	testEightQueens();
+	testCiphers();
 	testTravellingSalesman();
 	testRequests();
 	std::printf("%d checks, %d failed\n", checks, failures);

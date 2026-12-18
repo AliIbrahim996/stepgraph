@@ -228,8 +228,8 @@ function algorithmPage(algo, words, catalog) {
 function learnIndex(catalog) {
   const rel = 'learn/';
   const prefix = '../';
-  const title = 'Learn graph algorithms visually: BFS, DFS, Dijkstra, A*, max flow and more';
-  const description = 'Ten graph algorithms explained with step-by-step visualizations, pseudocode, complexity, real-world uses and FAQs: BFS, DFS, cycle detection, Dijkstra, A*, greedy search, max flow, disjoint paths, N-queens and TSP.';
+  const title = 'Learn algorithms visually: BFS, DFS, Dijkstra, A*, max flow, ciphers and more';
+  const description = `${catalog.length} algorithms explained with step-by-step visualizations, pseudocode, complexity, real-world uses and FAQs: BFS, DFS, cycle detection, Dijkstra, A*, greedy search, max flow, disjoint paths, N-queens, TSP, and the Caesar and Vigenère ciphers.`;
   const cards = catalog.map(a => {
     const w = content[a.id];
     return `      <a class="algoCard learnCard" href="${prefix}learn/${w.slug}/">
@@ -302,7 +302,7 @@ function landing(html, catalog) {
 }
 
 function simulator(html) {
-  const description = 'Draw a graph or a real-world scenario and run BFS, DFS, Dijkstra, A*, max flow, N-queens or the travelling salesman step by step, with pseudocode and explanations.';
+  const description = 'Draw a graph or a real-world scenario and run BFS, DFS, Dijkstra, A*, max flow, N-queens, the travelling salesman or classical ciphers step by step, with pseudocode and explanations.';
   return replaceBlock(html, '<!-- seo', '<!-- /seo -->',
     seoBlock({ rel: 'app.html', title: 'Stepgraph simulator: graph algorithms step by step', description, graph: [WEBSITE, ORG, APP] }), 'app.html');
 }
@@ -352,7 +352,28 @@ function assetVersion(file) {
   if (!versionCache.has(file)) versionCache.set(file, crypto.createHash('sha256').update(fs.readFileSync(path.join(web, file), 'utf8').replace(/\r\n/g, '\n')).digest('hex').slice(0, 10));
   return versionCache.get(file);
 }
+// The core is built in CI, and two builds of the same code need not be byte-identical, so its
+// version is a hash of the C++ sources and build files rather than of the built file.
+let coreVersion;
+function coreSourcesVersion() {
+  if (coreVersion) return coreVersion;
+  const hash = crypto.createHash('sha256');
+  const walk = dir => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) walk(full);
+      else if (/\.(cpp|h)$/.test(entry.name)) hash.update(path.relative(root, full).replace(/\\/g, '/') + '\n' + fs.readFileSync(full, 'utf8').replace(/\r\n/g, '\n'));
+    }
+  };
+  walk(path.join(root, 'core'));
+  walk(path.join(root, 'wasm'));
+  hash.update(fs.readFileSync(path.join(root, 'CMakeLists.txt'), 'utf8').replace(/\r\n/g, '\n'));
+  coreVersion = hash.digest('hex').slice(0, 10);
+  return coreVersion;
+}
+
 function stampAssets(html) {
+  html = html.replace(/src="((?:\.\.\/)*)wasm\/stepgraph\.js(?:\?v=[0-9a-f]+)?"/g, (all, up) => `src="${up}wasm/stepgraph.js?v=${coreSourcesVersion()}"`);
   return html.replace(/(src|href)="((?:\.\.\/)*)((?:style|landing)\.css|js\/[a-z]+\.js)(?:\?v=[0-9a-f]+)?"/g,
     (all, attr, up, file) => `${attr}="${up}${file}?v=${assetVersion(file)}"`);
 }
@@ -367,7 +388,11 @@ require(path.join(web, 'wasm/stepgraph.js'))().then(core => {
     if (a.usesGraph) {
       const s = window.STEPGRAPH_SAMPLES.find(x => x.id === (window.STEPGRAPH_DEFAULT_SAMPLE[a.id] || 'basic'));
       text = window.STEPGRAPH_REQUEST.requestText({ algorithm: a.id, graph: window.STEPGRAPH_REQUEST.graphFromSample(s), source: s.source, target: s.target, usesGraph: true });
-    } else text = `algorithm ${a.id}\nsize 6\n`;
+    } else {
+      // Puzzles and ciphers: their options and text boxes at their initial values.
+      const defaults = [...a.options.map(o => [o.key, o.choices[0].id]), ...(a.inputs || []).map(i => [i.key, i.default])];
+      text = window.STEPGRAPH_REQUEST.requestText({ algorithm: a.id, graph: { directed: false }, source: -1, target: -1, options: Object.fromEntries(defaults), usesGraph: false });
+    }
     const trace = JSON.parse(core.ccall('stepgraph_run', 'string', ['string'], [text]));
     if (trace.error || !trace.pseudocode) throw new Error(`${a.id}: no pseudocode (${trace.error || 'empty'})`);
     return { ...a, pseudocode: trace.pseudocode };
