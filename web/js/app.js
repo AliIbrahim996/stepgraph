@@ -696,7 +696,8 @@
   // A vertex the user adds gets the look's '*' model, or a prism when the look has none.
   function modelSpec(look, node, i, picture) {
     const byRole = i === picture.source ? look.source : i === picture.target ? look.target : null;
-    const raw = byRole || look.nodes[node.label] || look.nodes['*'];
+    const own = key => (Object.prototype.hasOwnProperty.call(look.nodes, key) ? look.nodes[key] : null);
+    const raw = byRole || own(node.label) || own('*');
     const spec = typeof raw === 'string' ? { kind: raw } : raw;
     return spec && MODELS && MODELS.has(spec.kind) ? spec : null;
   }
@@ -744,6 +745,7 @@
     ambient.templates.clear();
     if (scene.traveller) scene.traveller.remove();
     scene.traveller = null;
+    scene.travellerRoute = null;
   }
 
   function actorTemplate(spec, unit) {
@@ -786,7 +788,7 @@
           layers.tokens.appendChild(token);
           parts.tokens.push(token);
         }
-        parts.tokens.forEach((token, k) => items.push({ token, path: parts.line, offset: k / count, reverse: flowing[i].reverse }));
+        parts.tokens.forEach((token, k) => items.push({ token, path: parts.line, length: parts.line.getTotalLength(), offset: k / count, reverse: flowing[i].reverse }));
       });
     } else {
       for (const parts of scene.edges) for (const token of parts.tokens || []) token.remove();
@@ -802,12 +804,19 @@
         scene.travellerFor = look;
         layers.actors.appendChild(scene.traveller);
       }
-      const traveller = { traveller: scene.traveller, points: route, started: performance.now() };
+      // Keep the drive going across re-renders; start it again only when the route changes.
+      const routeKey = route.map(p => `${p.x},${p.y}`).join(' ');
+      if (scene.travellerRoute !== routeKey) {
+        scene.travellerRoute = routeKey;
+        scene.travellerStarted = performance.now();
+      }
+      const traveller = { traveller: scene.traveller, points: route, started: scene.travellerStarted };
       if (route.length < 2 || reducedMotion.matches) placeActor(scene.traveller, route[route.length - 1], route[route.length - 2] || null);
       else items.push(traveller);
     } else if (scene.traveller) {
       scene.traveller.remove();
       scene.traveller = null;
+      scene.travellerRoute = null;
     }
 
     ambient.items = items;
@@ -856,7 +865,7 @@
     for (const item of items) {
       if (item.token) {
         if (!item.token.isConnected) continue;
-        const length = item.path.getTotalLength();
+        const length = item.length;
         if (!length) continue;
         const run = ((now / 1000) * TOKEN_SPEED / length + item.offset) % 1;
         const at = item.reverse ? 1 - run : run;
@@ -1525,6 +1534,8 @@
       for (const e of g.edges) e.w = lengthWeight(g.nodes[e.u], g.nodes[e.v]);
       graphChanged();
     });
+    // Start or stop the demo's moving tokens and traveller as soon as the motion setting changes.
+    reducedMotion.addEventListener('change', () => { if (state.core && !$('simulatorView').hidden) renderGraph(); });
     $('run').addEventListener('click', () => {
       runSimulation();
       if (state.trace && phoneLayout.matches) scrollToStage();

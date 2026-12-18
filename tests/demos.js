@@ -9,6 +9,7 @@ const root = path.join(__dirname, '..');
 global.window = {};
 require(path.join(root, 'web/js/request.js'));
 require(path.join(root, 'web/js/applications.js'));
+require(path.join(root, 'web/js/models.js'));
 const createStepgraph = require(path.join(root, 'web/wasm/stepgraph.js'));
 const { graphFromSample, requestText, DEFAULT_SCALE } = window.STEPGRAPH_REQUEST;
 
@@ -98,11 +99,30 @@ createStepgraph().then(core => {
     for (const phrase of lacks) check(!text.includes(phrase), `${name}: explanation should not say "${phrase}": ${text}`);
   }
 
+  // A demo's look must name models that exist and labels that are in its graph, or the page
+  // quietly falls back to plain prisms.
+  function checkLook(name, use) {
+    const look = use.look;
+    if (!look) return;
+    const models = window.STEPGRAPH_MODELS;
+    const kind = spec => (typeof spec === 'string' ? spec : spec && spec.kind);
+    const labels = new Set(use.graph.nodes.map(n => n[0]));
+    for (const [label, spec] of Object.entries(look.nodes || {})) {
+      check(models.has(kind(spec)), `${name}: look gives ${label} an unknown model "${kind(spec)}"`);
+      check(label === '*' || labels.has(label), `${name}: look names ${label}, which is not a vertex`);
+    }
+    for (const role of ['source', 'target', 'tokens', 'traveller']) {
+      if (look[role]) check(models.has(kind(look[role])), `${name}: look.${role} is an unknown model "${kind(look[role])}"`);
+    }
+    for (const [prop] of look.scenery || []) check(models.has(prop), `${name}: unknown scenery "${prop}"`);
+  }
+
   for (const [algorithm, group] of Object.entries(window.STEPGRAPH_APPLICATIONS)) {
     check(typeof window.STEPGRAPH_OUTCOMES[algorithm] === 'function', `${algorithm}: no STEPGRAPH_OUTCOMES entry`);
     for (const use of group.uses) {
       const name = `${algorithm}/${use.id}`;
       for (const field of ['field', 'title', 'summary', 'story']) check(!!use[field], `${name}: missing ${field}`);
+      checkLook(name, use);
       const expected = (EXPECTED[algorithm] || {})[use.id];
       check(!!expected, `${name}: no expectation in tests/demos.js`);
       if (!expected) continue;
