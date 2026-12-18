@@ -440,6 +440,10 @@
 
   const ACTORS = new Set(['truck', 'car', 'robot', 'hero', 'walker', 'runner', 'drop', 'coin', 'spark']);
 
+  // Scenery and moving actors have no plate of their own. Used as a vertex they stand on the
+  // state-coloured plate, shrunk where their footprint is wider than it.
+  const ON_PLATE = { wall: 0.55, shelf: 0.5, block: 0.55, cone: 1, trees: 0.8, forklift: 1, truck: 1.1, car: 1.1, robot: 1.2, hero: 1.2, walker: 1.2 };
+
   window.STEPGRAPH_MODELS = {
     ACTORS,
     BASE,
@@ -447,6 +451,17 @@
     draw(group, kind, u, opts = {}) {
       const height = MODELS[kind](builder(group, u), opts);
       return { height };
+    },
+    // Draw `kind` as a vertex: like draw, but anything without a plate gets one.
+    drawVertex(group, kind, u, opts = {}) {
+      const scale = ON_PLATE[kind];
+      if (!scale) return this.draw(group, kind, u, opts);
+      plate(builder(group, u));
+      const top = group.ownerDocument.createElementNS(NS, 'g');
+      top.setAttribute('transform', `translate(0,${(-BASE * u).toFixed(1)}) scale(${scale})`);
+      group.appendChild(top);
+      const height = MODELS[kind](builder(top, u), opts);
+      return { height: BASE + height * scale };
     },
   };
 })();

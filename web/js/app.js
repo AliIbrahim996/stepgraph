@@ -29,7 +29,8 @@
     scenarioVersion: 0, // bumped when the look or its props change, so the canvas is rebuilt
     hasSaved: false,   // a scenario is saved in this browser
     ownScenario: false, // the user is working on a scenario (look, models, props): only then is it saved
-    propId: null,      // the prop the "Prop" tool places
+    object: null,      // the palette object the "object" tool places, { kind, ...options }
+    objectGroup: 'town', // the palette group on show
     dragProp: null,
     usesAlgo: null,    // algorithm whose real-world uses are listed
     edited: false,     // the user changed the example graph
@@ -317,6 +318,7 @@
 
     if (target.node !== undefined) {
       if (state.tool === 'model') { openVertexEditor(target.node); return; }
+      if (state.tool === 'object' && state.object) { ensureScene(); setVertexModel(target.node, state.object); return; }
       if (state.tool === 'delete') { deleteNode(target.node); return; }
       if (state.tool === 'edge') {
         if (state.pendingFrom !== null && state.pendingFrom !== target.node) {
@@ -347,7 +349,7 @@
       return;
     }
 
-    if (state.tool === 'prop') { addProp(point); return; }
+    if (state.tool === 'object' && state.object) { placeObject(state.object, point); return; }
 
     if (target.edge !== undefined) {
       if (state.tool === 'delete') { deleteEdge(target.edge); return; }
@@ -790,7 +792,7 @@
   function setModel(parts, spec, unit) {
     const { kind, ...options } = spec;
     parts.model.setAttribute('transform', `translate(0,${MODEL_LIFT * unit})`);
-    parts.modelHeight = MODELS.draw(parts.model, kind, unit, options).height;
+    parts.modelHeight = MODELS.drawVertex(parts.model, kind, unit, options).height;
     // The ripple and the name follow the plate instead of the prism.
     parts.halo.setAttribute('cx', 0);
     parts.halo.setAttribute('cy', MODEL_LIFT * unit);
@@ -1159,9 +1161,9 @@
     move: 'Drag a vertex to move it.',
     node: 'Click an empty spot to add a vertex.',
     edge: 'Click or drag from one vertex to another to connect them.',
-    delete: 'Click a vertex, an edge or a prop to remove it.',
+    delete: 'Click a vertex or an edge to remove it.',
     model: 'Click a vertex to rename it or pick its 3D model. Double-click does the same with every tool but Delete.',
-    prop: 'Click an empty spot to place the chosen prop. Drag props to move them; the Delete tool removes them.',
+    object: 'Click the canvas to place the object, or click a vertex to turn it into one. Pick a tool to stop.',
   };
 
   const NODE_LEGEND = {
@@ -1372,9 +1374,9 @@
     $('sample').value = state.demo ? 'demo' : state.sampleId || '';
     $('geometric').hidden = !algo.usesWeights;
 
-    // The scene: its look, the props on offer, and which tools it brings.
+    // The scene: its look, its connections, and the object palette.
     const look = algo.usesGraph ? activeLook() : null;
-    if (!look && state.tool === 'prop') state.tool = 'move';
+    if (state.tool === 'object' && !state.object) state.tool = 'move';
     $('sceneCard').hidden = !algo.usesGraph;
     const demoLook = !!(state.demo && look);
     // Hidden and disabled: Safari shows hidden options.
@@ -1385,14 +1387,10 @@
     showOption('demo', demoLook);
     showOption('custom', !!(state.scenario && state.scenario.theme === 'custom'));
     $('sceneTheme').value = demoLook ? 'demo' : state.scenario ? state.scenario.theme : 'plain';
-    $('propField').hidden = !look;
-    if (look) {
-      const choices = propChoices();
-      $('propKind').innerHTML = choices.map(p => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join('');
-      $('propKind').value = currentProp().id;
-    }
-    $('toolProp').hidden = !look;
-    svg.classList.toggle('sceneEditing', !tracing && !!look && !state.demo && ['move', 'delete', 'prop'].includes(state.tool));
+    $('sceneEdges').value = look ? look.look.edges || 'link' : 'link';
+    $('palette').hidden = !algo.usesGraph || tracing;
+    renderPalette();
+    svg.classList.toggle('sceneEditing', !tracing && !!look && !state.demo && ['move', 'delete'].includes(state.tool));
     // A run, or a new graph (an example, Random, a demo), closes the panel without renaming
     // anything: its vertex is gone, and a name typed was already taken when the input lost focus.
     if (vertexEditor && (tracing || state.graph.nodes[vertexEditor.index] !== vertexEditor.node)) closeVertexEditor(false);
@@ -1668,25 +1666,149 @@
       if (state.scenario.scale) next.scale = state.scenario.scale;
     }
     state.scenario = next;
-    state.propId = null;
     scenarioChanged();
   }
 
-  // The props the "Prop" tool offers: the scene's own, or all of them for a custom scene.
-  function propChoices() {
-    const theme = state.scenario && SCENES.THEMES.find(t => t.id === state.scenario.theme);
-    const ids = theme && theme.props ? theme.props : SCENES.PROPS.map(p => p.id);
-    return ids.map(id => SCENES.PROPS.find(p => p.id === id));
-  }
-  const currentProp = () => propChoices().find(p => p.id === state.propId) || propChoices()[0];
+  // ---- The designer: drop objects from the palette; each one is a vertex with that model
 
-  function addProp(point) {
+  // Make sure the graph is drawn as a scene, so placed objects show as models. Plain prisms
+  // become a custom scene with the chosen connections; a demo becomes the user's own scenario.
+  function ensureScene() {
     if (state.demo) forkDemoLook();
-    if (!state.scenario) return;
-    if (state.scenario.props.length >= SCENES.LIMITS.props) { showError(`A scene can have at most ${SCENES.LIMITS.props} props.`); return; }
-    const prop = currentProp();
-    state.scenario.props.push({ kind: prop.kind, x: Math.round(point.x), y: Math.round(point.y), opts: { ...prop.opts } });
+    const s = state.scenario;
+    if (s && s.theme !== 'plain') return;
+    const kit = SCENES.CONNECTIONS.find(c => c.id === (s && s.edges)) || SCENES.CONNECTIONS[0];
+    state.scenario = {
+      theme: 'custom', fallback: null, edges: kit.id, tokens: { ...kit.tokens }, traveller: { ...kit.traveller },
+      props: s ? s.props : [], ...(s && s.scale ? { scale: s.scale } : {}),
+    };
+    state.scenarioVersion++;
+  }
+
+  // A free name for a new object: "Warehouse", then "Warehouse 2", "Warehouse 3", ...
+  function objectLabel(spec) {
+    const base = SCENES.cleanLabel(SCENES.MODEL_NAMES[spec.kind] || spec.kind) || nextLabel();
+    const used = new Set(state.graph.nodes.map(n => n.label));
+    let label = base;
+    for (let k = 2; used.has(label); k++) label = base + ' ' + k;
+    return label;
+  }
+
+  function placeObject(spec, point) {
+    if (state.graph.nodes.length >= SCENES.LIMITS.nodes) { showError(`A scenario can have at most ${SCENES.LIMITS.nodes} vertices.`); return; }
+    ensureScene();
+    state.graph.nodes.push({
+      label: objectLabel(spec), model: { ...spec },
+      x: Math.round(clamp(point.x, RADIUS + 4, WIDTH - RADIUS - 4)), y: Math.round(clamp(point.y, RADIUS + 4, HEIGHT - RADIUS - 18)),
+    });
+    state.ownScenario = true;
+    state.scenarioVersion++;
+    graphChanged();
+  }
+
+  // Change what the connections are: roads, pipes, corridors, ... and what moves along them.
+  function setConnections(id) {
+    const kit = SCENES.CONNECTIONS.find(c => c.id === id);
+    if (!kit) return;
+    ensureScene();
+    Object.assign(state.scenario, { edges: kit.id, tokens: { ...kit.tokens }, traveller: { ...kit.traveller } });
+    if (state.scenario.theme !== 'custom') state.scenario.theme = 'custom';
     scenarioChanged();
+  }
+
+  const sameSpec = (a, b) => !!a && !!b && JSON.stringify(a) === JSON.stringify(b);
+
+  // The palette: group tabs and the objects of the group on show. Built once per group; later
+  // calls only mark the chosen object.
+  let paletteGroup = null;
+  function renderPalette() {
+    if ($('palette').hidden) return;
+    if (paletteGroup !== state.objectGroup) {
+      paletteGroup = state.objectGroup;
+      const groups = $('paletteGroups');
+      groups.textContent = '';
+      for (const group of SCENES.OBJECT_GROUPS) {
+        const tab = document.createElement('button');
+        tab.type = 'button';
+        tab.setAttribute('role', 'tab');
+        tab.dataset.group = group.id;
+        tab.textContent = group.name;
+        groups.appendChild(tab);
+      }
+      const items = $('paletteItems');
+      items.textContent = '';
+      const group = SCENES.OBJECT_GROUPS.find(g => g.id === state.objectGroup) || SCENES.OBJECT_GROUPS[0];
+      group.objects.forEach((spec, i) => {
+        const item = document.createElement('button');
+        item.type = 'button';
+        item.className = 'paletteItem';
+        item.dataset.index = i;
+        item.setAttribute('aria-label', modelName(spec));
+        item.appendChild(modelPreview(spec));
+        const name = document.createElement('span');
+        name.textContent = modelName(spec);
+        item.appendChild(name);
+        items.appendChild(item);
+      });
+    }
+    for (const tab of $('paletteGroups').children) tab.setAttribute('aria-selected', String(tab.dataset.group === state.objectGroup));
+    const group = SCENES.OBJECT_GROUPS.find(g => g.id === state.objectGroup) || SCENES.OBJECT_GROUPS[0];
+    for (const item of $('paletteItems').children) {
+      item.classList.toggle('active', state.tool === 'object' && sameSpec(group.objects[item.dataset.index], state.object));
+    }
+  }
+
+  function chooseObject(spec) {
+    state.object = { ...spec };
+    state.tool = 'object';
+    state.pendingFrom = null;
+    renderControls();
+    renderGraph();
+  }
+
+  // Click an object to choose it, or drag it straight onto the canvas.
+  function bindPalette() {
+    $('paletteGroups').addEventListener('click', event => {
+      const tab = event.target.closest('[data-group]');
+      if (!tab) return;
+      state.objectGroup = tab.dataset.group;
+      renderPalette();
+    });
+    let drag = null;
+    const endDrag = () => {
+      if (drag && drag.ghost) drag.ghost.remove();
+      drag = null;
+    };
+    $('paletteItems').addEventListener('pointerdown', event => {
+      const item = event.target.closest('.paletteItem');
+      if (!item || event.button !== 0) return;
+      const group = SCENES.OBJECT_GROUPS.find(g => g.id === state.objectGroup) || SCENES.OBJECT_GROUPS[0];
+      drag = { spec: group.objects[item.dataset.index], item, x: event.clientX, y: event.clientY, ghost: null };
+    });
+    window.addEventListener('pointermove', event => {
+      if (!drag) return;
+      if (!drag.ghost) {
+        if (Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 8) return;
+        drag.ghost = drag.item.querySelector('svg').cloneNode(true);
+        drag.ghost.classList.add('paletteGhost');
+        document.body.appendChild(drag.ghost);
+      }
+      drag.ghost.style.left = event.clientX + 'px';
+      drag.ghost.style.top = event.clientY + 'px';
+    });
+    window.addEventListener('pointerup', event => {
+      if (!drag) return;
+      const { spec, ghost } = drag;
+      endDrag();
+      if (!ghost) { chooseObject(spec); return; } // a click
+      const over = document.elementFromPoint(event.clientX, event.clientY);
+      if (over && svg.contains(over) && !state.trace && state.algo.usesGraph) {
+        state.object = { ...spec };
+        state.tool = 'object';
+        placeObject(spec, toCanvas(event));
+      }
+    });
+    window.addEventListener('pointercancel', endDrag);
   }
 
   function removeProp(index) {
@@ -1843,7 +1965,7 @@
   function modelPreview(spec) {
     const preview = svgEl('svg', { viewBox: '-24 -36 48 48', class: 'modelPreview', 'aria-hidden': 'true' });
     const { kind, ...options } = spec;
-    MODELS.draw(svgEl('g', {}, preview), kind, 10, options);
+    MODELS.drawVertex(svgEl('g', {}, preview), kind, 10, options);
     return preview;
   }
 
@@ -2040,11 +2162,8 @@
     // Start or stop the demo's moving tokens and traveller as soon as the motion setting changes.
     reducedMotion.addEventListener('change', () => { if (state.core && !$('simulatorView').hidden) renderGraph(); });
     $('sceneTheme').addEventListener('change', event => setLook(event.target.value));
-    $('propKind').addEventListener('change', event => {
-      state.propId = event.target.value;
-      state.tool = 'prop';
-      renderAll();
-    });
+    $('sceneEdges').addEventListener('change', event => setConnections(event.target.value));
+    bindPalette();
     $('sceneSave').addEventListener('click', downloadScenario);
     $('sceneOpen').addEventListener('click', () => $('sceneFile').click());
     $('sceneFile').addEventListener('change', event => {
@@ -2154,6 +2273,7 @@
     $('sample').innerHTML = '<option value="">Custom graph</option>'
       + window.STEPGRAPH_SAMPLES.map(s => `<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('');
 
+    $('sceneEdges').innerHTML = SCENES.CONNECTIONS.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
     $('sceneTheme').innerHTML = SCENES.THEMES.map(t => `<option value="${t.id}">${escapeHtml(t.name)}</option>`).join('')
       + '<option value="custom">Custom</option><option value="demo">From the demo</option>';
 

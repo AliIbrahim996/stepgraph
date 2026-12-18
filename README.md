@@ -44,20 +44,27 @@ edge weight to its length on the canvas, which makes the straight-line heuristic
 
 ## Your own scenarios
 
-Any graph can be turned into a real-world scenario and run with every graph algorithm:
+Draw your own real-world scenario and run any graph algorithm on it:
 
+- **Objects** (the strip above the canvas) holds ~60 3D objects in groups: town, transport,
+  water and power, indoors, people and work, games, nature and obstacles. Click one and then the
+  canvas, or drag it straight onto the canvas. Every object becomes a vertex, already named
+  ("Warehouse", "Warehouse 2", …), so the algorithm can use it. Clicking a vertex with an object
+  chosen turns that vertex into the object. **Add edge** connects them.
+- **Scene → Connections** says what the edges are: roads, pipes, corridors, aisles, paths or plain
+  links, and with them what moves along a flow or drives a found route.
 - **Scene → Look** gives the whole graph a look: city and roads, water network, building,
   warehouse, game map, or people and tasks. It sets the default 3D model of a vertex, the edge
   style (roads, pipes, corridors, …), what runs along edges with flow in max flow (trucks, water
   drops, people), and what drives a found route or tour (a car, a robot, a hero).
 - **Name & model** (or a double-click on a vertex, with any tool but Delete) opens a panel to rename the vertex and pick its
   model from the look's set, or from all ~40 models.
-- **Prop** places walls, shelves, city blocks, trees and other props behind the graph. Move drags
+- Props that come with a demo (walls, shelves, city blocks, …) stay behind the graph; Move drags
   them and Delete removes them.
 - A demo from the Real-world uses tab becomes your own scenario as soon as you change its look,
   so a demo is a quick starting point.
 
-The scenario you work on (once you pick a look, a model or a prop, or rename a vertex) is kept in
+The scenario you work on (once you place an object, pick a look or a model, or rename a vertex) is kept in
 this browser and comes back after a reload; "My saved scenario" in the Example menu brings it back
 after you try another graph. Trying an example, a demo or Random does not replace it, and neither
 does opening a file or a link until you change what you opened. **Download** saves the scenario as

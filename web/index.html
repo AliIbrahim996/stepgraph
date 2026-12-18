@@ -100,11 +100,11 @@
           <span>Look</span>
           <select id="sceneTheme"></select>
         </label>
-        <label class="field" id="propField">
-          <span>Prop to place</span>
-          <select id="propKind"></select>
+        <label class="field">
+          <span>Connections</span>
+          <select id="sceneEdges"></select>
         </label>
-        <p class="sceneNote">Turn your graph into a real-world scenario: pick a look, then use <b>Name &amp; model</b> and <b>Prop</b> on the canvas. Your work is kept in this browser.</p>
+        <p class="sceneNote">Draw your own scenario: drop objects from the <b>Objects</b> strip onto the canvas, connect them with <b>Add edge</b>, then run any algorithm. Your work is kept in this browser.</p>
         <div class="buttons">
           <button type="button" id="sceneSave" title="Download the scenario as a JSON file">Download</button>
           <button type="button" id="sceneOpen" title="Open a scenario file">Open file</button>
@@ -134,10 +134,14 @@
             <button type="button" data-tool="edge">Add edge</button>
             <button type="button" data-tool="delete">Delete</button>
             <button type="button" data-tool="model">Name &amp; model</button>
-            <button type="button" data-tool="prop" id="toolProp">Prop</button>
           </div>
           <span id="hint" class="hint"></span>
           <button type="button" id="edit" class="primary subtle" hidden>Back to editing</button>
+        </div>
+
+        <div class="palette" id="palette" aria-label="Objects">
+          <div class="paletteGroups" id="paletteGroups" role="tablist" aria-label="Object groups"></div>
+          <div class="paletteItems" id="paletteItems"></div>
         </div>
 
         <div class="canvasWrap" id="canvasWrap">

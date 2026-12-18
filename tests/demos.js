@@ -81,6 +81,13 @@ function demoRequest(algorithm, use, { options = {}, edit } = {}) {
 function checkScenarios(check, core) {
   const S = window.STEPGRAPH_SCENES;
   const has = window.STEPGRAPH_MODELS.has;
+  // The designer's palette: every object is a real model with a name; every connection a real edge style.
+  for (const group of S.OBJECT_GROUPS) {
+    for (const o of group.objects) check(has(o.kind) && !!S.MODEL_NAMES[o.kind], `palette ${group.id}: unknown or unnamed object ${o.kind}`);
+  }
+  for (const c of S.CONNECTIONS) {
+    check(S.EDGE_STYLES.includes(c.id) && has(c.tokens.kind) && has(c.traveller.kind), `connections ${c.id}: unknown style or model`);
+  }
   for (const theme of S.THEMES) {
     for (const m of theme.models || []) check(has(m.kind), `scene ${theme.id}: unknown model ${m.kind}`);
     for (const id of theme.props || []) check(S.PROPS.some(p => p.id === id), `scene ${theme.id}: unknown prop ${id}`);

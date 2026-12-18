@@ -358,6 +358,29 @@ button.big { padding: 10px 14px; font-size: 15px; }
 .sceneStatus { margin: 0; font-size: 13px; color: var(--text); }
 .shareLink { width: 100%; font: 12px ui-monospace, Consolas, monospace; }
 .tools { flex-wrap: wrap; }
+
+/* The designer's object palette, above the canvas: group tabs, then a scrolling row of objects. */
+.palette { display: grid; gap: 6px; margin: 2px 0 10px; }
+.paletteGroups { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.paletteGroups button {
+  flex: none; border: 1px solid var(--border); background: var(--surface-2); color: var(--muted);
+  padding: 4px 10px; border-radius: 999px; font-size: 13px;
+}
+.paletteGroups button[aria-selected="true"] { background: var(--surface); color: var(--text); border-color: var(--accent); }
+.paletteItems { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
+.paletteItem {
+  flex: none; display: grid; justify-items: center; gap: 2px; width: 76px; padding: 4px 3px 5px;
+  border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); color: var(--muted);
+  font-size: 11.5px; line-height: 1.2; cursor: grab; touch-action: pan-x; user-select: none; --c: var(--idle);
+}
+.paletteItem span { text-align: center; }
+.paletteItem:hover { border-color: var(--accent); color: var(--text); }
+.paletteItem.active { border-color: var(--accent); color: var(--text); box-shadow: inset 0 0 0 1px var(--accent); }
+.paletteItem svg { pointer-events: none; }
+.paletteGhost {
+  position: fixed; width: 64px; height: 64px; overflow: visible; pointer-events: none; z-index: 50;
+  transform: translate(-50%, -60%); filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.35)); --c: var(--idle);
+}
 /* On a phone the canvas is too small to hold the panel: it becomes a sheet along the bottom. */
 @media (max-width: 800px) {
   .vertexEditor {

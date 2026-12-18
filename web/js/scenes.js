@@ -25,6 +25,8 @@
     scoreboard: 'Scoreboard', pennant: 'Team pennant', plane: 'Plane', home: 'Home', office: 'Office tower',
     building: 'Building', park: 'Park', pond: 'Pond', barn: 'Farm', city: 'City', sign: 'Road sign', door: 'Door',
     chest: 'Treasure chest', dock: 'Loading dock', station: 'Packing station', pickup: 'Pick-up', dropoff: 'Drop-off',
+    car: 'Car', truck: 'Truck', robot: 'Robot', forklift: 'Forklift', hero: 'Hero', walker: 'Walker',
+    trees: 'Trees', wall: 'Wall', block: 'City block', cone: 'Roadworks', shelf: 'Shelf',
   };
 
   const PROPS = [
@@ -39,6 +41,30 @@
   ];
 
   const spec = (kind, opts = {}) => ({ kind, ...opts });
+
+  // The designer's object palette. Every object dropped on the canvas becomes a vertex.
+  const OBJECT_GROUPS = [
+    { id: 'town', name: 'Town', objects: [spec('home'), spec('houses'), spec('office'), spec('building'), spec('building', { h: 1.8, mat: 'glasstower' }),
+      spec('city'), spec('park'), spec('pond'), spec('barn'), spec('junction'), spec('crossing'), spec('sign')] },
+    { id: 'transport', name: 'Transport', objects: [spec('port'), spec('warehouse'), spec('dock'), spec('station'), spec('pickup'), spec('dropoff'),
+      spec('car', { paint: 'blue' }), spec('car', { paint: 'amber', taxi: true }), spec('truck'), spec('plane'), spec('forklift'), spec('robot')] },
+    { id: 'utilities', name: 'Water & power', objects: [spec('reservoir'), spec('pump'), spec('watertower'), spec('server'), spec('gpu'), spec('beacon')] },
+    { id: 'indoors', name: 'Indoors', objects: [spec('floor'), spec('stairs'), spec('door'), spec('door', { open: true }), spec('exit'), spec('flag'), spec('desk'), spec('shelf')] },
+    { id: 'people', name: 'People & work', objects: [spec('person', { shirt: 'red' }), spec('person', { shirt: 'blue' }), spec('person', { shirt: 'go' }), spec('pilot'),
+      spec('walker'), spec('project', { accent: 'blue' }), spec('licence'), spec('scoreboard'), spec('pennant', { colour: 'red' })] },
+    { id: 'games', name: 'Games', objects: [spec('tile'), spec('start'), spec('chest'), spec('hero'), spec('pixel')] },
+    { id: 'nature', name: 'Nature & obstacles', objects: [spec('trees'), spec('wall'), spec('block'), spec('cone')] },
+  ];
+
+  // What the connections between objects look like, and what moves along them.
+  const CONNECTIONS = [
+    { id: 'road', name: 'Roads', tokens: spec('truck'), traveller: spec('car', { paint: 'blue' }) },
+    { id: 'pipe', name: 'Pipes', tokens: spec('drop'), traveller: spec('drop') },
+    { id: 'corridor', name: 'Corridors', tokens: spec('runner'), traveller: spec('walker') },
+    { id: 'lane', name: 'Aisles', tokens: spec('robot'), traveller: spec('robot') },
+    { id: 'path', name: 'Paths', tokens: spec('coin'), traveller: spec('hero') },
+    { id: 'link', name: 'Plain links', tokens: spec('spark'), traveller: spec('walker') },
+  ];
   const THEMES = [
     { id: 'plain', name: 'Plain prisms' },
     {
@@ -216,7 +242,7 @@
   }
 
   window.STEPGRAPH_SCENES = {
-    THEMES, PROPS, MODEL_NAMES, EDGE_STYLES, LIMITS, SHARE_PREFIX,
+    THEMES, PROPS, MODEL_NAMES, EDGE_STYLES, OBJECT_GROUPS, CONNECTIONS, LIMITS, SHARE_PREFIX,
     themeScene, cleanLabel, cleanSpec, toFile, fromFile, encodeShare, decodeShare,
   };
 })();
