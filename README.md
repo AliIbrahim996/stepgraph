@@ -24,7 +24,7 @@ crawler, AI ones included, is allowed) and `web/llms.txt` are there for crawlers
 
 These files are generated: edit `tools/learn-content.js` (the words) or `tools/site.json` (the
 site address, FAQ and description) and run `node tools/build-site.js` (needs the wasm build). CI
-fails when they are out of date. For a custom domain, change `url` in `tools/site.json` and rerun.
+fails when they are out of date. The same command stamps local CSS and JS links with a content hash (`?v=`), so after editing a script or stylesheet rerun it; browsers then never pair a new page with a cached old script. For a custom domain, change `url` in `tools/site.json` and rerun.
 `tools/cards/` holds the pages the social card and touch icon were rendered from.
 
 This repository started as a solver for the vertex-disjoint path problem. That solver is still

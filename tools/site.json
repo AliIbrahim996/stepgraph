@@ -3,12 +3,28 @@
   "name": "Stepgraph",
   "author": "Tech with Ali",
   "handle": "@techWithAli",
+  "issues": "https://github.com/AliIbrahim996/stepgraph/issues/new?template=bug_report.yml",
   "description": "Watch graph algorithms think, step by step. Draw a graph or a whole town, run BFS, DFS, Dijkstra, A*, max flow, N-queens or the travelling salesman, and follow every decision with its pseudocode line. Free, in the browser, powered by C++ compiled to WebAssembly.",
   "faq": [
-    ["What is Stepgraph?", "Stepgraph is a free, browser-based visualizer for graph algorithms. You draw a graph, or a scenario from 3D objects such as houses, roads and warehouses, pick an algorithm, and step through every decision it makes, with the pseudocode line, the queue or stack, and a plain-language explanation."],
-    ["Which algorithms does Stepgraph cover?", "Ten: breadth-first search, depth-first search, cycle detection, Dijkstra's algorithm, A* search, greedy best-first search, maximum flow, vertex-disjoint paths, the N-queens puzzle with backtracking, and the travelling salesman problem."],
-    ["Is Stepgraph free, and do I need to install anything?", "It is free and runs entirely in your browser. The algorithms are written in C++ and compiled to WebAssembly, so nothing is installed and no server does the work."],
-    ["Can I build my own real-world scenario?", "Yes. Drop objects from the Objects strip onto the canvas, connect them with roads, pipes or corridors, and run any graph algorithm on it. Your scenario is saved in the browser and can be downloaded or shared as a link."],
-    ["Who makes Stepgraph?", "Stepgraph is made by Tech with Ali (@techWithAli), a channel that explains system design, algorithms and AI with real-life examples."]
+    [
+      "What is Stepgraph?",
+      "Stepgraph is a free, browser-based visualizer for graph algorithms. You draw a graph, or a scenario from 3D objects such as houses, roads and warehouses, pick an algorithm, and step through every decision it makes, with the pseudocode line, the queue or stack, and a plain-language explanation."
+    ],
+    [
+      "Which algorithms does Stepgraph cover?",
+      "Ten: breadth-first search, depth-first search, cycle detection, Dijkstra's algorithm, A* search, greedy best-first search, maximum flow, vertex-disjoint paths, the N-queens puzzle with backtracking, and the travelling salesman problem."
+    ],
+    [
+      "Is Stepgraph free, and do I need to install anything?",
+      "It is free and runs entirely in your browser. The algorithms are written in C++ and compiled to WebAssembly, so nothing is installed and no server does the work."
+    ],
+    [
+      "Can I build my own real-world scenario?",
+      "Yes. Drop objects from the Objects strip onto the canvas, connect them with roads, pipes or corridors, and run any graph algorithm on it. Your scenario is saved in the browser and can be downloaded or shared as a link."
+    ],
+    [
+      "Who makes Stepgraph?",
+      "Stepgraph is made by Tech with Ali (@techWithAli), a channel that explains system design, algorithms and AI with real-life examples."
+    ]
   ]
 }

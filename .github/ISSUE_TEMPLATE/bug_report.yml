@@ -1,0 +1,38 @@
+name: Bug report
+description: Something in Stepgraph does not work as it should.
+title: "[Bug] "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for helping improve Stepgraph. A short, concrete report is perfect.
+  - type: input
+    id: page
+    attributes:
+      label: Page
+      description: The address of the page where it happened (the simulator fills this in for you).
+      placeholder: https://aliibrahim996.github.io/stepgraph/app.html
+  - type: input
+    id: algorithm
+    attributes:
+      label: Algorithm or demo
+      placeholder: e.g. A* search, "Getting out of a maze"
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open ...
+        2. Click ...
+        3. See ...
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device
+      placeholder: e.g. Chrome 131 on Windows, Safari on iPhone

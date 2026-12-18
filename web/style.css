@@ -151,6 +151,11 @@ a { color: var(--accent-ink); }
 .tab:hover { color: var(--text); }
 .tab.active { color: var(--accent-text); background: var(--accent); }
 .topRight { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+.headerBug { font: 600 12px var(--font-mono); color: var(--muted); text-decoration: none; padding: 5px 9px; border: 1px solid var(--border); border-radius: 6px; }
+.headerBug:hover { color: var(--text); border-color: var(--accent); }
+.credit .bugLink { color: var(--muted); }
+.credit .bugLink:hover { color: var(--accent-ink); }
+@media (max-width: 800px) { .headerBug { display: none; } }
 .engine {
   font-size: 12px;
   color: var(--muted);

@@ -141,7 +141,7 @@ ${body}
   </main>
 
   <footer class="foot landingFoot">
-    <span class="credit">${esc(site.name)} by <b>${esc(site.author)}</b> · ${esc(site.handle)}</span>
+    <span class="credit">${esc(site.name)} by <b>${esc(site.author)}</b> · ${esc(site.handle)} · <a class="bugLink" href="${esc(site.issues)}" target="_blank" rel="noopener">Report a bug</a></span>
   </footer>
   ${TOGGLE_SCRIPT}
 </body>
@@ -344,6 +344,19 @@ ${catalog.map(a => `- [${content[a.id].short}](${url(`learn/${content[a.id].slug
 `;
 }
 
+// Local CSS and JS are linked with ?v=<content hash>. GitHub Pages lets browsers cache files for
+// ten minutes, so without it a fresh page could run with yesterday's script.
+const crypto = require('crypto');
+const versionCache = new Map();
+function assetVersion(file) {
+  if (!versionCache.has(file)) versionCache.set(file, crypto.createHash('sha256').update(fs.readFileSync(path.join(web, file), 'utf8').replace(/\r\n/g, '\n')).digest('hex').slice(0, 10));
+  return versionCache.get(file);
+}
+function stampAssets(html) {
+  return html.replace(/(src|href)="((?:\.\.\/)*)((?:style|landing)\.css|js\/[a-z]+\.js)(?:\?v=[0-9a-f]+)?"/g,
+    (all, attr, up, file) => `${attr}="${up}${file}?v=${assetVersion(file)}"`);
+}
+
 // ---- Run
 
 require(path.join(web, 'wasm/stepgraph.js'))().then(core => {
@@ -368,6 +381,8 @@ require(path.join(web, 'wasm/stepgraph.js'))().then(core => {
   files.set(path.join(web, 'sitemap.xml'), sitemap(['', 'app.html', ...pages.map(p => p.rel)]));
   files.set(path.join(web, 'robots.txt'), robots());
   files.set(path.join(web, 'llms.txt'), llms(catalog));
+
+  for (const [file, text] of files) if (file.endsWith('.html')) files.set(file, stampAssets(text));
 
   let stale = 0;
   for (const [file, text] of files) {

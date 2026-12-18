@@ -2171,6 +2171,13 @@
       event.target.value = '';
     });
     $('sceneShare').addEventListener('click', shareScenario);
+    // "Report a bug" opens a GitHub issue form with the page and what was on screen filled in.
+    $('reportBug').addEventListener('click', () => {
+      const link = new URL($('reportBug').href);
+      link.searchParams.set('page', location.origin + location.pathname);
+      link.searchParams.set('algorithm', state.demo ? `${state.algo.name}: ${state.demo.use.title}` : state.algo.name);
+      $('reportBug').href = link.toString();
+    });
     $('run').addEventListener('click', () => {
       runSimulation();
       if (state.trace && phoneLayout.matches) scrollToStage();
@@ -2290,6 +2297,7 @@
     const params = new URLSearchParams(location.search);
     const wanted = params.get('algo');
     if (wanted && wanted !== state.algo.id && state.catalog.some(a => a.id === wanted)) selectAlgorithm(wanted);
+    if (wanted) history.replaceState(null, '', location.pathname + location.hash);
     const demo = (params.get('demo') || '').split('.');
     if (demo.length === 2 && applications()[demo[0]]) {
       startDemo(demo[0], demo[1]);
