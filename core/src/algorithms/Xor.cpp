@@ -55,32 +55,6 @@ namespace stepgraph
 			return out;
 		}
 
-		int hexDigit(char value)
-		{
-			if (value >= '0' && value <= '9') return value - '0';
-			if (value >= 'A' && value <= 'F') return value - 'A' + 10;
-			if (value >= 'a' && value <= 'f') return value - 'a' + 10;
-			return -1;
-		}
-
-		bool parseHexBytes(const std::string& text, std::vector<unsigned char>& out)
-		{
-			int high = -1;
-			for (char value : text)
-			{
-				if (value == ' ' || value == '\t' || value == '\r' || value == '\n') continue;
-				const int digit = hexDigit(value);
-				if (digit < 0) return false;
-				if (high < 0) high = digit;
-				else
-				{
-					out.push_back(static_cast<unsigned char>((high << 4) | digit));
-					high = -1;
-				}
-			}
-			return high < 0 && !out.empty();
-		}
-
 		std::vector<unsigned char> repeatKey(const std::string& key, std::size_t length)
 		{
 			const std::vector<unsigned char> source = bytes(key);
@@ -235,8 +209,9 @@ namespace stepgraph
 				const unsigned char plainByte = static_cast<unsigned char>(leaked[request.cribAt + i] ^ static_cast<unsigned char>(request.crib[i]));
 				revealed.push_back(static_cast<char>(plainByte));
 				tr.panel("Other message at that position", { revealed });
-				tr.step(3, "Guess byte " + std::to_string(request.cribAt + i) + " as '" + std::string(1, request.crib[i])
-					+ "'. XORing it with the leak reveals '" + std::string(1, static_cast<char>(plainByte)) + "' in the other message.");
+				tr.step(3, "Guess byte " + std::to_string(request.cribAt + i) + " as hex "
+					+ hexText({ static_cast<unsigned char>(request.crib[i]) }) + ". XORing it with leak hex "
+					+ hexText({ leaked[request.cribAt + i] }) + " reveals hex " + hexText({ plainByte }) + " in the other message.");
 			}
 			tr.setSummary("Reusing a pad leaks message 1 XOR message 2 (hex " + hexText(leaked) + "). Guessing \"" + request.crib
 				+ "\" at byte " + std::to_string(request.cribAt) + " reveals \"" + revealed + "\" from the other message. This is a teaching demonstration, never protection for real data.");

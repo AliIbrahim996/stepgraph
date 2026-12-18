@@ -38,6 +38,7 @@ namespace stepgraph
 		const int maxCities = 10;
 
 		const int maxMessage = 60; //!< characters a cipher animates
+		const int maxKey = 20;
 
 		int hexDigit(char value)
 		{
@@ -46,20 +47,6 @@ namespace stepgraph
 			if (value >= 'a' && value <= 'f') return value - 'a' + 10;
 			return -1;
 		}
-
-		bool hexByteCount(const std::string& text, std::size_t& count)
-		{
-			int digits = 0;
-			count = 0;
-			for (char value : text)
-			{
-				if (value == ' ' || value == '\t' || value == '\r' || value == '\n') continue;
-				if (hexDigit(value) < 0) return false;
-				if (++digits == 2) { ++count; digits = 0; }
-			}
-			return digits == 0 && count > 0;
-		}
-		const int maxKey = 20;
 
 		const Option caesarModeOption{ "mode", "Mode", {
 			{ "encrypt", "Encrypt" },
@@ -99,6 +86,13 @@ namespace stepgraph
 		{
 			input.optionKey = key;
 			input.optionValue = value;
+			return input;
+		}
+
+		TextInput withInputUnit(TextInput input, const std::string& unit, std::vector<Choice> maxLengthByMode = {})
+		{
+			input.unit = unit;
+			input.maxLengthByMode = std::move(maxLengthByMode);
 			return input;
 		}
 
@@ -197,8 +191,9 @@ namespace stepgraph
 					"XOR each message byte with a key byte. A random key as long as the message can be unbreakable when used once, but reusing it leaks information. A teaching implementation, never a way to protect real data.",
 					"O(n) time and space", Need::No, Need::No, false, "", { xorModeOption, shownInModes(xorPadOption, { "encrypt", "decrypt" }),
 						shownInModes(xorSeedOption, { "encrypt", "decrypt" }), xorCribOffsetOption() }, &runXor },
-					{ { "message", "Message (max 12 UTF-8 bytes; ciphertext hex when decrypting)", "Meet", 12, { { "decrypt", "2B D6 39 7A" }, { "reuse", "the cat" } } },
-					shownForOption({ "key", "Key (repeating mode)", "key", 12, {} }, "pad", "repeat"),
+					{ withInputUnit({ "message", "Message (max 12 UTF-8 bytes; ciphertext hex when decrypting)", "Meet", 12,
+						{ { "decrypt", "2B D6 39 7A" }, { "reuse", "the cat" } } }, "bytes", { { "decrypt", "36" } }),
+					shownInModes(shownForOption({ "key", "Key (repeating mode)", "key", 12, {} }, "pad", "repeat"), { "encrypt", "decrypt" }),
 					shownInModes({ "message2", "Second message (reuse mode)", "a map", 12, {} }, { "reuse" }),
 					shownInModes({ "crib", "Word guessed in first message", "the ", 12, {} }, { "reuse" }) }) };
 		}
@@ -232,6 +227,27 @@ namespace stepgraph
 	{
 		static const std::vector<AlgorithmInfo> entries = buildCatalog();
 		return entries;
+	}
+
+	bool parseHexBytes(const std::string& text, std::vector<unsigned char>& out)
+	{
+		std::vector<unsigned char> parsed;
+		int high = -1;
+		for (char value : text)
+		{
+			if (value == ' ' || value == '\t' || value == '\r' || value == '\n') continue;
+			const int digit = hexDigit(value);
+			if (digit < 0) { out.clear(); return false; }
+			if (high < 0) high = digit;
+			else
+			{
+				parsed.push_back(static_cast<unsigned char>((high << 4) | digit));
+				high = -1;
+			}
+		}
+		if (high >= 0 || parsed.empty()) { out.clear(); return false; }
+		out = std::move(parsed);
+		return true;
 	}
 
 	std::string catalogJson()
@@ -281,7 +297,14 @@ namespace stepgraph
 				}
 				out += "},\"modes\":[";
 				for (std::size_t m = 0; m < input.modes.size(); m++) { if (m) out += ','; out += jsonString(input.modes[m]); }
-				out += "],\"optionKey\":" + jsonString(input.optionKey) + ",\"optionValue\":" + jsonString(input.optionValue) + "}";
+				out += "],\"optionKey\":" + jsonString(input.optionKey) + ",\"optionValue\":" + jsonString(input.optionValue)
+					+ ",\"unit\":" + jsonString(input.unit) + ",\"maxLengthByMode\":{";
+				for (std::size_t m = 0; m < input.maxLengthByMode.size(); m++)
+				{
+					if (m) out += ',';
+					out += jsonString(input.maxLengthByMode[m].id) + ":" + input.maxLengthByMode[m].label;
+				}
+				out += "}}";
 			}
 			out += "],\"layout\":" + jsonString(info.layout) + "}";
 		}
@@ -393,9 +416,9 @@ namespace stepgraph
 					if (request.message.empty()) return decrypt ? "Enter ciphertext as hex bytes first." : "Type a message first.";
 					if (decrypt)
 					{
-						std::size_t count = 0;
-						if (!hexByteCount(request.message, count)) return "Enter ciphertext as pairs of hex digits, separated by spaces.";
-						if (count > 12) return "Use at most 12 ciphertext bytes, so every step stays watchable.";
+						std::vector<unsigned char> parsed;
+						if (!parseHexBytes(request.message, parsed)) return "Enter ciphertext as pairs of hex digits, separated by spaces.";
+						if (parsed.size() > 12) return "Use at most 12 ciphertext bytes, so every step stays watchable.";
 					}
 					else if (request.message.size() > 12) return "Use at most 12 UTF-8 bytes, so every step stays watchable.";
 					if (request.pad != "pad" && request.pad != "repeat") return "Choose a one-time pad or repeating key.";

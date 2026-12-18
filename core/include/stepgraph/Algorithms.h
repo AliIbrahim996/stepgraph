@@ -90,9 +90,11 @@ namespace stepgraph
 	{
 		TextInput(std::string keyValue, std::string labelValue, std::string defaultValueValue, int maxLengthValue,
 			std::vector<Choice> byModeValue, std::vector<std::string> modesValue = {},
-			std::string optionKeyValue = {}, std::string optionValueValue = {})
+			std::string optionKeyValue = {}, std::string optionValueValue = {}, std::string unitValue = "characters",
+			std::vector<Choice> maxLengthByModeValue = {})
 			: key(std::move(keyValue)), label(std::move(labelValue)), defaultValue(std::move(defaultValueValue)), maxLength(maxLengthValue),
-			byMode(std::move(byModeValue)), modes(std::move(modesValue)), optionKey(std::move(optionKeyValue)), optionValue(std::move(optionValueValue)) {}
+			byMode(std::move(byModeValue)), modes(std::move(modesValue)), optionKey(std::move(optionKeyValue)), optionValue(std::move(optionValueValue)),
+			unit(std::move(unitValue)), maxLengthByMode(std::move(maxLengthByModeValue)) {}
 
 		std::string key;          //!< request keyword it sets: "message" or "key"
 		std::string label;        //!< text shown next to the box
@@ -104,6 +106,8 @@ namespace stepgraph
 		std::vector<std::string> modes; //!< operation modes in which this field is shown; empty means all
 		std::string optionKey;           //!< optional other option that controls visibility
 		std::string optionValue;         //!< value required for optionKey to show this field
+		std::string unit;                //!< how the page counts the input: characters or bytes
+		std::vector<Choice> maxLengthByMode; //!< maxLength overrides keyed by operation mode
 	};
 
 	//! Catalogue entry: what the UI needs to know to offer an algorithm.
@@ -241,6 +245,8 @@ namespace stepgraph
 	//! @param[in] text UTF-8 text.
 	//! @returns the number of characters (code points) in it.
 	std::size_t characterCount(const std::string& text);
+	//! Decode space-separated or compact hexadecimal bytes. Clears out on invalid input.
+	bool parseHexBytes(const std::string& text, std::vector<unsigned char>& out);
 
 	//! @param[in] text UTF-8 text.
 	//! @returns whether it contains at least one letter A-Z or a-z.

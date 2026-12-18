@@ -1524,9 +1524,12 @@
     }
     for (const input of algo.inputs || []) {
       if (!visibleControl(input)) continue;
-      html += `<label class="field textField"><span>${escapeHtml(input.label)}</span><input type="text" data-input="${input.key}" data-max="${input.maxLength}"`
+      const limit = Number((input.maxLengthByMode || {})[state.options.mode] || input.maxLength);
+      const value = state.options[input.key] || '';
+      const count = input.unit === 'bytes' ? new TextEncoder().encode(value).length : Array.from(value).length;
+      html += `<label class="field textField"><span>${escapeHtml(input.label)}</span><input type="text" data-input="${input.key}" data-max="${limit}" data-unit="${input.unit || 'characters'}" maxlength="${limit}"`
         + ` value="${escapeHtml(state.options[input.key] || '')}" spellcheck="false" autocomplete="off"${tracing ? ' disabled' : ''}>`
-        + `<small class="count" data-count-for="${input.key}">${Array.from(state.options[input.key] || '').length} / ${input.maxLength}</small></label>`;
+        + `<small class="count" data-count-for="${input.key}">${count} / ${limit} ${input.unit === 'bytes' ? 'bytes' : 'characters'}</small></label>`;
     }
     if (!html) html = '<p class="complexity">This algorithm inspects the whole graph, so there is nothing to choose.</p>';
     $('runFields').innerHTML = html;
@@ -2335,12 +2338,13 @@
     $('runFields').addEventListener('input', event => {
       const box = event.target;
       if (!box.dataset.input) return;
-      // The limit counts characters as the core does (code points), not UTF-16 units like maxlength.
       const limit = Number(box.dataset.max), chars = Array.from(box.value);
-      if (chars.length > limit) box.value = chars.slice(0, limit).join('');
+      const measure = value => box.dataset.unit === 'bytes' ? new TextEncoder().encode(value).length : Array.from(value).length;
+      while (chars.length && measure(chars.join('')) > limit) chars.pop();
+      if (box.value !== chars.join('')) box.value = chars.join('');
       state.options[box.dataset.input] = box.value;
       const counter = $('runFields').querySelector(`[data-count-for="${box.dataset.input}"]`);
-      if (counter) counter.textContent = `${Math.min(chars.length, limit)} / ${limit}`;
+      if (counter) counter.textContent = `${measure(box.value)} / ${limit} ${box.dataset.unit === 'bytes' ? 'bytes' : 'characters'}`;
       if (state.trace) { clearTrace(); renderPlayer(); renderSide(); renderLegend(); }
       showError('');
       renderGraph();
