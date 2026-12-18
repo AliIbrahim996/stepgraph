@@ -271,7 +271,9 @@ namespace
 	void testXor()
 	{
 		expect("xor official byte example", cipher("algorithm xor\nmode encrypt\npad repeat\nmessage A\nkey *\n", "hex"), "6B");
-		expect("xor decrypt", cipher("algorithm xor\nmode decrypt\npad repeat\nmessage k\nkey *\n"), "A");
+		expect("xor decrypt", cipher("algorithm xor\nmode decrypt\npad repeat\nmessage 6B\nkey *\n"), "A");
+		expect("xor seed 42 known answer", cipher("algorithm xor\nmode encrypt\npad pad\nseed 42\nmessage Meet\n", "hex"), "2B D6 39 7A");
+		expect("xor decrypts its generated ciphertext", cipher("algorithm xor\nmode decrypt\npad pad\nseed 42\nmessage 2B D6 39 7A\n"), "Meet");
 		expect("xor key reuse leak", cipher("algorithm xor\nmode reuse\nmessage the cat\nmessage2 a map\ncrib the \n", "revealed"), "a ma");
 		expect("xor reuse shows exact leak", cipher("algorithm xor\nmode reuse\nmessage the cat\nmessage2 a map\ncrib the \n", "leakHex"), "15 48 08 41 13");
 		const std::string fixedPad = "algorithm xor\nmode encrypt\npad pad\nseed 73\nmessage repeat\n";
@@ -285,6 +287,9 @@ namespace
 		expect("xor empty input", cipher("algorithm xor\nmessage \n"), "error");
 		expect("xor missing repeating key", cipher("algorithm xor\npad repeat\nmessage hi\nkey \n"), "error");
 		expect("xor oversized input", cipher("algorithm xor\nmessage " + std::string(13, 'a') + "\n"), "error");
+		expect("xor rejects multi-byte text over byte cap", cipher("algorithm xor\nmessage \xD9\x85\xD8\xB1\xD8\xAD\xD8\xA8\xD8\xA7\xD8\xA8\xD8\xA7\n"), "error");
+		expect("xor decrypt rejects malformed hex", cipher("algorithm xor\nmode decrypt\nmessage 6B 4G\n"), "error");
+		expect("xor decrypt rejects odd hex digits", cipher("algorithm xor\nmode decrypt\nmessage 6B F\n"), "error");
 		expect("xor reuse missing second message", cipher("algorithm xor\nmode reuse\nmessage hello\nmessage2 \ncrib he\n"), "error");
 	}
 

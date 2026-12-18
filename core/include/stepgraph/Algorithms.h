@@ -8,6 +8,7 @@
 #define STEPGRAPH_ALGORITHMS_H
 
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "Graph.h"
@@ -71,14 +72,28 @@ namespace stepgraph
 	//! A drop-down the UI should offer for an algorithm.
 	struct Option
 	{
+		Option(std::string keyValue, std::string labelValue, std::vector<Choice> choicesValue,
+			std::vector<std::string> modesValue = {}, std::string optionKeyValue = {}, std::string optionValueValue = {})
+			: key(std::move(keyValue)), label(std::move(labelValue)), choices(std::move(choicesValue)), modes(std::move(modesValue)),
+			optionKey(std::move(optionKeyValue)), optionValue(std::move(optionValueValue)) {}
+
 		std::string key;             //!< request keyword it sets: "heuristic", "strategy", "size", "method", "mode" or "shift"
 		std::string label;           //!< text shown next to the drop-down
 		std::vector<Choice> choices; //!< the first one is the default
+		std::vector<std::string> modes; //!< operation modes in which this control is shown; empty means all
+		std::string optionKey;       //!< optional other option that controls visibility
+		std::string optionValue;     //!< value required for optionKey to show this control
 	};
 
 	//! A text box the UI should offer for an algorithm (a message, a key).
 	struct TextInput
 	{
+		TextInput(std::string keyValue, std::string labelValue, std::string defaultValueValue, int maxLengthValue,
+			std::vector<Choice> byModeValue, std::vector<std::string> modesValue = {},
+			std::string optionKeyValue = {}, std::string optionValueValue = {})
+			: key(std::move(keyValue)), label(std::move(labelValue)), defaultValue(std::move(defaultValueValue)), maxLength(maxLengthValue),
+			byMode(std::move(byModeValue)), modes(std::move(modesValue)), optionKey(std::move(optionKeyValue)), optionValue(std::move(optionValueValue)) {}
+
 		std::string key;          //!< request keyword it sets: "message" or "key"
 		std::string label;        //!< text shown next to the box
 		std::string defaultValue; //!< initial text
@@ -86,6 +101,9 @@ namespace stepgraph
 		//! Initial text for particular values of the "mode" option (choice id, text), for example a
 		//! ciphertext to crack instead of a plaintext to encrypt.
 		std::vector<Choice> byMode;
+		std::vector<std::string> modes; //!< operation modes in which this field is shown; empty means all
+		std::string optionKey;           //!< optional other option that controls visibility
+		std::string optionValue;         //!< value required for optionKey to show this field
 	};
 
 	//! Catalogue entry: what the UI needs to know to offer an algorithm.

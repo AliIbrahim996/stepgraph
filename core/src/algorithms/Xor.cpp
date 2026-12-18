@@ -50,10 +50,35 @@ namespace stepgraph
 		std::vector<unsigned char> makePad(std::size_t length, int seed)
 		{
 			std::mt19937 engine(static_cast<std::mt19937::result_type>(seed));
-			std::uniform_int_distribution<int> byte(0, 255);
 			std::vector<unsigned char> out;
-			for (std::size_t i = 0; i < length; i++) out.push_back(static_cast<unsigned char>(byte(engine)));
+			for (std::size_t i = 0; i < length; i++) out.push_back(static_cast<unsigned char>(engine() & 0xFF));
 			return out;
+		}
+
+		int hexDigit(char value)
+		{
+			if (value >= '0' && value <= '9') return value - '0';
+			if (value >= 'A' && value <= 'F') return value - 'A' + 10;
+			if (value >= 'a' && value <= 'f') return value - 'a' + 10;
+			return -1;
+		}
+
+		bool parseHexBytes(const std::string& text, std::vector<unsigned char>& out)
+		{
+			int high = -1;
+			for (char value : text)
+			{
+				if (value == ' ' || value == '\t' || value == '\r' || value == '\n') continue;
+				const int digit = hexDigit(value);
+				if (digit < 0) return false;
+				if (high < 0) high = digit;
+				else
+				{
+					out.push_back(static_cast<unsigned char>((high << 4) | digit));
+					high = -1;
+				}
+			}
+			return high < 0 && !out.empty();
 		}
 
 		std::vector<unsigned char> repeatKey(const std::string& key, std::size_t length)
@@ -98,20 +123,26 @@ namespace stepgraph
 			return out;
 		}
 
-		void drawByteLabels(Tracer& tr, const BitStrip& strip, const std::vector<unsigned char>& message,
-			const std::vector<unsigned char>& key, const std::vector<unsigned char>& result)
+		void drawInputLabels(Tracer& tr, const BitStrip& strip, const std::vector<unsigned char>& message,
+			const std::vector<unsigned char>& key)
 		{
 			for (std::size_t i = 0; i < message.size(); i++)
 			{
-				const std::string m = bitText(message[i]), k = bitText(key[i]), r = bitText(result[i]);
+				const std::string m = bitText(message[i]), k = bitText(key[i]);
 				for (int bit = 0; bit < 8; bit++)
 				{
 					const int at = static_cast<int>(i * 8) + bit;
 					tr.nodeLabel(strip.cell(0, at), std::string(1, m[bit]));
 					tr.nodeLabel(strip.cell(1, at), std::string(1, k[bit]));
-					tr.nodeLabel(strip.cell(2, at), std::string(1, r[bit]));
 				}
 			}
+		}
+
+		void finishBit(Tracer& tr, const BitStrip& strip, int bit)
+		{
+			tr.node(strip.cell(0, bit), NodeState::Visited);
+			tr.node(strip.cell(1, bit), NodeState::Visited);
+			tr.node(strip.cell(2, bit), NodeState::Path);
 		}
 
 		void legend(Tracer& tr)
@@ -126,14 +157,16 @@ namespace stepgraph
 	{
 		const bool reuse = request.mode == "reuse";
 		const bool decrypt = request.mode == "decrypt";
-		const std::vector<unsigned char> message = bytes(request.message);
+		std::vector<unsigned char> message;
+		if (decrypt) parseHexBytes(request.message, message);
+		else message = bytes(request.message);
 		const std::vector<unsigned char> second = reuse ? bytes(request.message2) : std::vector<unsigned char>{};
 		std::vector<unsigned char> key;
 		if (reuse || request.pad == "pad") key = makePad(reuse ? std::max(message.size(), second.size()) : message.size(), request.seed);
 		else key = repeatKey(request.key, message.size());
 
 		tr.setPseudocode({
-			"read the message as UTF-8 bytes",
+			decrypt ? "read ciphertext hex as bytes" : "read the message as UTF-8 bytes",
 			"for each byte, write its eight bits",
 			"XOR each message bit with the matching key bit",
 			"group the result bits into bytes and hex",
@@ -149,30 +182,61 @@ namespace stepgraph
 			const BitStrip strip(static_cast<int>(count * 8), "Cipher 1", "Cipher 2", "XOR leak");
 			tr.addView(title, strip.graph, -1, -1, false, "strip");
 			legend(tr);
+			for (std::size_t i = 0; i < count; i++)
+			{
+				const std::string b1 = bitText(c1[i]), b2 = bitText(c2[i]);
+				for (int bit = 0; bit < 8; bit++)
+				{
+					const int at = static_cast<int>(i * 8) + bit;
+					tr.nodeLabel(strip.cell(0, at), std::string(1, b1[bit]));
+					tr.nodeLabel(strip.cell(1, at), std::string(1, b2[bit]));
+				}
+			}
 			tr.panel("Encoding", { "UTF-8 bytes" });
 			tr.panel("Shared pad", { "seed " + std::to_string(request.seed) + "; reused for both messages" });
-			tr.panel("Ciphertext 1 (hex)", { hexText(c1) });
-			tr.panel("Ciphertext 2 (hex)", { hexText(c2) });
+			tr.panel("Ciphertext 1 (hex)", { "" });
+			tr.panel("Ciphertext 2 (hex)", { "" });
+			tr.panel("XOR leak (hex)", { "" });
 			tr.panel("Crib guess", { request.crib + " at byte " + std::to_string(request.cribAt) });
-			std::string revealed;
-			for (std::size_t i = 0; i < request.crib.size() && request.cribAt + i < leaked.size(); i++)
-				revealed.push_back(static_cast<char>(leaked[request.cribAt + i] ^ static_cast<unsigned char>(request.crib[i])));
-			tr.panel("Other message at that position", { revealed });
+			tr.panel("Other message at that position", { "" });
 			tr.setPseudocode({ "encrypt both messages with the same pad", "XOR the ciphertext bytes: the matching pad bytes cancel",
-				"guess a word in the first message", "XOR the guess with the leaked bytes to reveal the other message" });
+				"guess a word in the first message", "XOR each guessed byte with the leak to reveal the other message" });
 			tr.step(0, "Both messages use the same pad. XORing their ciphertexts cancels every shared key byte.");
+			std::vector<unsigned char> shownC1, shownC2, shownLeak;
 			for (std::size_t i = 0; i < count; i++)
 			{
 				const std::string b1 = bitText(c1[i]), b2 = bitText(c2[i]), bout = bitText(leaked[i]);
 				for (int bit = 0; bit < 8; bit++)
 				{
 					const int at = static_cast<int>(i * 8) + bit;
+					if (at) finishBit(tr, strip, at - 1);
 					tr.node(strip.cell(0, at), NodeState::Current);
 					tr.node(strip.cell(1, at), NodeState::Visited);
 					tr.nodeLabel(strip.cell(2, at), std::string(1, bout[bit]));
 					tr.node(strip.cell(2, at), NodeState::Current);
 					tr.step(1, "Cipher bits " + std::string(1, b1[bit]) + " XOR " + b2[bit] + " = " + bout[bit] + ". The pad bit has vanished.");
 				}
+				shownC1.push_back(c1[i]);
+				shownC2.push_back(c2[i]);
+				shownLeak.push_back(leaked[i]);
+				tr.panel("Ciphertext 1 (hex)", { hexText(shownC1) });
+				tr.panel("Ciphertext 2 (hex)", { hexText(shownC2) });
+				tr.panel("XOR leak (hex)", { hexText(shownLeak) });
+			}
+			if (count)
+			{
+				finishBit(tr, strip, static_cast<int>(count * 8 - 1));
+				tr.step(1, "The shared pad is gone from every ciphertext byte.");
+			}
+			tr.step(2, "Try the guessed word at byte " + std::to_string(request.cribAt) + ". Each guessed byte can reveal one byte of the other message.");
+			std::string revealed;
+			for (std::size_t i = 0; i < request.crib.size(); i++)
+			{
+				const unsigned char plainByte = static_cast<unsigned char>(leaked[request.cribAt + i] ^ static_cast<unsigned char>(request.crib[i]));
+				revealed.push_back(static_cast<char>(plainByte));
+				tr.panel("Other message at that position", { revealed });
+				tr.step(3, "Guess byte " + std::to_string(request.cribAt + i) + " as '" + std::string(1, request.crib[i])
+					+ "'. XORing it with the leak reveals '" + std::string(1, static_cast<char>(plainByte)) + "' in the other message.");
 			}
 			tr.setSummary("Reusing a pad leaks message 1 XOR message 2 (hex " + hexText(leaked) + "). Guessing \"" + request.crib
 				+ "\" at byte " + std::to_string(request.cribAt) + " reveals \"" + revealed + "\" from the other message. This is a teaching demonstration, never protection for real data.");
@@ -185,24 +249,40 @@ namespace stepgraph
 		const BitStrip strip(static_cast<int>(message.size() * 8), decrypt ? "Cipher bits" : "Message bits", "Key bits", "Result bits");
 		tr.addView(title, strip.graph, -1, -1, false, "strip");
 		legend(tr);
-		drawByteLabels(tr, strip, message, key, result);
+		drawInputLabels(tr, strip, message, key);
 		tr.panel("Encoding", { "UTF-8 bytes" });
 		tr.panel("Key", { keyText });
-		tr.panel("Result (hex)", { hexText(result) });
-		tr.panel(decrypt ? "Plaintext (UTF-8)" : "Ciphertext (hex)", { decrypt ? fromBytes(result) : hexText(result) });
-		tr.step(0, (request.pad == "pad" ? "Generate the same pad from seed " + std::to_string(request.seed) : "Repeat the short key")
-			+ ". Each text symbol is processed as its UTF-8 bytes, eight bits at a time.");
+		tr.panel("Result (hex)", { "" });
+		const std::string outputName = decrypt ? "Plaintext (UTF-8)" : "Ciphertext (hex)";
+		tr.panel(outputName, { "" });
+		tr.step(0, decrypt ? "Read the ciphertext hex as bytes. Each byte has eight bits."
+			: (request.pad == "pad" ? "Generate the same pad from seed " + std::to_string(request.seed) : "Repeat the short key")
+				+ ". Each text symbol is processed as its UTF-8 bytes, eight bits at a time.");
+		std::vector<unsigned char> shownResult;
 		for (std::size_t i = 0; i < message.size(); i++)
 		{
 			for (int bit = 0; bit < 8; bit++)
 			{
 				const int at = static_cast<int>(i * 8) + bit;
+				if (at) finishBit(tr, strip, at - 1);
 				tr.node(strip.cell(0, at), NodeState::Current);
 				tr.node(strip.cell(1, at), NodeState::Current);
 				tr.node(strip.cell(2, at), NodeState::Current);
+				tr.nodeLabel(strip.cell(2, at), std::string(1, bitText(result[i])[bit]));
+				if (bit == 7)
+				{
+					shownResult.push_back(result[i]);
+					tr.panel("Result (hex)", { hexText(shownResult) });
+					tr.panel(outputName, { decrypt ? fromBytes(shownResult) : hexText(shownResult) });
+				}
 				tr.step(2, "Message bit " + std::string(1, bitText(message[i])[bit]) + " XOR key bit " + bitText(key[i])[bit]
 					+ " = " + bitText(result[i])[bit] + ". XOR with the same bit again restores the message bit.");
 			}
+		}
+		if (!message.empty())
+		{
+			finishBit(tr, strip, static_cast<int>(message.size() * 8 - 1));
+			tr.step(3, "Every result byte is now grouped and shown in hexadecimal.");
 		}
 		const std::string output = decrypt ? fromBytes(result) : hexText(result);
 		tr.setSummary(std::string(decrypt ? "Plaintext: \"" : "Ciphertext hex: ") + output + (decrypt ? "\"" : "")
