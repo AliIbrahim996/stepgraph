@@ -1,6 +1,6 @@
 # Stepgraph
 
-> Watch graph algorithms and ciphers think, step by step. Draw a graph or a whole town, run searches, max flow, the travelling salesman, classical ciphers or an XOR one-time pad, and follow every decision with its pseudocode line. Free, in the browser, powered by C++ compiled to WebAssembly.
+> Watch graph algorithms think, step by step. Draw a graph or a whole town, run BFS, DFS, Dijkstra, A*, max flow, N-queens, the travelling salesman or classical ciphers, and follow every decision with its pseudocode line. Free, in the browser, powered by C++ compiled to WebAssembly.
 
 Stepgraph is made by Tech with Ali (@techWithAli). Every algorithm is implemented in C++17, compiled to WebAssembly, and recorded as a trace of steps that the page plays back with the matching pseudocode line and a plain-language explanation. Users can also build real-world scenarios from 3D objects (roads, warehouses, pipes, people) and run any graph algorithm on them.
 

@@ -268,26 +268,6 @@ namespace
 		expect("no crack for vigenere", cipher("algorithm vigenere\nmode crack\nmessage abc\nkey k\n"), "error");
 	}
 
-	void testXor()
-	{
-		expect("xor official byte example", cipher("algorithm xor\nmode encrypt\npad repeat\nmessage A\nkey *\n", "hex"), "6B");
-		expect("xor decrypt", cipher("algorithm xor\nmode decrypt\npad repeat\nmessage k\nkey *\n"), "A");
-		expect("xor key reuse leak", cipher("algorithm xor\nmode reuse\nmessage the cat\nmessage2 a map\ncrib the \n", "revealed"), "a ma");
-		expect("xor reuse shows exact leak", cipher("algorithm xor\nmode reuse\nmessage the cat\nmessage2 a map\ncrib the \n", "leakHex"), "15 48 08 41 13");
-		const std::string fixedPad = "algorithm xor\nmode encrypt\npad pad\nseed 73\nmessage repeat\n";
-		const std::string firstRun = runFromText(fixedPad), secondRun = runFromText(fixedPad);
-		checks++;
-		if (firstRun != secondRun || firstRun.find("\"hex\":\"\"") != std::string::npos)
-		{
-			failures++;
-			std::printf("FAIL  xor fixed seed did not repeat a ciphertext\n");
-		}
-		expect("xor empty input", cipher("algorithm xor\nmessage \n"), "error");
-		expect("xor missing repeating key", cipher("algorithm xor\npad repeat\nmessage hi\nkey \n"), "error");
-		expect("xor oversized input", cipher("algorithm xor\nmessage " + std::string(13, 'a') + "\n"), "error");
-		expect("xor reuse missing second message", cipher("algorithm xor\nmode reuse\nmessage hello\nmessage2 \ncrib he\n"), "error");
-	}
-
 	//! Complete graph on points of a line, weight = distance.
 	Graph lineCities(const std::vector<double>& positions)
 	{
@@ -413,7 +393,7 @@ namespace
 			const std::string extra = algorithm == "maxflow" || algorithm == "vdp" ? "strategy dfs\n" : "";
 			expect("200-vertex chain (" + algorithm + ")", isError(runFromText("algorithm " + algorithm + "\n" + extra + chain)), "ok");
 		}
-		expect("catalog size", std::to_string(catalog().size()), "13");
+		expect("catalog size", std::to_string(catalog().size()), "12");
 	}
 }
 
@@ -426,7 +406,6 @@ int main()
 	testVertexDisjointPaths();
 	testEightQueens();
 	testCiphers();
-	testXor();
 	testTravellingSalesman();
 	testRequests();
 	std::printf("%d checks, %d failed\n", checks, failures);
