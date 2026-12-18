@@ -8,6 +8,11 @@ The algorithms are written in **C++17** and compiled to **WebAssembly**, so the 
 browser with nothing to install. The page is only an editor and a player: it sends the graph to
 the C++ core and plays back the steps the core returns.
 
+The site opens on a landing page (`web/index.html`) that explains Stepgraph with a small animated
+town where breadth-first search finds the way and a car drives it; the simulator itself is
+`web/app.html`. Old links to the simulator's tabs or to a shared scenario are forwarded there.
+Stepgraph is made by Tech with Ali (@techWithAli) and uses its brand colours and fonts.
+
 This repository started as a solver for the vertex-disjoint path problem. That solver is still
 here, now as one of ten simulations.
 
@@ -46,7 +51,7 @@ edge weight to its length on the canvas, which makes the straight-line heuristic
 
 Draw your own real-world scenario and run any graph algorithm on it:
 
-- **Objects** (the strip above the canvas) holds ~60 3D objects in groups: town, transport,
+- **Objects** (the strip above the canvas) holds 56 3D objects in groups: town, transport,
   water and power, indoors, people and work, games, nature and obstacles. Click one and then the
   canvas, or drag it straight onto the canvas. Every object becomes a vertex, already named
   ("Warehouse", "Warehouse 2", …), so the algorithm can use it. Clicking a vertex with an object
@@ -146,7 +151,8 @@ wasm/api.cpp            the two functions exported to JavaScript
 tests/tests.cpp         dependency-free tests of the algorithm results
 tests/demos.js          runs every real-world demo through the wasm build, and checks the
                         scenario file format (node tests/demos.js)
-web/                    the page: index.html, style.css, js/app.js, js/samples.js,
+web/                    index.html + landing.css + js/landing.js: the landing page;
+                        the simulator: app.html, style.css, js/app.js, js/samples.js,
                         js/applications.js (the real-world uses and their demos),
                         js/models.js (the 3D models the demos are drawn with),
                         js/scenes.js (scenario looks, and the file and share-link format),

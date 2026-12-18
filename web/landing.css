@@ -1,0 +1,154 @@
+/* The landing page. Builds on style.css: its theme, fonts, header and the 3D model colours. */
+
+.landing main { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+.landing h1, .landing h2 { font-family: var(--font-head); font-weight: 800; letter-spacing: -0.035em; line-height: 1.05; }
+.landing h1 { font-size: clamp(38px, 4.6vw, 62px); margin: 10px 0 18px; }
+.landing h2 { font-size: clamp(30px, 4vw, 46px); margin: 8px 0 26px; max-width: 22ch; }
+.landing h3 { font: 700 18px/1.25 var(--font-body); margin: 0 0 6px; }
+.lead { font-size: 18px; color: var(--muted); max-width: 52ch; }
+.sectionLead { font-size: 16px; color: var(--muted); max-width: 60ch; margin: -10px 0 22px; }
+
+.button {
+  display: inline-flex; align-items: center; gap: 6px; padding: 11px 18px; border-radius: 6px;
+  border: 1px solid var(--border-strong); background: var(--surface); color: var(--text);
+  font-weight: 600; text-decoration: none; transition: transform .15s ease, background .15s ease, border-color .15s ease;
+}
+.button:hover { transform: translateY(-2px); border-color: var(--accent); }
+.button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+.button.primary:hover { background: var(--accent-strong); border-color: var(--accent-strong); }
+
+/* ---- Hero */
+
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 40px; align-items: center; padding: 56px 0 40px; }
+.ctas { display: flex; flex-wrap: wrap; gap: 10px; margin: 26px 0 30px; }
+.stats { display: flex; flex-wrap: wrap; gap: 8px 22px; list-style: none; padding: 0; margin: 0; font: 13px var(--font-mono); color: var(--muted); }
+.stats b { display: block; font: 800 30px/1 var(--font-head); color: var(--text); letter-spacing: -0.03em; }
+
+.heroStage { position: relative; margin: 0; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background:
+  radial-gradient(circle at 1px 1px, var(--dot) 1.2px, transparent 1.6px) 0 0 / 22px 22px, var(--stage); }
+#heroScene { display: block; width: 100%; height: auto; }
+.heroCaption {
+  position: absolute; left: 12px; right: 12px; bottom: 12px; display: flex; align-items: center; gap: 10px;
+  padding: 8px 12px; background: color-mix(in srgb, var(--surface) 92%, transparent); border: 1px solid var(--border); border-radius: 6px;
+  font-size: 14px;
+}
+.stepChip { font: 600 11px var(--font-mono); letter-spacing: 0.08em; color: var(--accent-text); background: var(--accent); padding: 2px 7px; white-space: nowrap; }
+.heroCode {
+  position: absolute; top: 12px; right: 12px; margin: 0; padding: 6px 6px; list-style: none; width: 196px;
+  font: 11px/1.6 var(--font-mono); color: var(--muted);
+  background: color-mix(in srgb, var(--surface) 90%, transparent); border: 1px solid var(--border); border-radius: 6px;
+}
+.heroCode li { padding: 0 4px; white-space: pre; transition: background .25s, color .25s; }
+.heroCode li.active { background: var(--accent-soft); color: var(--text); box-shadow: inset 2px 0 0 var(--accent); }
+
+.heroRoads .road { stroke: var(--mat-road, #3a3e47); stroke-width: 15; stroke-linecap: round; }
+.heroRoads .lane { stroke: var(--text); stroke-width: 1.2; stroke-dasharray: 5 7; opacity: 0.35; }
+.heroRoads .trace { stroke: var(--c, transparent); stroke-width: 5; stroke-linecap: round; opacity: 0; transition: opacity .4s, stroke .4s; }
+.heroEdge[data-state="tree"] { --c: var(--visited); }
+.heroEdge[data-state="path"] { --c: var(--path); }
+.heroEdge[data-state] .trace { opacity: 0.95; }
+.heroNode { --c: var(--idle); }
+.heroNode[data-state="frontier"] { --c: var(--frontier); }
+.heroNode[data-state="current"] { --c: var(--current); }
+.heroNode[data-state="visited"] { --c: var(--visited); }
+.heroNode[data-state="path"] { --c: var(--path); }
+.heroNode[data-state="current"] > g { animation: heroPop .5s ease; }
+.heroName { font: 600 10.5px var(--font-mono); fill: var(--text); paint-order: stroke; stroke: var(--stage); stroke-width: 3px; }
+.heroCar { transition: opacity .3s; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.35)); }
+@keyframes heroPop { 40% { transform: translate(0, 1px) scale(1.12); } }
+
+/* ---- Sections */
+
+.section { padding: 70px 0 20px; }
+.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.step, .algoCard { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 18px; }
+.step p:not(.stepNo) { color: var(--muted); }
+.stepNo { font: 700 12px var(--font-mono); color: var(--accent-ink); letter-spacing: 0.1em; margin: 14px 0 4px; }
+.stepArt { position: relative; height: 120px; border-radius: 6px; overflow: hidden; background:
+  radial-gradient(circle at 1px 1px, var(--dot) 1.2px, transparent 1.6px) 0 0 / 16px 16px, var(--stage); border: 1px solid var(--border); }
+
+/* 01: objects drop onto the canvas and a road joins them */
+.dropTile {
+  position: absolute; top: 50%; left: calc(19% + var(--i) * 31%); width: 34px; height: 34px; margin: -17px 0 0 -17px;
+  background: var(--accent); transform: rotate(45deg) scaleY(0.62); box-shadow: 0 10px 0 -2px color-mix(in srgb, var(--accent) 55%, #000);
+  animation: drop 4.5s ease-in-out infinite; animation-delay: calc(var(--i) * 0.35s); opacity: 0;
+}
+.dropTile:nth-child(2) { background: var(--visited); box-shadow: 0 10px 0 -2px color-mix(in srgb, var(--visited) 55%, #000); top: 34%; }
+.dropTile:nth-child(3) { background: var(--path); box-shadow: 0 10px 0 -2px color-mix(in srgb, var(--path) 55%, #000); }
+@keyframes drop { 0% { opacity: 0; translate: 0 -60px; } 14%, 80% { opacity: 1; translate: 0 0; } 92%, 100% { opacity: 0; translate: 0 0; } }
+.artRoads { position: absolute; inset: 0; width: 100%; height: 100%; }
+.artRoads path { fill: none; stroke: var(--text); stroke-width: 2; stroke-dasharray: 150; stroke-dashoffset: 150; opacity: 0.5; animation: road 4.5s ease-in-out infinite; }
+@keyframes road { 0%, 30% { stroke-dashoffset: 150; } 55%, 85% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+
+/* 02: a highlight moves down a list of algorithms */
+.artPick { display: grid; align-content: center; gap: 4px; padding: 0 18px; font: 12px var(--font-mono); color: var(--muted); }
+.artPick span { position: relative; z-index: 1; padding: 2px 8px; }
+.pickBar { position: absolute; left: 14px; right: 14px; height: 22px; top: 17px; background: var(--accent-soft); box-shadow: inset 2px 0 0 var(--accent); animation: pick 4s steps(1) infinite; }
+@keyframes pick { 0% { translate: 0 0; } 25% { translate: 0 22px; } 50% { translate: 0 44px; } 75% { translate: 0 66px; } }
+
+/* 03: pseudocode lines light one by one while the ribbon fills */
+.artStep { display: grid; align-content: start; gap: 7px; padding: 16px 18px; }
+.artStep span { height: 7px; background: var(--border-strong); border-radius: 2px; width: calc(90% - var(--w, 0%)); }
+.artStep span:nth-child(2) { --w: 20%; margin-left: 12px; } .artStep span:nth-child(3) { --w: 35%; margin-left: 24px; }
+.artStep span:nth-child(4) { --w: 28%; margin-left: 24px; } .artStep span:nth-child(5) { --w: 45%; margin-left: 12px; }
+.lineBar { position: absolute; left: 12px; right: 12px; top: 12px; height: 15px; background: var(--accent-soft); box-shadow: inset 2px 0 0 var(--accent); animation: line 5s steps(1) infinite; }
+@keyframes line { 0% { translate: 0 0; } 20% { translate: 0 14px; } 40% { translate: 0 28px; } 60% { translate: 0 42px; } 80% { translate: 0 56px; } }
+.ribbon { position: absolute; left: 18px; right: 18px; bottom: 14px; height: 8px; background: var(--surface-3); }
+.ribbon i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--visited), var(--frontier), var(--path)); animation: fill 5s linear infinite; }
+@keyframes fill { to { width: 100%; } }
+
+/* The algorithm grid */
+.algoGrid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+.algoCard { display: grid; align-content: start; gap: 6px; transition: transform .2s ease, border-color .2s ease; }
+.algoCard:hover { transform: translateY(-3px); border-color: var(--accent); }
+.algoCard h3 { font-size: 16px; margin: 0; }
+.algoCard p { margin: 0; font-size: 13.5px; color: var(--muted); }
+.algoCat { font: 600 10.5px var(--font-mono) !important; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent-ink) !important; }
+.algoCost { font: 11.5px var(--font-mono) !important; color: var(--faint) !important; margin-top: 4px !important; }
+
+/* The band of demos */
+.marquee { overflow: hidden; margin: 0 -24px 26px; padding: 4px 0;
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.marqueeTrack { display: flex; gap: 10px; width: max-content; animation: marquee 48s linear infinite; }
+.marquee:hover .marqueeTrack { animation-play-state: paused; }
+.demoChip { padding: 9px 14px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); white-space: nowrap; font-size: 14px; }
+.demoChip:nth-child(3n + 1) { border-color: color-mix(in srgb, var(--accent) 60%, var(--border)); }
+@keyframes marquee { to { transform: translateX(calc(-50% - 5px)); } }
+
+/* Under the hood */
+.pipeline { display: grid; grid-template-columns: 1fr 70px 1fr 70px 1fr; align-items: center; margin-bottom: 24px; }
+.pipeBox { display: grid; gap: 4px; padding: 18px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
+.pipeBox b { font: 700 15px var(--font-mono); color: var(--accent-ink); }
+.pipeBox span { color: var(--muted); font-size: 14px; }
+.pipeLink { height: 4px; background: repeating-linear-gradient(90deg, var(--accent) 0 10px, transparent 10px 18px); background-size: 18px 4px; animation: flowRight 0.9s linear infinite; }
+@keyframes flowRight { to { background-position: 18px 0; } }
+
+.final { display: grid; justify-items: start; gap: 18px; margin: 70px 0 40px; padding: 40px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
+.final h2 { margin: 0; max-width: none; }
+.landingFoot { max-width: 1180px; margin: 0 auto; padding: 0 24px 30px; }
+
+/* ---- Scroll reveals: only once the script runs, so the page reads fine without it. */
+.js .reveal { opacity: 0; transform: translateY(18px); transition: opacity .6s ease, transform .6s ease; transition-delay: var(--d, 0ms); }
+.js .reveal.in { opacity: 1; transform: none; }
+
+@media (max-width: 1000px) {
+  .hero { grid-template-columns: 1fr; padding-top: 32px; }
+  .algoGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: 1fr; }
+  .pipeline { grid-template-columns: 1fr; gap: 8px; }
+  .pipeLink { width: 4px; height: 34px; justify-self: center; background: repeating-linear-gradient(180deg, var(--accent) 0 10px, transparent 10px 18px); background-size: 4px 18px; animation-name: flowDown; }
+  @keyframes flowDown { to { background-position: 0 18px; } }
+}
+@media (max-width: 560px) {
+  .landing main { padding: 0 16px; }
+  .algoGrid { grid-template-columns: 1fr; }
+  .heroCode { display: none; }
+  .final { padding: 24px; }
+  .marquee { margin: 0 -16px 26px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marqueeTrack { animation: none; flex-wrap: wrap; width: auto; }
+  .marqueeTrack [aria-hidden] { display: none; }
+  .dropTile { opacity: 1; animation: none; }
+  .artRoads path { stroke-dashoffset: 0; animation: none; }
+}

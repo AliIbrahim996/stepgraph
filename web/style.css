@@ -1,97 +1,107 @@
 /* Stepgraph. Dark theme by default; [data-theme="light"] on <html> switches to light. */
 
+/* Brand fonts, served from this site (SIL OFL 1.1, see fonts/OFL.txt): no request to a font CDN. */
+@font-face { font-family: 'Bricolage Grotesque'; font-style: normal; font-weight: 800; font-display: swap; src: url(fonts/bricolage-grotesque-800-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'IBM Plex Sans'; font-style: normal; font-weight: 100 700; font-display: swap; src: url(fonts/ibm-plex-sans-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 100 800; font-display: swap; src: url(fonts/jetbrains-mono-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
 :root {
   color-scheme: dark;
-  --bg: #0a0e15;
-  --bg-glow: #0f1a26;
-  --surface: #111825;
-  --surface-2: #172031;
-  --surface-3: #1e2a3f;
-  --border: #233049;
-  --border-strong: #31415f;
-  --text: #e6ebf4;
-  --muted: #8995ab;
-  --faint: #5b677d;
-  --accent: #2dd4bf;
-  --accent-strong: #5eead4;
-  --accent-text: #032420;
-  --accent-soft: rgba(45, 212, 191, 0.14);
-  --danger: #fb7185;
-  --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  /* Tech with Ali brand: charcoal studio, off-white text, amber accent. */
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --font-head: "Bricolage Grotesque", "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Code", Consolas, Menlo, monospace;
+
+  --bg: #121317;
+  --surface: #1b1d22;
+  --surface-2: #22242a;
+  --surface-3: #2b2e35;
+  --border: #2c2f37;
+  --border-strong: #3b3f49;
+  --text: #eef2f8;
+  --muted: #9aa3b2;
+  --faint: #6b7280;
+  --accent: #f2a541;
+  --accent-strong: #f7b964;
+  --accent-ink: #f2a541;   /* the accent as text: links, labels */
+  --accent-text: #121317;  /* text on an amber fill */
+  --accent-soft: rgba(242, 165, 65, 0.14);
+  --danger: #f0605d;
+  --shadow: none;
 
   /* the stage */
-  --stage: #0c121c;
-  --dot: rgba(148, 163, 184, 0.14);
-  --edge: #3b4a63;
-  --edge-text: #c9d3e3;
-  --pill: #1a2436;
-  --pill-border: #2e3c56;
+  --stage: #16171b;
+  --dot: rgba(238, 242, 248, 0.07);
+  --edge: #4a4f5a;
+  --edge-text: #d5dae3;
+  --pill: #1b1d22;
+  --pill-border: #363943;
 
-  /* vertex and edge states */
-  --idle: #5a6d8f;
-  --frontier: #fbbf24;
-  --current: #f472b6;
-  --visited: #6f7ff7;
-  --path: #2dd4bf;
+  /* vertex and edge states, from the series swatches */
+  --idle: #5c6170;
+  --frontier: #f2a541;
+  --current: #fde047;
+  --visited: #5fb89a;
+  --path: #38bdf8;
   --cycle: #fb7185;
-  --cut: #a78bfa;
-  --flow: #38bdf8;
-  --saturated: #818cf8;
-  --p0: #2dd4bf;
-  --p1: #f472b6;
-  --p2: #38bdf8;
-  --p3: #fbbf24;
-  --p4: #a78bfa;
-  --p5: #a3e635;
-  --sq-light: #1c2638;
-  --sq-dark: #141c2b;
-  --on-bright: #08111c;
+  --cut: #f0605d;
+  --flow: #a3e635;
+  --saturated: #c084fc;
+  --p0: #ff8a65;
+  --p1: #22d3ee;
+  --p2: #a3e635;
+  --p3: #fde047;
+  --p4: #c084fc;
+  --p5: #ff3da8;
+  --sq-light: #24262c;
+  --sq-dark: #1a1b1f;
+  --on-bright: #121317;
 }
 
 :root[data-theme="light"] {
   color-scheme: light;
-  --bg: #eef2f7;
-  --bg-glow: #e3f6f3;
+  --bg: #eef2f8;
   --surface: #ffffff;
-  --surface-2: #f4f7fb;
-  --surface-3: #e8eef6;
-  --border: #dbe3ee;
-  --border-strong: #c3cfdf;
-  --text: #142033;
-  --muted: #5a6b84;
-  --faint: #8a98ad;
-  --accent: #0d9488;
-  --accent-strong: #0f766e;
-  --accent-text: #ffffff;
-  --accent-soft: rgba(13, 148, 136, 0.12);
-  --danger: #e11d48;
-  --shadow: 0 10px 30px rgba(15, 30, 60, 0.08);
+  --surface-2: #f5f7fb;
+  --surface-3: #e6eaf1;
+  --border: #d9dee7;
+  --border-strong: #c2c9d4;
+  --text: #121317;
+  --muted: #555c69;
+  --faint: #8a909c;
+  --accent: #f2a541;
+  --accent-strong: #e3922a;
+  --accent-ink: #9a5605;
+  --accent-text: #121317;
+  --accent-soft: rgba(242, 165, 65, 0.2);
+  --danger: #c8322f;
+  --shadow: none;
 
-  --stage: #f8fafd;
-  --dot: rgba(71, 85, 105, 0.16);
-  --edge: #a9b6c9;
-  --edge-text: #1f2c40;
+  --stage: #f8f9fb;
+  --dot: rgba(18, 19, 23, 0.1);
+  --edge: #a3aab6;
+  --edge-text: #20232a;
   --pill: #ffffff;
-  --pill-border: #cfd9e6;
+  --pill-border: #d2d8e1;
 
-  --idle: #cbd5e3;
-  --frontier: #f59e0b;
-  --current: #ec4899;
-  --visited: #6366f1;
-  --path: #14b8a6;
-  --cycle: #f43f5e;
-  --cut: #8b5cf6;
-  --flow: #0ea5e9;
-  --saturated: #4f46e5;
-  --p0: #14b8a6;
-  --p1: #ec4899;
-  --p2: #0ea5e9;
-  --p3: #f59e0b;
-  --p4: #8b5cf6;
-  --p5: #65a30d;
-  --sq-light: #edf1f7;
-  --sq-dark: #d5deea;
-  --on-bright: #ffffff;
+  --idle: #c9ced8;
+  --frontier: #e8902a;
+  --current: #eab308;
+  --visited: #3f9c7e;
+  --path: #0284c7;
+  --cycle: #fb7185;
+  --cut: #d9443f;
+  --flow: #65a30d;
+  --saturated: #c084fc;
+  --p0: #f0703f;
+  --p1: #0891b2;
+  --p2: #65a30d;
+  --p3: #ca8a04;
+  --p4: #c084fc;
+  --p5: #db2777;
+  --sq-light: #eef1f6;
+  --sq-dark: #d6dce5;
+  --on-bright: #121317;
 }
 
 * { box-sizing: border-box; }
@@ -100,14 +110,12 @@
 body {
   margin: 0;
   min-height: 100vh;
-  background:
-    radial-gradient(1200px 500px at 70% -10%, var(--bg-glow), transparent 70%),
-    var(--bg);
+  background: var(--bg);
   color: var(--text);
-  font: 15px/1.5 "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  font: 15px/1.5 var(--font-body);
 }
 h1, h2, h3, p { margin: 0; }
-a { color: var(--accent); }
+a { color: var(--accent-ink); }
 
 /* ---- Header ------------------------------------------------------------------------------ */
 
@@ -126,13 +134,13 @@ a { color: var(--accent); }
 .brand { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; }
 .logo { width: 30px; height: 30px; flex: none; }
 .logoTop { fill: var(--accent); }
-.logoSide { fill: color-mix(in srgb, var(--accent) 45%, #000); }
+.logoSide { fill: color-mix(in srgb, var(--accent) 55%, #000); }
 .logoDot { fill: var(--on-bright); opacity: 0.85; }
-.brandName { font-size: 19px; font-weight: 750; letter-spacing: -0.02em; }
-.tabs { display: flex; gap: 4px; padding: 3px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+.brandName { font: 800 21px/1 var(--font-head); letter-spacing: -0.03em; }
+.tabs { display: flex; gap: 4px; padding: 3px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); }
 .tab {
   padding: 6px 14px;
-  border-radius: 9px;
+  border-radius: 5px;
   color: var(--muted);
   text-decoration: none;
   font-weight: 600;
@@ -151,14 +159,14 @@ a { color: var(--accent); }
   padding: 3px 10px;
   white-space: nowrap;
 }
-.iconButton { width: 36px; height: 36px; padding: 0; display: grid; place-items: center; border-radius: 10px; }
+.iconButton { width: 36px; height: 36px; padding: 0; display: grid; place-items: center; border-radius: 6px; }
 .iconButton svg { width: 18px; height: 18px; fill: var(--muted); }
 
 .fatal {
   margin: 16px 20px 0;
   padding: 12px 16px;
   border: 1px solid var(--danger);
-  border-radius: 12px;
+  border-radius: 6px;
   background: var(--surface);
 }
 .fatal code { background: var(--surface-2); padding: 1px 5px; border-radius: 4px; }
@@ -178,33 +186,34 @@ a { color: var(--accent); }
 .card {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 16px;
+  border-radius: 8px;
   padding: 14px 16px 16px;
   display: grid;
   gap: 10px;
   box-shadow: var(--shadow);
 }
 .card h2, .eyebrow {
-  font-size: 11.5px;
-  font-weight: 700;
+  font: 600 11.5px/1.4 var(--font-mono);
   text-transform: uppercase;
-  letter-spacing: 0.09em;
+  letter-spacing: 0.14em;
   color: var(--muted);
 }
-.eyebrow { color: var(--accent); }
+.eyebrow { color: var(--accent-ink); }
+/* The brand's highlight block: one word on an amber block. */
+.mark { background: var(--accent); color: var(--accent-text); padding: 0 0.14em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 
 select, button, input { font: inherit; color: inherit; }
 select {
   width: 100%;
   padding: 7px 9px;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 6px;
   background: var(--surface-2);
 }
 button {
   padding: 7px 12px;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 6px;
   background: var(--surface-2);
   cursor: pointer;
   transition: border-color .15s, background .15s, transform .1s;
@@ -220,7 +229,7 @@ button.big { padding: 10px 14px; font-size: 15px; }
 
 .description { font-size: 14px; color: var(--muted); }
 .complexity {
-  font: 12px/1.4 ui-monospace, "Cascadia Code", Consolas, monospace;
+  font: 12px/1.4 var(--font-mono);
   color: var(--muted);
 }
 .field { display: grid; gap: 4px; }
@@ -251,7 +260,7 @@ button.big { padding: 10px 14px; font-size: 15px; }
   padding: 6px 9px;
   border: 1px solid transparent;
   background: transparent;
-  border-radius: 9px;
+  border-radius: 5px;
   font-size: 14px;
   color: var(--muted);
 }
@@ -273,10 +282,10 @@ button.big { padding: 10px 14px; font-size: 15px; }
 
 .stageCard { gap: 12px; padding: 16px 18px 14px; }
 .stageHead { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-.stageTitle h2 { font-size: 24px; letter-spacing: -0.02em; font-weight: 750; text-transform: none; color: var(--text); }
+.stageTitle h2 { font: 800 27px/1.1 var(--font-head); letter-spacing: -0.03em; text-transform: none; color: var(--text); }
 
 .toolbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-.tools { display: flex; padding: 3px; gap: 2px; border: 1px solid var(--border); border-radius: 11px; background: var(--surface-2); }
+.tools { display: flex; padding: 3px; gap: 2px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-2); }
 .tools button { border: 0; background: transparent; padding: 5px 11px; border-radius: 8px; font-size: 14px; color: var(--muted); }
 .tools button:hover:not(:disabled) { background: var(--surface-3); color: var(--text); }
 .tools button.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25); }
@@ -285,11 +294,10 @@ button.big { padding: 10px 14px; font-size: 15px; }
 .canvasWrap {
   position: relative;
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: 8px;
   overflow: hidden;
   background:
     radial-gradient(circle at 1px 1px, var(--dot) 1.2px, transparent 1.6px) 0 0 / 22px 22px,
-    radial-gradient(ellipse at 50% 40%, color-mix(in srgb, var(--accent) 6%, transparent), transparent 70%),
     var(--stage);
 }
 #canvas { display: block; width: 100%; height: auto; touch-action: none; user-select: none; }
@@ -326,7 +334,7 @@ button.big { padding: 10px 14px; font-size: 15px; }
   display: grid;
   gap: 8px;
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 6px;
   background: var(--surface);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
   animation: rise .18s ease;
@@ -341,7 +349,7 @@ button.big { padding: 10px 14px; font-size: 15px; }
   gap: 2px;
   padding: 4px 3px 5px;
   border: 1px solid var(--border);
-  border-radius: 9px;
+  border-radius: 5px;
   background: var(--surface-2);
   font-size: 11.5px;
   line-height: 1.2;
@@ -353,10 +361,10 @@ button.big { padding: 10px 14px; font-size: 15px; }
 .modelChoice.active { border-color: var(--accent); color: var(--text); box-shadow: inset 0 0 0 1px var(--accent); }
 .modelPreview { width: 54px; height: 54px; overflow: visible; }
 .vertexEditor details summary { cursor: pointer; font-size: 13px; color: var(--muted); margin: 2px 0 6px; }
-.linkButton { border: 0; background: none; padding: 0; color: var(--accent); font-size: 13px; justify-self: start; cursor: pointer; }
+.linkButton { border: 0; background: none; padding: 0; color: var(--accent-ink); font-size: 13px; justify-self: start; cursor: pointer; }
 .sceneNote { margin: 0; font-size: 13px; color: var(--muted); }
 .sceneStatus { margin: 0; font-size: 13px; color: var(--text); }
-.shareLink { width: 100%; font: 12px ui-monospace, Consolas, monospace; }
+.shareLink { width: 100%; font: 12px var(--font-mono); }
 .tools { flex-wrap: wrap; }
 
 /* The designer's object palette, above the canvas: group tabs, then a scrolling row of objects. */
@@ -370,7 +378,7 @@ button.big { padding: 10px 14px; font-size: 15px; }
 .paletteItems { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
 .paletteItem {
   flex: none; display: grid; justify-items: center; gap: 2px; width: 76px; padding: 4px 3px 5px;
-  border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); color: var(--muted);
+  border: 1px solid var(--border); border-radius: 6px; background: var(--surface-2); color: var(--muted);
   font-size: 11.5px; line-height: 1.2; cursor: grab; touch-action: pan-x; user-select: none; --c: var(--idle);
 }
 .paletteItem span { text-align: center; }
@@ -398,7 +406,7 @@ button.big { padding: 10px 14px; font-size: 15px; }
 #canvas.sceneEditing .scenery .prop:hover { filter: brightness(1.15); }
 
 /* the ribbon: one bar per step, coloured by pseudocode line */
-.ribbon { height: 30px; border-radius: 9px; overflow: hidden; background: var(--surface-2); border: 1px solid var(--border); }
+.ribbon { height: 30px; border-radius: 5px; overflow: hidden; background: var(--surface-2); border: 1px solid var(--border); }
 .ribbon canvas { display: block; width: 100%; height: 100%; cursor: pointer; }
 .ribbon canvas:focus-visible { outline-offset: -2px; }
 
@@ -407,7 +415,7 @@ button.big { padding: 10px 14px; font-size: 15px; }
 .transport button { min-width: 38px; height: 36px; display: grid; place-items: center; padding: 0 10px; }
 .transport svg { width: 16px; height: 16px; fill: currentColor; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
 #play { min-width: 82px; }
-.counter { font: 13px ui-monospace, "Cascadia Code", Consolas, monospace; color: var(--muted); flex: 1; }
+.counter { font: 13px var(--font-mono); color: var(--muted); flex: 1; }
 .speed { display: flex; align-items: center; gap: 6px; font-size: 13.5px; color: var(--muted); }
 .speed select { width: auto; }
 
@@ -416,8 +424,8 @@ button.big { padding: 10px 14px; font-size: 15px; }
 .stepCard { border-color: color-mix(in srgb, var(--accent) 30%, var(--border)); }
 .stepHead { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .lineChip {
-  font: 11.5px ui-monospace, "Cascadia Code", Consolas, monospace;
-  color: var(--accent);
+  font: 11.5px var(--font-mono);
+  color: var(--accent-ink);
   background: var(--accent-soft);
   border-radius: 999px;
   padding: 2px 8px;
@@ -432,7 +440,7 @@ button.big { padding: 10px 14px; font-size: 15px; }
   list-style: none;
   margin: 0;
   padding: 0;
-  font: 12.5px/1.6 ui-monospace, "Cascadia Code", Consolas, Menlo, monospace;
+  font: 12.5px/1.6 var(--font-mono);
   counter-reset: line;
 }
 .pseudocode li {
@@ -452,20 +460,20 @@ button.big { padding: 10px 14px; font-size: 15px; }
   color: var(--faint);
 }
 .pseudocode li.active { background: var(--accent-soft); color: var(--text); font-weight: 600; box-shadow: inset 3px 0 0 var(--accent); }
-.pseudocode li.active::before { color: var(--accent); }
+.pseudocode li.active::before { color: var(--accent-ink); }
 
 .panel + .panel { margin-top: 12px; }
 .panel h3 { margin: 0 0 6px; font-size: 13px; font-weight: 650; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; min-height: 28px; }
 .chip {
-  font: 12.5px/1.3 ui-monospace, "Cascadia Code", Consolas, Menlo, monospace;
+  font: 12.5px/1.3 var(--font-mono);
   padding: 3px 8px;
   border-radius: 7px;
   background: var(--surface-2);
   border: 1px solid var(--border);
   white-space: pre;
 }
-.chip:first-child { border-color: var(--accent); color: var(--accent); }
+.chip:first-child { border-color: var(--accent); color: var(--accent-ink); }
 .chip.enter { animation: chipIn .3s ease-out; }
 .chips .empty { color: var(--faint); font-size: 13px; align-self: center; }
 
@@ -477,13 +485,15 @@ button.big { padding: 10px 14px; font-size: 15px; }
 .legend svg { width: 26px; height: 16px; flex: none; overflow: visible; }
 
 .foot { padding: 0 20px 20px; color: var(--faint); font-size: 13px; }
-kbd { font: 12px ui-monospace, Consolas, monospace; border: 1px solid var(--border); border-radius: 4px; padding: 0 5px; background: var(--surface); }
+.credit { display: block; margin-top: 8px; font: 12px var(--font-mono); letter-spacing: 0.04em; color: var(--muted); }
+.credit b { color: var(--accent-ink); font-weight: 600; }
+kbd { font: 12px var(--font-mono); border: 1px solid var(--border); border-radius: 4px; padding: 0 5px; background: var(--surface); }
 
 /* ---- Real-world uses --------------------------------------------------------------------- */
 
 .uses { padding: 24px 20px; display: grid; gap: 20px; max-width: 1320px; margin: 0 auto; }
 .usesHead { display: grid; gap: 10px; max-width: 840px; }
-.usesHead h2 { font-size: 28px; letter-spacing: -0.02em; font-weight: 750; }
+.usesHead h2 { font: 800 34px/1.1 var(--font-head); letter-spacing: -0.03em; }
 .usesHead > p:not(.eyebrow) { color: var(--muted); }
 .usesPicker { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .usesPicker button { border-radius: 999px; }
@@ -506,7 +516,7 @@ kbd { font: 12px ui-monospace, Consolas, monospace; border: 1px solid var(--bord
   justify-self: start;
   font-size: 11.5px;
   font-weight: 650;
-  color: var(--accent);
+  color: var(--accent-ink);
   background: var(--accent-soft);
   padding: 2px 9px;
   border-radius: 999px;
@@ -517,10 +527,10 @@ kbd { font: 12px ui-monospace, Consolas, monospace; border: 1px solid var(--bord
 .keyList dd { margin: 0; color: var(--muted); }
 .demo { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
 .demo > p:not(.eyebrow):not(.demoField) { font-size: 14px; color: var(--muted); }
-.demoTry { font-size: 13px !important; padding: 8px 10px; border-radius: 10px; background: var(--surface-2); }
+.demoTry { font-size: 13px !important; padding: 8px 10px; border-radius: 6px; background: var(--surface-2); }
 
 .meaning { display: grid; gap: 8px; padding-top: 10px; border-top: 1px solid var(--border); font-size: 14px; }
-.meaning h3 { margin: 0; font-size: 13px; font-weight: 700; color: var(--accent); }
+.meaning h3 { margin: 0; font-size: 13px; font-weight: 700; color: var(--accent-ink); }
 .meaning p, .meaning ul { margin: 0; }
 .meaning ul { padding-left: 18px; }
 .meaning .short { color: var(--danger); font-weight: 650; }
@@ -558,7 +568,7 @@ kbd { font: 12px ui-monospace, Consolas, monospace; border: 1px solid var(--bord
 .edge .head { fill: var(--c, var(--edge)); transition: fill .35s ease; }
 .edge .pill rect { fill: var(--pill); stroke: var(--pc, var(--pill-border)); stroke-width: 1; transition: stroke .35s; }
 .edge .pill text {
-  font: 600 12px ui-monospace, "Cascadia Code", Consolas, monospace;
+  font: 600 12px var(--font-mono);
   fill: var(--edge-text);
   text-anchor: middle;
   dominant-baseline: central;
@@ -608,7 +618,7 @@ kbd { font: 12px ui-monospace, Consolas, monospace; border: 1px solid var(--bord
 .node .halo { fill: none; stroke: var(--c); stroke-width: 2; opacity: 0; pointer-events: none; }
 .node .sub rect { fill: var(--pill); stroke: var(--c); stroke-width: 1.2; transition: stroke .4s; }
 .node .sub text {
-  font: 650 12px ui-monospace, "Cascadia Code", Consolas, monospace;
+  font: 650 12px var(--font-mono);
   fill: var(--text);
   text-anchor: middle;
   dominant-baseline: central;
