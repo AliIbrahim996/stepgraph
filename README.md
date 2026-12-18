@@ -33,14 +33,38 @@ edge weight to its length on the canvas, which makes the straight-line heuristic
 ## Using it
 
 1. Choose an algorithm. A fitting example graph is loaded.
-2. Change the graph with the tools above the canvas: move, add vertex, add edge, delete. Click an
-   edge to edit its weight or capacity.
+2. Change the graph with the tools above the canvas: move, add vertex, add edge, delete, and
+   name & model. Click an edge to edit its weight or capacity.
 3. Choose the source and target, then press **Run simulation**.
 4. Step with Back / Next on the step card, the player buttons, or the keys `←` `→` (step) and
    `space` (play/pause). The ribbon under the canvas has one bar per step, coloured by the
    pseudocode line it ran; click or drag it to jump. Stepping forward animates what changed: a
    pulse runs along each edge the algorithm used, vertices pop as they change state, and numbers
    count to their new value. The moon button switches between the dark and light theme.
+
+## Your own scenarios
+
+Any graph can be turned into a real-world scenario and run with every graph algorithm:
+
+- **Scene → Look** gives the whole graph a look: city and roads, water network, building,
+  warehouse, game map, or people and tasks. It sets the default 3D model of a vertex, the edge
+  style (roads, pipes, corridors, …), what runs along edges with flow in max flow (trucks, water
+  drops, people), and what drives a found route or tour (a car, a robot, a hero).
+- **Name & model** (or a double-click on a vertex, with any tool but Delete) opens a panel to rename the vertex and pick its
+  model from the look's set, or from all ~40 models.
+- **Prop** places walls, shelves, city blocks, trees and other props behind the graph. Move drags
+  them and Delete removes them.
+- A demo from the Real-world uses tab becomes your own scenario as soon as you change its look,
+  so a demo is a quick starting point.
+
+The scenario you work on (once you pick a look, a model or a prop, or rename a vertex) is kept in
+this browser and comes back after a reload; "My saved scenario" in the Example menu brings it back
+after you try another graph. Trying an example, a demo or Random does not replace it, and neither
+does opening a file or a link until you change what you opened. **Download** saves the scenario as
+a JSON file, **Open file** loads one, and **Share link** copies a link that opens it. The scenario travels in
+the part of the link after `#`, which browsers do not send to the server. Files and links are
+checked before they are used: labels are kept to one line, numbers are clamped and unknown
+models are dropped.
 
 ## Real-world uses
 
@@ -113,10 +137,12 @@ core/include/stepgraph/   public headers: Graph, Tracer, FlowNetwork, Algorithms
 core/src/               implementation; one file per algorithm in core/src/algorithms/
 wasm/api.cpp            the two functions exported to JavaScript
 tests/tests.cpp         dependency-free tests of the algorithm results
-tests/demos.js          runs every real-world demo through the wasm build (node tests/demos.js)
+tests/demos.js          runs every real-world demo through the wasm build, and checks the
+                        scenario file format (node tests/demos.js)
 web/                    the page: index.html, style.css, js/app.js, js/samples.js,
                         js/applications.js (the real-world uses and their demos),
                         js/models.js (the 3D models the demos are drawn with),
+                        js/scenes.js (scenario looks, and the file and share-link format),
                         js/request.js (request text, shared with tests/demos.js)
 ```
 

@@ -10,6 +10,7 @@ global.window = {};
 require(path.join(root, 'web/js/request.js'));
 require(path.join(root, 'web/js/applications.js'));
 require(path.join(root, 'web/js/models.js'));
+require(path.join(root, 'web/js/scenes.js'));
 const createStepgraph = require(path.join(root, 'web/wasm/stepgraph.js'));
 const { graphFromSample, requestText, DEFAULT_SCALE } = window.STEPGRAPH_REQUEST;
 
@@ -75,6 +76,76 @@ function demoRequest(algorithm, use, { options = {}, edit } = {}) {
   };
 }
 
+// Custom scenarios (web/js/scenes.js): a saved file loads back the same, hostile files are
+// cleaned up or refused, share links survive the round trip, and a loaded scenario runs.
+function checkScenarios(check, core) {
+  const S = window.STEPGRAPH_SCENES;
+  const has = window.STEPGRAPH_MODELS.has;
+  for (const theme of S.THEMES) {
+    for (const m of theme.models || []) check(has(m.kind), `scene ${theme.id}: unknown model ${m.kind}`);
+    for (const id of theme.props || []) check(S.PROPS.some(p => p.id === id), `scene ${theme.id}: unknown prop ${id}`);
+    for (const key of ['fallback', 'tokens', 'traveller']) if (theme[key]) check(has(theme[key].kind), `scene ${theme.id}: unknown ${key}`);
+  }
+  for (const prop of S.PROPS) check(has(prop.kind), `prop ${prop.id}: unknown model ${prop.kind}`);
+  for (const kind of Object.keys(S.MODEL_NAMES)) check(has(kind), `model name for unknown kind ${kind}`);
+
+  const scene = { ...S.themeScene('city'), props: [{ kind: 'block', x: 300, y: 200, opts: { h: 1.5, tree: true } }], scale: 100 };
+  const graph = {
+    directed: true,
+    nodes: [{ label: 'City Hall', x: 100, y: 100, model: { kind: 'office' } }, { label: 'Depot', x: 400, y: 120 }, { label: 'Café ☕', x: 700, y: 300 }],
+    edges: [{ u: 0, v: 1, w: 5 }, { u: 1, v: 2, w: 7 }],
+  };
+  const file = S.toFile({ graph, source: 0, target: 2, scene, algorithm: 'dijkstra' });
+  const back = S.fromFile(JSON.parse(JSON.stringify(file)), has);
+  check(JSON.stringify(back.graph) === JSON.stringify(graph), 'scenario: graph changed on the way through a file');
+  check(JSON.stringify(back.scene) === JSON.stringify(scene), 'scenario: scene changed on the way through a file');
+  check(back.source === 0 && back.target === 2 && back.algorithm === 'dijkstra', 'scenario: endpoints or algorithm lost');
+  const shared = S.fromFile(S.decodeShare(S.encodeShare(file)), has);
+  check(JSON.stringify(shared.graph) === JSON.stringify(graph), 'scenario: share link changed the graph');
+
+  // A loaded scenario runs, labels with spaces included.
+  const text = window.STEPGRAPH_REQUEST.requestText({ algorithm: 'dijkstra', graph: back.graph, source: 0, target: 2 });
+  const trace = JSON.parse(core.ccall('stepgraph_run', 'string', ['string'], [text]));
+  check(!trace.error && trace.views && trace.views[0].nodes[0].label === 'City Hall', 'scenario: does not run, or lost the label "City Hall"');
+
+  // Hostile input.
+  const evil = S.fromFile({
+    format: 'stepgraph-scenario',
+    nodes: [
+      { label: 'A\nedge 0 0 1', x: 1e9, y: -5, model: { kind: 'office', mat: 'url(http://x)', h: 99 } },
+      { label: 'A\nedge 0 0 1', x: 'x', y: 10, model: { kind: 'nope' } },
+      { label: '', x: 10, y: 10 },
+    ],
+    edges: [[0, 1, 3], [0, 9, 1], [1, 1, 1], [0, 1, 4], ['0', 2, 1], [1, 2, Infinity]],
+    source: 7, target: 2, algorithm: 'x; drop',
+    scene: { theme: 'evil', edges: 'lava', fallback: 'nope', tokens: { kind: 'truck', paint: 'red;fill:url(x)' }, props: [{ kind: 'nope' }, { kind: 'wall', x: -9, y: 9999, opts: { w: 'big' } }] },
+  }, has);
+  check(evil.graph.nodes.every(n => !/[\n\r]/.test(n.label)), 'scenario: a label kept a line break');
+  check(new Set(evil.graph.nodes.map(n => n.label)).size === 3, 'scenario: duplicate labels were kept');
+  check(evil.graph.nodes[0].x === 900 && evil.graph.nodes[0].y === 0, 'scenario: coordinates not clamped');
+  check(!('mat' in evil.graph.nodes[0].model) && evil.graph.nodes[0].model.h === 10, 'scenario: model options not cleaned');
+  check(!evil.graph.nodes[1].model, 'scenario: unknown model kept');
+  check(evil.graph.edges.length === 2 && evil.graph.edges[1].w === 1, 'scenario: bad edges kept: ' + JSON.stringify(evil.graph.edges));
+  check(evil.source === -1 && evil.target === 2 && evil.algorithm === null, 'scenario: bad endpoints or algorithm kept');
+  check(evil.scene.theme === 'custom' && evil.scene.edges === 'link' && evil.scene.fallback === null, 'scenario: bad scene fields kept');
+  check(!('paint' in evil.scene.tokens), 'scenario: CSS-looking option kept');
+  check(evil.scene.props.length === 1 && evil.scene.props[0].y === 520 && !('w' in evil.scene.props[0].opts), 'scenario: bad props kept');
+  let refused = 0;
+  for (const bad of [null, {}, { format: 'other', nodes: [], edges: [] }, { format: 'stepgraph-scenario', nodes: new Array(S.LIMITS.nodes + 1).fill({}), edges: [] }]) {
+    try { S.fromFile(bad, has); } catch (error) { refused++; }
+  }
+  check(refused === 4, 'scenario: a file that is not a scenario was accepted');
+  let damaged = false;
+  try { S.decodeShare('%%%'); } catch (error) { damaged = true; }
+  check(damaged, 'scenario: a damaged share link was accepted');
+  check(S.cleanLabel('  a\u2028b\tc  ') === 'a b c' && S.cleanLabel('x'.repeat(40)).length === S.LIMITS.label, 'scenario: cleanLabel');
+  {
+    // A long name is cut by code points, so an emoji at the cut is kept whole or dropped, never split.
+    const cut = S.cleanLabel('x'.repeat(23) + '\u{1F600}\u{1F600}');
+    check(cut === 'x'.repeat(23) + '\u{1F600}' && !/[\uD800-\uDFFF]/u.test(cut.replace(/\u{1F600}/gu, '')), 'scenario: cleanLabel keeps emoji whole');
+  }
+}
+
 createStepgraph().then(core => {
   let checks = 0, failures = 0;
   const check = (ok, what) => {
@@ -135,6 +206,8 @@ createStepgraph().then(core => {
     const use = window.STEPGRAPH_APPLICATIONS[variant.algorithm].uses.find(u => u.id === variant.use);
     runCase(`${variant.algorithm}/${variant.use} (edited)`, variant.algorithm, use, variant, variant.expect, variant.says, variant.lacks);
   }
+
+  checkScenarios(check, core);
 
   console.log(`${checks - failures} of ${checks} demo checks passed`);
   process.exit(failures ? 1 : 0);

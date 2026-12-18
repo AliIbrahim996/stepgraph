@@ -315,6 +315,65 @@ button.big { padding: 10px 14px; font-size: 15px; }
   transform: translate(-50%, -50%);
 }
 
+/* the vertex panel: rename a vertex and pick its 3D model */
+.vertexEditor {
+  position: absolute;
+  z-index: 5;
+  width: min(300px, calc(100% - 12px));
+  max-height: min(420px, calc(100% - 12px));
+  overflow: auto;
+  padding: 12px;
+  display: grid;
+  gap: 8px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  animation: rise .18s ease;
+}
+.vertexEditor input[type="text"] { width: 100%; }
+.vertexError { margin: 0; color: var(--danger, #f26d6d); font-size: 13px; }
+.modelTitle { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+.modelGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 6px; }
+.modelChoice {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 4px 3px 5px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface-2);
+  font-size: 11.5px;
+  line-height: 1.2;
+  color: var(--muted);
+  --c: var(--idle);
+}
+.modelChoice span { text-align: center; }
+.modelChoice:hover { border-color: var(--accent); color: var(--text); }
+.modelChoice.active { border-color: var(--accent); color: var(--text); box-shadow: inset 0 0 0 1px var(--accent); }
+.modelPreview { width: 54px; height: 54px; overflow: visible; }
+.vertexEditor details summary { cursor: pointer; font-size: 13px; color: var(--muted); margin: 2px 0 6px; }
+.linkButton { border: 0; background: none; padding: 0; color: var(--accent); font-size: 13px; justify-self: start; cursor: pointer; }
+.sceneNote { margin: 0; font-size: 13px; color: var(--muted); }
+.sceneStatus { margin: 0; font-size: 13px; color: var(--text); }
+.shareLink { width: 100%; font: 12px ui-monospace, Consolas, monospace; }
+.tools { flex-wrap: wrap; }
+/* On a phone the canvas is too small to hold the panel: it becomes a sheet along the bottom. */
+@media (max-width: 800px) {
+  .vertexEditor {
+    position: fixed;
+    left: 8px !important;
+    right: 8px;
+    top: auto !important;
+    bottom: 8px;
+    width: auto;
+    max-height: 58vh;
+    z-index: 50;
+  }
+}
+#canvas.sceneEditing .scenery .prop { pointer-events: auto; cursor: grab; }
+#canvas.sceneEditing .scenery .prop:hover { filter: brightness(1.15); }
+
 /* the ribbon: one bar per step, coloured by pseudocode line */
 .ribbon { height: 30px; border-radius: 9px; overflow: hidden; background: var(--surface-2); border: 1px solid var(--border); }
 .ribbon canvas { display: block; width: 100%; height: 100%; cursor: pointer; }

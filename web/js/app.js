@@ -8,6 +8,8 @@
   const HEIGHT = 520;
   const RADIUS = 20;
   const REQUEST = window.STEPGRAPH_REQUEST; // request.js: request text and length weights
+  const SCENES = window.STEPGRAPH_SCENES;   // scenes.js: scene looks and the scenario file format
+  const SAVE_KEY = 'stepgraph-scenario';
   const SVGNS = 'http://www.w3.org/2000/svg';
 
   const $ = id => document.getElementById(id);
@@ -23,6 +25,12 @@
     options: {},
     sampleId: null,
     demo: null,        // the real-world demo being shown: { algo, use } from applications.js
+    scenario: null,    // the user's own scene look (scenes.js), or null for plain prisms
+    scenarioVersion: 0, // bumped when the look or its props change, so the canvas is rebuilt
+    hasSaved: false,   // a scenario is saved in this browser
+    ownScenario: false, // the user is working on a scenario (look, models, props): only then is it saved
+    propId: null,      // the prop the "Prop" tool places
+    dragProp: null,
     usesAlgo: null,    // algorithm whose real-world uses are listed
     edited: false,     // the user changed the example graph
     tool: 'move',
@@ -41,7 +49,8 @@
   const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
   const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
   // Canvas units per unit of weight. A demo may set its own with a "scale" option.
-  const heuristicScale = () => Number(state.options.scale) || REQUEST.DEFAULT_SCALE;
+  // A scenario made from such a demo keeps that scale.
+  const heuristicScale = () => Number(state.options.scale) || (state.scenario && state.scenario.scale) || REQUEST.DEFAULT_SCALE;
   const lengthWeight = (a, b) => REQUEST.lengthWeight(a, b, heuristicScale());
 
   function nextLabel() {
@@ -59,7 +68,8 @@
   // The request for the current graph and options. `overrides` replaces the algorithm or options,
   // for example { algorithm: 'dijkstra' } to compare a demo's run with another algorithm.
   function buildRequest(overrides = {}) {
-    const { algorithm = state.algo.id, ...options } = { ...state.options, ...overrides };
+    const scale = state.scenario && state.scenario.scale ? { scale: state.scenario.scale } : {};
+    const { algorithm = state.algo.id, ...options } = { ...scale, ...state.options, ...overrides };
     return REQUEST.requestText({
       algorithm, graph: state.graph, source: state.source, target: state.target, options, usesGraph: state.algo.usesGraph,
     });
@@ -118,6 +128,7 @@
     const sample = window.STEPGRAPH_SAMPLES.find(s => s.id === id);
     if (!sample) return;
     leaveDemo();
+    dropProps();
     loadGraph(sample);
     state.sampleId = id;
     renderControls();
@@ -135,6 +146,7 @@
 
   function randomGraph() {
     leaveDemo();
+    dropProps();
     const columns = 4, rows = 3, count = 9 + Math.floor(Math.random() * 3);
     const cells = Array.from({ length: columns * rows }, (_, i) => i).sort(() => Math.random() - 0.5).slice(0, count).sort((a, b) => a - b);
     const cellWidth = (WIDTH - 120) / columns, cellHeight = (HEIGHT - 100) / rows;
@@ -175,6 +187,7 @@
     showError('');
     fixEndpoints();
     renderAll();
+    saveScenario();
   }
 
   function fixEndpoints() {
@@ -289,17 +302,21 @@
     if (node && svg.contains(node)) return { node: Number(node.dataset.node) };
     const edge = element && element.closest && element.closest('[data-edge]');
     if (edge && svg.contains(edge)) return { edge: Number(edge.dataset.edge), onLabel: element.tagName === 'text' };
+    const prop = element && element.closest && element.closest('[data-prop]');
+    if (prop && svg.contains(prop)) return { prop: Number(prop.dataset.prop), element: prop };
     return {};
   }
 
   svg.addEventListener('pointerdown', event => {
     if (state.trace || event.button !== 0 || !state.algo.usesGraph) return;
     closeWeightEditor(true);
+    closeVertexEditor();
     const target = hit(event);
     const point = toCanvas(event);
     state.pointer = point;
 
     if (target.node !== undefined) {
+      if (state.tool === 'model') { openVertexEditor(target.node); return; }
       if (state.tool === 'delete') { deleteNode(target.node); return; }
       if (state.tool === 'edge') {
         if (state.pendingFrom !== null && state.pendingFrom !== target.node) {
@@ -322,6 +339,16 @@
       return;
     }
 
+    if (target.prop !== undefined && state.scenario && !state.demo) {
+      if (state.tool === 'delete') { removeProp(target.prop); return; }
+      const prop = state.scenario.props[target.prop];
+      state.dragProp = { index: target.prop, dx: prop.x - point.x, dy: prop.y - point.y, moved: false, element: target.element };
+      svg.setPointerCapture(event.pointerId);
+      return;
+    }
+
+    if (state.tool === 'prop') { addProp(point); return; }
+
     if (target.edge !== undefined) {
       if (state.tool === 'delete') { deleteEdge(target.edge); return; }
       if (state.algo.usesWeights) { event.preventDefault(); openWeightEditor(target.edge); }
@@ -336,7 +363,14 @@
     if (state.trace) return;
     const point = toCanvas(event);
     state.pointer = point;
-    if (state.drag) {
+    if (state.dragProp) {
+      // Move the prop's drawing directly; the canvas is rebuilt once, when it is dropped.
+      const drag = state.dragProp, prop = state.scenario.props[drag.index];
+      prop.x = Math.round(clamp(point.x + drag.dx, 0, WIDTH));
+      prop.y = Math.round(clamp(point.y + drag.dy, 0, HEIGHT));
+      drag.moved = true;
+      if (drag.element) drag.element.setAttribute('transform', `translate(${prop.x},${prop.y + scene.sceneryU * 0.4})`);
+    } else if (state.drag) {
       const node = state.graph.nodes[state.drag.node];
       node.x = Math.round(clamp(point.x + state.drag.dx, RADIUS + 4, WIDTH - RADIUS - 4));
       node.y = Math.round(clamp(point.y + state.drag.dy, RADIUS + 4, HEIGHT - RADIUS - 18));
@@ -349,10 +383,16 @@
 
   svg.addEventListener('pointerup', event => {
     if (state.trace) return;
+    if (state.dragProp) {
+      const moved = state.dragProp.moved;
+      state.dragProp = null;
+      if (moved) scenarioChanged();
+      return;
+    }
     if (state.drag) {
       const moved = state.drag.moved;
       state.drag = null;
-      if (moved) { state.edited = true; state.sampleId = null; renderAll(); }
+      if (moved) { state.edited = true; state.sampleId = null; renderAll(); saveScenario(); }
       return;
     }
     if (state.tool === 'edge' && state.pendingFrom !== null) {
@@ -365,6 +405,14 @@
       }
       // Released on the same vertex: keep it selected so the edge can be finished with a second click.
     }
+  });
+
+  // Double-click a vertex to rename it or pick its model, whatever tool is active (desktop shortcut;
+  // on a touch screen the "Name & model" tool does the same with one tap).
+  svg.addEventListener('dblclick', event => {
+    if (state.trace || !state.algo.usesGraph || state.tool === 'delete') return;
+    const target = hit(event);
+    if (target.node !== undefined) openVertexEditor(target.node);
   });
 
   // ---- Drawing -------------------------------------------------------------------------------
@@ -452,18 +500,48 @@
     group.style.display = text ? '' : 'none';
   }
 
-  // The real-world demo whose 3D look applies to the graph on screen, or null.
+  // The 3D look of the graph on screen, as { id, look }: a real-world demo's, the user's own
+  // scene, or null for plain prisms.
   function activeLook() {
     const demo = state.demo;
-    return demo && demo.algo === state.algo.id && demo.use.look ? demo.use : null;
+    if (demo) return demo.algo === state.algo.id && demo.use.look ? { id: demo.use.id, look: demo.use.look } : null;
+    return scenarioLook();
+  }
+
+  // The user's scene in the same shape as a demo's look. Cached, so the traveller keeps its object.
+  let lookCache = { version: -1, scenario: null, look: null };
+  function scenarioLook() {
+    const s = state.scenario;
+    if (!s || s.theme === 'plain') return null;
+    if (lookCache.version !== state.scenarioVersion || lookCache.scenario !== s) {
+      lookCache = {
+        version: state.scenarioVersion,
+        scenario: s,
+        look: {
+          nodes: s.fallback ? { '*': s.fallback } : {},
+          edges: s.edges,
+          tokens: s.tokens,
+          traveller: s.traveller,
+          scenery: s.props.map(p => [p.kind, p.x, p.y, p.opts]),
+        },
+      };
+    }
+    return { id: 'scene' + state.scenarioVersion, look: lookCache.look };
   }
 
   // What to draw right now: the graph being edited, or one step of the simulation.
   function currentPicture() {
     const picture = basicPicture();
-    const use = picture.layout === 'graph' ? activeLook() : null;
-    picture.look = use ? use.look : null;
-    if (use) picture.key = `look-${use.id}-${picture.key}`;
+    const active = picture.layout === 'graph' ? activeLook() : null;
+    picture.look = active ? active.look : null;
+    if (active) {
+      picture.key = `look-${active.id}-${picture.key}`;
+      // A vertex's own model is kept on the graph's vertex; the trace lists the same vertices in order.
+      picture.nodes.forEach((n, i) => {
+        const vertex = state.graph.nodes[i];
+        if (vertex && vertex.model && vertex.label === n.label) n.model = vertex.model;
+      });
+    }
     return picture;
   }
 
@@ -692,12 +770,13 @@
   const MODEL_SCALE = 0.95;  // model units per vertex radius
   const SCENERY_SCALE = 0.72; // scenery is sized to map cells, which do not grow with the vertices
 
-  // The model for vertex `i` under a demo look, as { kind, ...options }, or null for a plain prism.
-  // A vertex the user adds gets the look's '*' model, or a prism when the look has none.
+  // The model for vertex `i` under a look, as { kind, ...options }, or null for a plain prism: the
+  // demo's model for the source or target, then the vertex's own model (set with the "Name & model"
+  // tool), then the look's model for its label, then the look's '*' model.
   function modelSpec(look, node, i, picture) {
     const byRole = i === picture.source ? look.source : i === picture.target ? look.target : null;
     const own = key => (Object.prototype.hasOwnProperty.call(look.nodes, key) ? look.nodes[key] : null);
-    const raw = byRole || own(node.label) || own('*');
+    const raw = byRole || node.model || own(node.label) || own('*');
     const spec = typeof raw === 'string' ? { kind: raw } : raw;
     return spec && MODELS && MODELS.has(spec.kind) ? spec : null;
   }
@@ -725,10 +804,12 @@
     scene.layers.scenery.textContent = '';
     for (const prop of scene.layers.actors.querySelectorAll('.prop')) prop.remove();
     scene.sceneryU = unit;
-    for (const [kind, x, y, options = {}] of [...items].sort((a, b) => a[2] - b[2])) {
+    // Drawn from the back to the front; data-prop keeps the prop's place in the list for editing.
+    const order = items.map((item, index) => ({ item, index })).sort((a, b) => a.item[2] - b.item[2]);
+    for (const { item: [kind, x, y, options = {}], index } of order) {
       if (!MODELS || !MODELS.has(kind)) continue;
       const layer = options.front ? scene.layers.actors : scene.layers.scenery;
-      const g = svgEl('g', { class: 'prop', transform: `translate(${x},${y + unit * 0.4})` }, layer);
+      const g = svgEl('g', { class: 'prop', 'data-prop': index, transform: `translate(${x},${y + unit * 0.4})` }, layer);
       MODELS.draw(g, kind, unit, options);
     }
   }
@@ -827,7 +908,8 @@
   }
 
   // The route as points from the source: the whole path once every edge of it is marked as the
-  // path, otherwise just the source (the traveller waits there while the algorithm searches).
+  // path (or the whole tour when there is no target), otherwise just the source, where the
+  // traveller waits while the algorithm searches.
   function travellerRoute(picture) {
     const { nodes, edges, source, target } = picture;
     if (source < 0 || !nodes[source]) return null;
@@ -840,12 +922,18 @@
     const order = [source];
     const seen = new Set(order);
     while (order[order.length - 1] !== target) {
-      const step = (next.get(order[order.length - 1]) || []).find(v => !seen.has(v));
-      if (step === undefined) break;
+      const last = order[order.length - 1];
+      const step = (next.get(last) || []).find(v => !seen.has(v));
+      if (step === undefined) {
+        // No target (a travelling-salesman tour): drive the loop back to the start.
+        if (target < 0 && order.length > 2 && (next.get(last) || []).includes(source)) order.push(source);
+        break;
+      }
       seen.add(step);
       order.push(step);
     }
-    if (order[order.length - 1] !== target) return [nodes[source]];
+    const done = target >= 0 ? order[order.length - 1] === target : order.length > 2 && order[order.length - 1] === source;
+    if (!done) return [nodes[source]];
     return order.map(i => nodes[i]);
   }
 
@@ -1071,7 +1159,9 @@
     move: 'Drag a vertex to move it.',
     node: 'Click an empty spot to add a vertex.',
     edge: 'Click or drag from one vertex to another to connect them.',
-    delete: 'Click a vertex or an edge to remove it.',
+    delete: 'Click a vertex, an edge or a prop to remove it.',
+    model: 'Click a vertex to rename it or pick its 3D model. Double-click does the same with every tool but Delete.',
+    prop: 'Click an empty spot to place the chosen prop. Drag props to move them; the Delete tool removes them.',
   };
 
   const NODE_LEGEND = {
@@ -1282,6 +1372,38 @@
     $('sample').value = state.demo ? 'demo' : state.sampleId || '';
     $('geometric').hidden = !algo.usesWeights;
 
+    // The scene: its look, the props on offer, and which tools it brings.
+    const look = algo.usesGraph ? activeLook() : null;
+    if (!look && state.tool === 'prop') state.tool = 'move';
+    $('sceneCard').hidden = !algo.usesGraph;
+    const demoLook = !!(state.demo && look);
+    // Hidden and disabled: Safari shows hidden options.
+    const showOption = (value, show) => {
+      const option = $('sceneTheme').querySelector(`[value="${value}"]`);
+      option.hidden = option.disabled = !show;
+    };
+    showOption('demo', demoLook);
+    showOption('custom', !!(state.scenario && state.scenario.theme === 'custom'));
+    $('sceneTheme').value = demoLook ? 'demo' : state.scenario ? state.scenario.theme : 'plain';
+    $('propField').hidden = !look;
+    if (look) {
+      const choices = propChoices();
+      $('propKind').innerHTML = choices.map(p => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join('');
+      $('propKind').value = currentProp().id;
+    }
+    $('toolProp').hidden = !look;
+    svg.classList.toggle('sceneEditing', !tracing && !!look && !state.demo && ['move', 'delete', 'prop'].includes(state.tool));
+    // A run, or a new graph (an example, Random, a demo), closes the panel without renaming
+    // anything: its vertex is gone, and a name typed was already taken when the input lost focus.
+    if (vertexEditor && (tracing || state.graph.nodes[vertexEditor.index] !== vertexEditor.node)) closeVertexEditor(false);
+    let savedOption = $('sample').querySelector('option[value="saved"]');
+    if (state.hasSaved && !savedOption) {
+      savedOption = document.createElement('option');
+      savedOption.value = 'saved';
+      savedOption.textContent = 'My saved scenario';
+      $('sample').insertBefore(savedOption, $('sample').options[1] || null);
+    } else if (!state.hasSaved && savedOption) savedOption.remove();
+
     for (const button of document.querySelectorAll('[data-tool]')) {
       button.classList.toggle('active', !tracing && algo.usesGraph && button.dataset.tool === state.tool);
       button.disabled = tracing || !algo.usesGraph;
@@ -1405,6 +1527,9 @@
     for (const option of algo.options) state.options[option.key] = option.choices[0].id;
     Object.assign(state.options, use.options || {});
     state.demo = { algo: algoId, use };
+    state.ownScenario = false;
+    state.scenario = null;
+    state.scenarioVersion++;
     loadGraph(use.graph);
     if (location.hash === '#uses') history.pushState(null, '', location.pathname + location.search);
     showView('simulator');
@@ -1477,6 +1602,377 @@
     goTo(index);
   }
 
+  // ---- The user's own scenario: a scene look, models and props (scenes.js) --------------------
+
+  // A new graph (an example, Random, Clear) replaces the old one, so the props and the heuristic
+  // scale that belonged to it go; the look itself stays. It is not the saved scenario either.
+  function dropProps() {
+    state.ownScenario = false;
+    const s = state.scenario;
+    if (s && (s.props.length || s.scale)) {
+      s.props = [];
+      delete s.scale;
+      state.scenarioVersion++;
+    }
+  }
+
+  // Turn the demo on screen into the user's own scenario, so its look can be edited: each vertex
+  // keeps the model the demo gives it, and the props stay where they are.
+  function forkDemoLook() {
+    const active = state.demo ? activeLook() : null;
+    const scale = Number(state.options.scale) || null; // a demo's own heuristic scale (one map cell = 1)
+    leaveDemo();
+    if (!active) return;
+    const look = active.look;
+    const ends = { source: state.source, target: state.target };
+    state.graph.nodes.forEach((n, i) => {
+      const spec = modelSpec(look, n, i, ends);
+      if (spec) n.model = { ...spec };
+    });
+    const copy = value => (typeof value === 'string' ? { kind: value } : value ? { ...value } : null);
+    state.scenario = {
+      theme: 'custom',
+      fallback: copy(look.nodes['*']),
+      edges: look.edges || 'link',
+      tokens: copy(look.tokens),
+      traveller: copy(look.traveller),
+      props: (look.scenery || []).map(([kind, x, y, options = {}]) => {
+        const { front, ...opts } = options; // the user's props all stand behind the graph, where they can be picked
+        return { kind, x, y, opts };
+      }),
+    };
+    if (scale) state.scenario.scale = scale;
+    state.scenarioVersion++;
+    state.edited = true;
+    state.sampleId = null;
+    state.ownScenario = true;
+  }
+
+  // The look or its props changed: rebuild the canvas and save.
+  function scenarioChanged() {
+    state.scenarioVersion++;
+    state.ownScenario = true;
+    state.edited = true;
+    state.sampleId = null;
+    renderAll();
+    saveScenario();
+  }
+
+  function setLook(themeId) {
+    if (state.demo) forkDemoLook();
+    if (themeId === 'custom' || themeId === 'demo') { renderAll(); return; }
+    // "Plain prisms" keeps the props and the scale, hidden, so picking a look again brings them back.
+    const next = SCENES.themeScene(themeId) || (state.scenario ? { ...state.scenario, theme: 'plain' } : null);
+    if (next && state.scenario) {
+      next.props = state.scenario.props; // vertex models stay on the vertices
+      if (state.scenario.scale) next.scale = state.scenario.scale;
+    }
+    state.scenario = next;
+    state.propId = null;
+    scenarioChanged();
+  }
+
+  // The props the "Prop" tool offers: the scene's own, or all of them for a custom scene.
+  function propChoices() {
+    const theme = state.scenario && SCENES.THEMES.find(t => t.id === state.scenario.theme);
+    const ids = theme && theme.props ? theme.props : SCENES.PROPS.map(p => p.id);
+    return ids.map(id => SCENES.PROPS.find(p => p.id === id));
+  }
+  const currentProp = () => propChoices().find(p => p.id === state.propId) || propChoices()[0];
+
+  function addProp(point) {
+    if (state.demo) forkDemoLook();
+    if (!state.scenario) return;
+    if (state.scenario.props.length >= SCENES.LIMITS.props) { showError(`A scene can have at most ${SCENES.LIMITS.props} props.`); return; }
+    const prop = currentProp();
+    state.scenario.props.push({ kind: prop.kind, x: Math.round(point.x), y: Math.round(point.y), opts: { ...prop.opts } });
+    scenarioChanged();
+  }
+
+  function removeProp(index) {
+    state.scenario.props.splice(index, 1);
+    scenarioChanged();
+  }
+
+  // ---- Saving, files and share links
+
+  function scenarioFile() {
+    return SCENES.toFile({ graph: state.graph, source: state.source, target: state.target, scene: state.scenario, algorithm: state.algo.id });
+  }
+
+  // Keep the scenario the user is working on in this browser, so it is still there after a
+  // reload. Only working on a scenario (a look, a model, a prop, a name) replaces the saved one:
+  // trying out an example, a demo or Random does not.
+  function saveScenario() {
+    if (state.demo || !state.ownScenario || !state.algo || !state.algo.usesGraph) return;
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify(scenarioFile()));
+      state.hasSaved = true;
+    } catch (error) { /* private mode, or storage full */ }
+  }
+
+  function savedScenario() {
+    try {
+      const text = localStorage.getItem(SAVE_KEY);
+      const saved = text ? SCENES.fromFile(JSON.parse(text), MODELS.has) : null;
+      state.hasSaved = !!saved;
+      return saved;
+    } catch (error) {
+      state.hasSaved = false; // damaged, or from a format this page cannot read
+      return null;
+    }
+  }
+
+  // Load a checked scenario (SCENES.fromFile) as the user's own graph, with its algorithm. One
+  // from a file or a link replaces the saved scenario only once the user changes it (`save` false).
+  function applyScenario(loaded, save = true) {
+    closeVertexEditor();
+    leaveDemo();
+    state.graph = loaded.graph;
+    state.source = loaded.source;
+    state.target = loaded.target;
+    state.scenario = loaded.scene;
+    state.scenarioVersion++;
+    state.edited = true;
+    state.sampleId = null;
+    state.ownScenario = save;
+    const algo = loaded.algorithm && state.catalog.find(a => a.id === loaded.algorithm && a.usesGraph);
+    if (algo && algo !== state.algo) selectAlgorithm(algo.id); // keeps the graph, because it is edited
+    else graphChanged(false);
+    state.ownScenario = true; // from now on, changes are saved
+  }
+
+  function setSceneStatus(text, link) {
+    $('sceneStatus').textContent = text;
+    $('sceneStatus').hidden = !text;
+    $('shareLink').hidden = !link;
+    if (link) {
+      $('shareLink').value = link;
+      $('shareLink').select();
+    }
+  }
+
+  // A demo is downloaded or shared as a scenario, but that alone does not replace the saved one.
+  function forkForExport() {
+    if (!state.demo) return;
+    forkDemoLook();
+    state.ownScenario = false;
+  }
+
+  function downloadScenario() {
+    forkForExport();
+    const url = URL.createObjectURL(new Blob([JSON.stringify(scenarioFile(), null, 1)], { type: 'application/json' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'stepgraph-scenario.json';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    renderAll();
+    saveScenario();
+    setSceneStatus('Downloaded as stepgraph-scenario.json. Open it here later with "Open file".');
+  }
+
+  async function openScenarioFile(file) {
+    if (!file) return;
+    try {
+      if (file.size > 5e6) throw new Error('The file is too large to be a scenario.');
+      let data;
+      try { data = JSON.parse(await file.text()); } catch (error) { throw new Error('The file is not valid JSON.'); }
+      applyScenario(SCENES.fromFile(data, MODELS.has), false);
+      setSceneStatus(`Opened ${file.name}. It replaces your saved scenario once you change it.`);
+    } catch (error) {
+      setSceneStatus(error.message);
+    }
+  }
+
+  async function shareScenario() {
+    forkForExport();
+    renderAll();
+    saveScenario();
+    const link = location.href.split('#')[0] + SCENES.SHARE_PREFIX + SCENES.encodeShare(scenarioFile());
+    let copied = false;
+    try { await navigator.clipboard.writeText(link); copied = true; } catch (error) { /* no clipboard access */ }
+    setSceneStatus((copied ? 'Link copied. ' : 'Copy this link. ') + 'Whoever opens it gets this scenario; it travels in the link itself, not through a server.', link);
+  }
+
+  // Open the scenario in a share link (#scenario=…), then take it out of the address bar.
+  function importShare() {
+    const text = location.hash.slice(SCENES.SHARE_PREFIX.length);
+    history.replaceState(null, '', location.pathname + location.search);
+    try {
+      applyScenario(SCENES.fromFile(SCENES.decodeShare(text), MODELS.has), false);
+      setSceneStatus('Opened a shared scenario. It replaces your saved scenario once you change it.');
+    } catch (error) {
+      showError(error.message);
+    }
+  }
+
+  // ---- The vertex panel: rename a vertex and pick its 3D model
+
+  let vertexEditor = null;
+
+  // Close the vertex panel. `commit` keeps a name typed but not yet taken, as long as the panel's
+  // vertex is still in the graph at the same place.
+  function closeVertexEditor(commit = true) {
+    if (!vertexEditor) return;
+    const { panel, index, input, node } = vertexEditor;
+    vertexEditor = null;
+    panel.remove();
+    if (commit && state.graph.nodes[index] === node) renameVertex(index, input.value, true);
+  }
+
+  // Rename a vertex. Returns an error message, or '' when the name was taken (or unchanged).
+  function renameVertex(index, text, quiet = false) {
+    const node = state.graph.nodes[index];
+    if (!node) return '';
+    const label = SCENES.cleanLabel(text);
+    if (label === node.label) return '';
+    if (!label) return quiet ? '' : 'A vertex needs a name.';
+    if (state.graph.nodes.some((n, i) => i !== index && n.label === label)) return quiet ? '' : `Another vertex is already called “${label}”.`;
+    // A renamed demo is the user's own scenario: its explanation expects the demo's names.
+    if (state.demo) forkDemoLook();
+    node.label = label;
+    state.ownScenario = true;
+    graphChanged();
+    return '';
+  }
+
+  // A small picture of a model for the picker.
+  function modelPreview(spec) {
+    const preview = svgEl('svg', { viewBox: '-24 -36 48 48', class: 'modelPreview', 'aria-hidden': 'true' });
+    const { kind, ...options } = spec;
+    MODELS.draw(svgEl('g', {}, preview), kind, 10, options);
+    return preview;
+  }
+
+  const modelName = spec => (SCENES.MODEL_NAMES[spec.kind] || spec.kind)
+    + (spec.kind === 'door' && spec.open ? ' (open)' : '')
+    + (spec.mat === 'glasstower' ? ' (glass)' : '')
+    + (spec.shirt ? ` (${spec.shirt === 'go' ? 'green' : spec.shirt})` : '');
+
+  function openVertexEditor(index) {
+    closeVertexEditor();
+    closeWeightEditor(true);
+    const node = state.graph.nodes[index];
+    const element = svg.querySelector(`[data-node="${index}"]`);
+    if (!node || !element) return;
+
+    const panel = document.createElement('div');
+    panel.className = 'vertexEditor';
+    panel.setAttribute('role', 'dialog');
+    panel.setAttribute('aria-label', 'Vertex ' + node.label);
+    panel.innerHTML = `<label class="field"><span>Name</span><input type="text" maxlength="${SCENES.LIMITS.label}" autocomplete="off"></label>`
+      + '<p class="vertexError" hidden></p><div class="modelPicker"></div>'
+      + '<div class="buttons"><button type="button" class="primary" data-close>Done</button></div>';
+    const input = panel.querySelector('input');
+    input.value = node.label;
+    const error = panel.querySelector('.vertexError');
+    const commit = () => {
+      const message = renameVertex(index, input.value);
+      error.textContent = message;
+      error.hidden = !message;
+      if (message) input.value = state.graph.nodes[index].label;
+      return !message;
+    };
+    input.addEventListener('keydown', event => {
+      if (event.key === 'Enter') { if (commit()) closeVertexEditor(); }
+      if (event.key === 'Escape') { input.value = node.label; closeVertexEditor(); }
+      event.stopPropagation();
+    });
+    input.addEventListener('change', commit);
+    panel.querySelector('[data-close]').addEventListener('click', () => { if (commit()) closeVertexEditor(); });
+    panel.addEventListener('pointerdown', event => event.stopPropagation());
+
+    fillModelPicker(panel.querySelector('.modelPicker'), index);
+    $('canvasWrap').appendChild(panel);
+    vertexEditor = { panel, index, input, node };
+
+    const wrap = $('canvasWrap').getBoundingClientRect();
+    const box = element.getBoundingClientRect();
+    const width = panel.offsetWidth;
+    const left = clamp(box.left + box.width / 2 - wrap.left - width / 2, 6, Math.max(6, wrap.width - width - 6));
+    // Below the vertex if it fits, else above it, else as low as the canvas allows.
+    const height = panel.offsetHeight;
+    let top = box.bottom - wrap.top + 6;
+    if (top + height > wrap.height - 6) {
+      const above = box.top - wrap.top - height - 6;
+      top = above >= 6 ? above : wrap.height - height - 6;
+    }
+    panel.style.left = left + 'px';
+    panel.style.top = Math.max(6, top) + 'px';
+    if (!phoneLayout.matches) input.focus();
+  }
+
+  function fillModelPicker(picker, index) {
+    picker.textContent = '';
+    const active = activeLook();
+    if (!active) {
+      picker.innerHTML = '<p class="hint">Choose a look in the <b>Scene</b> card to give your vertices 3D models.</p>';
+      return;
+    }
+    const node = state.graph.nodes[index];
+    const current = modelSpec(active.look, node, index, { source: state.source, target: state.target });
+    const theme = state.scenario && SCENES.THEMES.find(t => t.id === state.scenario.theme);
+    const all = Object.keys(SCENES.MODEL_NAMES).map(kind => ({ kind }));
+    const mine = theme && theme.models ? theme.models : null;
+
+    const grid = (specs, parent) => {
+      const box = document.createElement('div');
+      box.className = 'modelGrid';
+      for (const spec of specs) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'modelChoice';
+        button.title = modelName(spec);
+        button.setAttribute('aria-label', modelName(spec));
+        button.classList.toggle('active', !!current && JSON.stringify(current) === JSON.stringify(spec));
+        button.appendChild(modelPreview(spec));
+        const name = document.createElement('span');
+        name.textContent = modelName(spec);
+        button.appendChild(name);
+        button.addEventListener('click', () => setVertexModel(index, spec));
+        box.appendChild(button);
+      }
+      parent.appendChild(box);
+    };
+
+    const title = document.createElement('p');
+    title.className = 'modelTitle';
+    title.textContent = '3D model';
+    picker.appendChild(title);
+    grid(mine || all, picker);
+    if (mine) {
+      const more = document.createElement('details');
+      more.innerHTML = '<summary>All models</summary>';
+      grid(all, more);
+      picker.appendChild(more);
+    }
+    if (node.model) {
+      const reset = document.createElement('button');
+      reset.type = 'button';
+      reset.className = 'linkButton';
+      reset.textContent = 'Use the scene’s default';
+      reset.addEventListener('click', () => setVertexModel(index, null));
+      picker.appendChild(reset);
+    }
+  }
+
+  function setVertexModel(index, spec) {
+    if (state.demo) forkDemoLook();
+    const node = state.graph.nodes[index];
+    if (!node) return;
+    if (spec) node.model = { ...spec };
+    else delete node.model;
+    state.ownScenario = true;
+    state.edited = true;
+    state.sampleId = null;
+    renderAll();
+    saveScenario();
+    if (vertexEditor && vertexEditor.index === index) fillModelPicker(vertexEditor.panel.querySelector('.modelPicker'), index);
+  }
+
   // ---- Wiring --------------------------------------------------------------------------------
 
   function selectAlgorithm(id) {
@@ -1512,10 +2008,16 @@
     $('sample').addEventListener('change', event => {
       const id = event.target.value;
       if (id === 'demo' && state.demo) startDemo(state.demo.algo, state.demo.use.id);
-      else if (id) loadSample(id);
+      else if (id === 'saved') {
+        const saved = savedScenario();
+        if (saved) applyScenario(saved);
+        else renderControls();
+      } else if (id) loadSample(id);
       else if (state.demo) {
-        // "Custom graph": keep the demo's graph to edit freely, as an ordinary graph.
-        leaveDemo();
+        // "Custom graph": keep the demo's graph and its look, to edit freely as the user's own.
+        // It replaces the saved scenario only once the user works on its look.
+        forkDemoLook();
+        state.ownScenario = false;
         state.edited = true;
         renderAll();
       }
@@ -1524,6 +2026,7 @@
     $('random').addEventListener('click', randomGraph);
     $('clear').addEventListener('click', () => {
       leaveDemo();
+      dropProps();
       state.graph = { directed: state.graph.directed, nodes: [], edges: [] };
       state.source = state.target = -1;
       state.tool = 'node';
@@ -1536,12 +2039,28 @@
     });
     // Start or stop the demo's moving tokens and traveller as soon as the motion setting changes.
     reducedMotion.addEventListener('change', () => { if (state.core && !$('simulatorView').hidden) renderGraph(); });
+    $('sceneTheme').addEventListener('change', event => setLook(event.target.value));
+    $('propKind').addEventListener('change', event => {
+      state.propId = event.target.value;
+      state.tool = 'prop';
+      renderAll();
+    });
+    $('sceneSave').addEventListener('click', downloadScenario);
+    $('sceneOpen').addEventListener('click', () => $('sceneFile').click());
+    $('sceneFile').addEventListener('change', event => {
+      openScenarioFile(event.target.files[0]);
+      event.target.value = '';
+    });
+    $('sceneShare').addEventListener('click', shareScenario);
     $('run').addEventListener('click', () => {
       runSimulation();
       if (state.trace && phoneLayout.matches) scrollToStage();
     });
 
-    const followHash = () => showView(location.hash === '#uses' ? 'uses' : 'simulator');
+    const followHash = () => {
+      if (location.hash.startsWith(SCENES.SHARE_PREFIX)) importShare();
+      showView(location.hash === '#uses' ? 'uses' : 'simulator');
+    };
     window.addEventListener('hashchange', followHash);
     window.addEventListener('popstate', followHash);
     $('usesPicker').addEventListener('click', event => {
@@ -1635,8 +2154,17 @@
     $('sample').innerHTML = '<option value="">Custom graph</option>'
       + window.STEPGRAPH_SAMPLES.map(s => `<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('');
 
+    $('sceneTheme').innerHTML = SCENES.THEMES.map(t => `<option value="${t.id}">${escapeHtml(t.name)}</option>`).join('')
+      + '<option value="custom">Custom</option><option value="demo">From the demo</option>';
+
     bind();
     selectAlgorithm(state.catalog[0].id);
+    // A share link wins; otherwise bring back the scenario saved in this browser.
+    if (location.hash.startsWith(SCENES.SHARE_PREFIX)) importShare();
+    else {
+      const saved = savedScenario();
+      if (saved) applyScenario(saved);
+    }
     showView(location.hash === '#uses' ? 'uses' : 'simulator');
   }
 
