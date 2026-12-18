@@ -84,9 +84,10 @@ function header(prefix, active) {
   return `  <header class="top">
     <a class="brand" href="${prefix || './'}" aria-label="Stepgraph home page">
       <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
-        <path class="logoSide" d="M4 13 L4 18 L16 24 L28 18 L28 13 L16 19 Z" />
-        <path class="logoTop" d="M16 6 L28 13 L16 19 L4 13 Z" />
-        <circle class="logoDot" cx="16" cy="12.5" r="2.6" />
+        <path class="logoPath" d="M24 7 C10 7 8 13 16 16 C24 19 22 25 8 25" />
+        <circle class="logoNode" cx="24" cy="7" r="3.2" />
+        <circle class="logoNode" cx="16" cy="16" r="3.2" />
+        <circle class="logoEnd" cx="8" cy="25" r="4.4" />
       </svg>
       <span class="brandName"><span class="mark">Step</span>graph</span>
     </a>

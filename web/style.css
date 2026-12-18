@@ -133,9 +133,10 @@ a { color: var(--accent-ink); }
 }
 .brand { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; }
 .logo { width: 30px; height: 30px; flex: none; }
-.logoTop { fill: var(--accent); }
-.logoSide { fill: color-mix(in srgb, var(--accent) 55%, #000); }
-.logoDot { fill: var(--on-bright); opacity: 0.85; }
+/* Path S: a route through three nodes that draws an S; the amber node is where the run is now */
+.logoPath { fill: none; stroke: var(--text); stroke-width: 2.6; stroke-linecap: round; opacity: .55; }
+.logoNode { fill: var(--text); }
+.logoEnd { fill: var(--accent); }
 .brandName { font: 800 21px/1 var(--font-head); letter-spacing: -0.03em; }
 .tabs { display: flex; gap: 4px; padding: 3px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); }
 .tab {

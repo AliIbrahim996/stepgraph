@@ -44,6 +44,13 @@ namespace stepgraph
 		std::string message;
 		//! Vigenère key; only its English letters count. Read to the end of its line.
 		std::string key;
+		//! Second message and crib for the XOR key reuse demonstration.
+		std::string message2;
+		std::string crib;
+		//! XOR key style, deterministic pad seed, and crib position.
+		std::string pad{ "pad" };
+		int seed{ 42 };
+		int cribAt{ 0 };
 	};
 
 	//! Whether an algorithm needs a source or target vertex.
@@ -210,6 +217,8 @@ namespace stepgraph
 	//! Vigenère cipher: each English letter is shifted by the next letter of the repeating key.
 	//! Results: "output" and "key" (the key's letters in capitals).
 	void runVigenere(const Request& request, Tracer& tracer);
+	//! XOR encryption, decryption, and a demonstration of one-time pad key reuse.
+	void runXor(const Request& request, Tracer& tracer);
 
 	//! @param[in] text UTF-8 text.
 	//! @returns the number of characters (code points) in it.

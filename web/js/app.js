@@ -1515,11 +1515,16 @@
       html += `<label class="field"><span>Target</span><select data-field="target">${vertexOptions(state.target, algo.target === 'optional')}</select></label>`;
     }
     for (const option of algo.options) {
+      if (algo.id === 'xor' && option.key === 'seed' && state.options.mode === 'reuse') continue;
+      if (algo.id === 'xor' && option.key === 'pad' && state.options.mode === 'reuse') continue;
+      if (algo.id === 'xor' && option.key === 'cribAt' && state.options.mode !== 'reuse') continue;
       html += `<label class="field"><span>${escapeHtml(option.label)}</span><select data-option="${option.key}">`
         + option.choices.map(c => `<option value="${c.id}"${state.options[option.key] === c.id ? ' selected' : ''}>${escapeHtml(c.label)}</option>`).join('')
         + '</select></label>';
     }
     for (const input of algo.inputs || []) {
+      if (algo.id === 'xor' && (input.key === 'message2' || input.key === 'crib') && state.options.mode !== 'reuse') continue;
+      if (algo.id === 'xor' && input.key === 'key' && state.options.pad !== 'repeat') continue;
       html += `<label class="field textField"><span>${escapeHtml(input.label)}</span><input type="text" data-input="${input.key}" data-max="${input.maxLength}"`
         + ` value="${escapeHtml(state.options[input.key] || '')}" spellcheck="false" autocomplete="off"${tracing ? ' disabled' : ''}>`
         + `<small class="count" data-count-for="${input.key}">${Array.from(state.options[input.key] || '').length} / ${input.maxLength}</small></label>`;
