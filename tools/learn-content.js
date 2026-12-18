@@ -341,4 +341,31 @@ module.exports = {
     ],
     related: ['vigenere', 'caesar'],
   },
+  sha256: {
+    slug: 'sha-256',
+    title: 'SHA-256 hashing, step by step',
+    short: 'SHA-256',
+    meta: 'Watch SHA-256 pad message bytes, expand its 64-word schedule, mix the working values through 64 rounds, and see why one changed bit changes about half the digest.',
+    answer: 'SHA-256 turns a message into a 256-bit fingerprint. It appends a one bit, zeros and the original length, expands each 512-bit block into 64 words, then mixes those words with fixed constants and eight working values. The result is a 64-digit hexadecimal digest. This page is a teaching implementation, not for protecting real data.',
+    when: [
+      'Learning how a hash turns a message of any length into a fixed-size digest.',
+      'Seeing how SHA-256 pads blocks and expands its message schedule.',
+      'Understanding the avalanche effect: a one-bit change alters many digest bits.',
+    ],
+    steps: [
+      'Append a one bit, enough zeros to leave 64 bits free, then the original message length in bits.',
+      'Read each 512-bit block as sixteen big-endian 32-bit words W0 through W15.',
+      'Expand W16 through W63 from earlier words using the small sigma functions.',
+      'Mix each word and round constant into working values a through h using the big sigma functions, Choose and Majority.',
+      'Add the working values back into the hash state. Repeat for every block to get the 256-bit digest.',
+      'In avalanche mode, flip one message bit, hash again, and count the digest bits that changed.',
+    ],
+    uses: ['File integrity checks', 'Content-addressed storage', 'Digital signature systems (as one part of a larger protocol)', 'Learning how modern hash functions process blocks'],
+    faq: [
+      ['Can SHA-256 be decrypted?', 'No. A hash is designed to be one way. It can be compared with a new hash, but it does not contain a reversible copy of the message.'],
+      ['What does the avalanche effect mean?', 'A small input change should alter many output bits. SHA-256 usually changes close to half of its 256 digest bits when one input bit flips.'],
+      ['Can I use this page to protect real data?', 'No. This is a small teaching implementation for visual learning, not a vetted cryptographic library.'],
+    ],
+    related: ['xor', 'vigenere'],
+  },
 };

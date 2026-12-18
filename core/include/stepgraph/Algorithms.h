@@ -7,6 +7,8 @@
 #ifndef STEPGRAPH_ALGORITHMS_H
 #define STEPGRAPH_ALGORITHMS_H
 
+#include <array>
+#include <cstdint>
 #include <string>
 #include <utility>
 #include <vector>
@@ -39,6 +41,8 @@ namespace stepgraph
 		std::string method{ "exact" };
 		//! Cipher mode: "encrypt", "decrypt" or (Caesar only) "crack".
 		std::string mode{ "encrypt" };
+		//! SHA-256 view: "hash" or "avalanche"; round detail: "grouped" or "every".
+		std::string rounds{ "grouped" };
 		//! Caesar shift, 1 to 25.
 		int shift{ 3 };
 		//! Text a cipher works on (UTF-8). Read to the end of its line, so it may contain spaces.
@@ -242,6 +246,10 @@ namespace stepgraph
 	void runVigenere(const Request& request, Tracer& tracer);
 	//! XOR encryption, decryption, and a demonstration of one-time pad key reuse.
 	void runXor(const Request& request, Tracer& tracer);
+	//! SHA-256 digest over UTF-8 bytes; used by both the trace and test vectors.
+	std::array<std::uint8_t, 32> sha256(const std::string& message);
+	//! SHA-256 hashing and avalanche-effect visualization.
+	void runSha256(const Request& request, Tracer& tracer);
 
 	//! @param[in] text UTF-8 text.
 	//! @returns the number of characters (code points) in it.
