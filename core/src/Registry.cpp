@@ -62,6 +62,10 @@ namespace stepgraph
 			{ "pad", "One-time pad (generated key)" }, { "repeat", "Repeat a short key (weak)" } } };
 		const Option xorSeedOption{ "seed", "New pad key", {
 			{ "42", "Seed 42 (default)" }, { "73", "New key (seed 73)" }, { "101", "New key (seed 101)" } } };
+		const Option shaModeOption{ "mode", "View", {
+			{ "hash", "Hash a message" }, { "avalanche", "Show the avalanche effect" } } };
+		const Option shaRoundsOption{ "rounds", "Round detail", {
+			{ "grouped", "Group rounds 4–63 in eights" }, { "every", "Show every round" } } };
 		Option xorCribOffsetOption()
 		{
 			Option option{ "cribAt", "Guess starts at byte", {} };
@@ -197,7 +201,11 @@ namespace stepgraph
 						{ { "decrypt", "2B D6 39 7A" }, { "reuse", "the cat" } } }, "bytes", { { "decrypt", "36" } }, { { "decrypt", "characters" } }),
 					shownInModes(shownForOption({ "key", "Key (repeating mode)", "key", 12, {} }, "pad", "repeat"), { "encrypt", "decrypt" }),
 					shownInModes({ "message2", "Second message (reuse mode)", "a map", 12, {} }, { "reuse" }),
-					shownInModes({ "crib", "Word guessed in first message", "the ", 12, {} }, { "reuse" }) }) };
+					shownInModes({ "crib", "Word guessed in first message", "the ", 12, {} }, { "reuse" }) }),
+				textAlgorithm({ "sha256", "SHA-256 hash", "Security",
+					"See how SHA-256 pads a message, expands its words and mixes them into a 256-bit fingerprint. A teaching implementation for learning, not for protecting real data.",
+					"O(n) time and O(1) working space", Need::No, Need::No, false, "", { shaModeOption, shaRoundsOption }, &runSha256 },
+					{ withInputUnit({ "message", "Message (max 119 UTF-8 bytes)", "abc", 119, {} }, "bytes") }) };
 		}
 
 		const char* needName(Need need)
@@ -341,6 +349,7 @@ namespace stepgraph
 			else if (keyword == "heuristic") ok = static_cast<bool>(fields >> request.heuristic);
 			else if (keyword == "strategy") ok = static_cast<bool>(fields >> request.strategy);
 			else if (keyword == "method") ok = static_cast<bool>(fields >> request.method);
+			else if (keyword == "rounds") ok = static_cast<bool>(fields >> request.rounds);
 			else if (keyword == "size") ok = static_cast<bool>(fields >> request.size);
 			else if (keyword == "source") ok = static_cast<bool>(fields >> request.source);
 			else if (keyword == "target") ok = static_cast<bool>(fields >> request.target);
@@ -412,6 +421,13 @@ namespace stepgraph
 			if (info->id == "queens" && (request.size < 1 || request.size > 10))
 			{
 				return "The board size must be between 1 and 10.";
+			}
+			if (info->id == "sha256")
+			{
+				if (request.mode != "hash" && request.mode != "avalanche") return "Choose hash or avalanche mode.";
+				if (request.rounds != "grouped" && request.rounds != "every") return "Choose grouped or every-round detail.";
+				if (request.message.size() > 119) return "Use at most 119 UTF-8 bytes so the padded message fits in two blocks.";
+				if (request.mode == "avalanche" && request.message.empty()) return "Type at least one byte to flip in avalanche mode.";
 			}
 			if (info->id == "caesar" || info->id == "vigenere" || info->id == "xor")
 			{
