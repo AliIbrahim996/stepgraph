@@ -201,8 +201,8 @@ namespace stepgraph
 					for (int bit = 0; bit < 256; bit++)
 						cells[row * 256 + bit] = graph.addNode("", bit % 32, row * 9 + bit / 32);
 				}
-				headings[0] = graph.addNode("Original digest", -1, 3);
-				headings[1] = graph.addNode("Changed digest", -1, 12);
+				headings[0] = graph.addNode("Before", -1, 3);
+				headings[1] = graph.addNode("After", -1, 12);
 			}
 		};
 

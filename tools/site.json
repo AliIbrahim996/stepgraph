@@ -4,7 +4,7 @@
   "author": "Tech with Ali",
   "handle": "@techWithAli",
   "issues": "https://github.com/AliIbrahim996/stepgraph/issues/new?template=bug_report.yml",
-  "description": "Watch graph algorithms and ciphers think, step by step. Draw a graph or a whole town, run searches, max flow, the travelling salesman, classical ciphers, an XOR one-time pad or SHA-256 hashing, and follow every decision with its pseudocode line. Free, in the browser, powered by C++ compiled to WebAssembly.",
+  "description": "Watch graph algorithms, ciphers and password hashing think, step by step. Draw a graph or a whole town, run searches, max flow, the travelling salesman, classical ciphers, an XOR one-time pad, SHA-256 hashing or password hashing, and follow every decision with its pseudocode line. Free, in the browser, powered by C++ compiled to WebAssembly.",
   "faq": [
     [
       "What is Stepgraph?",
@@ -12,7 +12,7 @@
     ],
     [
       "Which algorithms does Stepgraph cover?",
-      "Fourteen: breadth-first search, depth-first search, cycle detection, Dijkstra's algorithm, A* search, greedy best-first search, maximum flow, vertex-disjoint paths, the N-queens puzzle with backtracking, the travelling salesman problem, the Caesar and Vigenère ciphers, XOR with a one-time pad, and SHA-256 hashing. More security and AI algorithms are on the way."
+      "Fifteen: breadth-first search, depth-first search, cycle detection, Dijkstra's algorithm, A* search, greedy best-first search, maximum flow, vertex-disjoint paths, the N-queens puzzle with backtracking, the travelling salesman problem, the Caesar and Vigenère ciphers, XOR with a one-time pad, SHA-256 hashing, and password hashing. More security and AI algorithms are on the way."
     ],
     [
       "Is Stepgraph free, and do I need to install anything?",
