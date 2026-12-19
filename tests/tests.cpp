@@ -326,12 +326,17 @@ namespace
 		expect("xor reuse missing second message", cipher("algorithm xor\nmode reuse\nmessage hello\nmessage2 \ncrib he\n"), "error");
 	}
 
-	std::string digestHex(const std::array<std::uint8_t, 32>& digest)
+	std::string hexBytes(const std::uint8_t* bytes, std::size_t length)
 	{
 		std::ostringstream out;
 		out << std::hex << std::setfill('0');
-		for (std::uint8_t byte : digest) out << std::setw(2) << static_cast<unsigned>(byte);
+		for (std::size_t i = 0; i < length; i++) out << std::setw(2) << static_cast<unsigned>(bytes[i]);
 		return out.str();
+	}
+
+	std::string digestHex(const std::array<std::uint8_t, 32>& digest)
+	{
+		return hexBytes(digest.data(), digest.size());
 	}
 
 	void testSha256()
@@ -390,6 +395,96 @@ namespace
 			failures++;
 			std::printf("FAIL  119-byte every-round avalanche has %zu steps, expected at most 400\n", cappedAvalanche.stepCount());
 		}
+		checks++;
+		const std::string digestGrid = avalanche.toJson("sha256");
+		if (digestGrid.find("{\"label\":\"Before\",\"x\":-1,") == std::string::npos
+			|| digestGrid.find("{\"label\":\"After\",\"x\":-1,") == std::string::npos)
+		{
+			failures++;
+			std::printf("FAIL  SHA-256 avalanche digest row labels are missing\n");
+		}
+	}
+
+	void testPasswordHashing()
+	{
+		const std::string rfcKey(20, static_cast<char>(0x0b));
+		expect("HMAC-SHA-256 RFC 4231 case 1", digestHex(hmacSha256(rfcKey, "Hi There")),
+			"b0344c61d8db38535ca8afceaf0bf12b881dc200c9833da726e9376c2e32cff7");
+		expect("HMAC-SHA-256 RFC 4231 case 2", digestHex(hmacSha256("Jefe", "what do ya want for nothing?")),
+			"5bdcc146bf60754e6a042426089575c75a003f089d2739839dec58b964ec3843");
+		const auto pbkdfVector = pbkdf2HmacSha256("passwd", "salt", 1, 64);
+		expect("PBKDF2-HMAC-SHA-256 RFC vector prefix", hexBytes(pbkdfVector.data(), 16),
+			"55ac046e56e3089fec1691c22544b605");
+
+		Request request;
+		request.algorithm = "password-hashing";
+		request.message = "password";
+		request.key = "password";
+		request.account = "alice";
+		request.iterations = 4;
+		expect("password hashing default validates", validate(request), "");
+		Tracer correct;
+		runPasswordHashing(request, correct);
+		expect("password hashing accepts matching login", correct.result("verified"), "true");
+		expect("password hashing reports guess cost", correct.result("guessHmacs"), "4");
+		checks++;
+		if (correct.stepCount() < 15 || correct.stepCount() > 80)
+		{
+			failures++;
+			std::printf("FAIL  password hashing default has %zu steps, expected 15-80\n", correct.stepCount());
+		}
+		const std::string correctJson = correct.toJson("password-hashing");
+		checks++;
+		if (correctJson.find("Alice | password | ") == std::string::npos
+			|| correctJson.find("Bob | password | ") == std::string::npos)
+		{
+			failures++;
+			std::printf("FAIL  password hashing table does not show two equal-password accounts\n");
+		}
+		checks++;
+		if (correctJson.find("Account rows") != std::string::npos || correctJson.find(" | \"") != std::string::npos
+			|| correctJson.find("Bob | password | not stored yet") == std::string::npos
+			|| correctJson.find("not salted yet | not stored yet") == std::string::npos)
+		{
+			failures++;
+			std::printf("FAIL  password hashing account table is not built row by row\n");
+		}
+		checks++;
+		if (correctJson.find("Alice | leaked unsalted table: no match") == std::string::npos
+			|| correctJson.find("It is the same hash as Alice's") == std::string::npos)
+		{
+			failures++;
+			std::printf("FAIL  password hashing lookup or shared-password text is wrong\n");
+		}
+		Request unknownAccount = request;
+		unknownAccount.account = "nobody";
+		Tracer fallback;
+		runPasswordHashing(unknownAccount, fallback);
+		expect("password hashing falls back to the first account", fallback.result("account"), "alice");
+
+		request.key = "wrong";
+		Tracer denied;
+		runPasswordHashing(request, denied);
+		expect("password hashing denies wrong login", denied.result("verified"), "false");
+		request.key = "password";
+		request.iterations = 1;
+		Tracer oneRound;
+		runPasswordHashing(request, oneRound);
+		expect("password hashing reports one guess iteration", oneRound.result("guessHmacs"), "1");
+		request.iterations = 8;
+		Tracer eightRounds;
+		runPasswordHashing(request, eightRounds);
+		expect("password hashing reports eight guess iterations", eightRounds.result("guessHmacs"), "8");
+		checks++;
+		if (eightRounds.stepCount() <= oneRound.stepCount())
+		{
+			failures++;
+			std::printf("FAIL  password hashing iteration count did not add visible work\n");
+		}
+		request.iterations = 4;
+		request.message = "\xD9\x83\xD9\x84\xD9\x85\xD8\xA9";
+		request.key = request.message;
+		expect("password hashing preserves UTF-8 input", validate(request), "");
 	}
 
 	//! Complete graph on points of a line, weight = distance.
@@ -517,7 +612,7 @@ namespace
 			const std::string extra = algorithm == "maxflow" || algorithm == "vdp" ? "strategy dfs\n" : "";
 			expect("200-vertex chain (" + algorithm + ")", isError(runFromText("algorithm " + algorithm + "\n" + extra + chain)), "ok");
 		}
-		expect("catalog size", std::to_string(catalog().size()), "14");
+		expect("catalog size", std::to_string(catalog().size()), "15");
 		Request emptyHash;
 		emptyHash.algorithm = "sha256";
 		emptyHash.mode = "hash";
@@ -540,6 +635,24 @@ namespace
 			failures++;
 			std::printf("FAIL  SHA-256 119-byte input produced no digest\n");
 		}
+
+		Request passwordHash;
+		passwordHash.algorithm = "password-hashing";
+		passwordHash.message = "password";
+		passwordHash.key = "password";
+		expect("password hashing valid input", validate(passwordHash), "");
+		passwordHash.message.clear();
+		expect("password hashing rejects empty password", validate(passwordHash), "Type a shared password first.");
+		passwordHash.message = std::string(33, 'a');
+		expect("password hashing rejects oversized password", validate(passwordHash), "Use passwords of at most 32 UTF-8 bytes.");
+		passwordHash.message = std::string("bad\x01" "input");
+		expect("password hashing rejects control characters", validate(passwordHash), "Passwords cannot contain control characters.");
+		passwordHash.message = "password";
+		passwordHash.account = "nobody";
+		expect("password hashing rejects unknown account", validate(passwordHash), "Choose Alice, Bob, Carol, or Dana for the login check.");
+		passwordHash.account = "alice";
+		passwordHash.iterations = 3;
+		expect("password hashing rejects unsupported iterations", validate(passwordHash), "Choose 1, 2, 4, or 8 PBKDF2 iterations.");
 	}
 }
 
@@ -554,6 +667,7 @@ int main()
 	testCiphers();
 	testXor();
 	testSha256();
+	testPasswordHashing();
 	testTravellingSalesman();
 	testRequests();
 	std::printf("%d checks, %d failed\n", checks, failures);

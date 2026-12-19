@@ -1,6 +1,6 @@
 # Stepgraph
 
-> Watch graph algorithms and ciphers think, step by step. Draw a graph or a whole town, run searches, max flow, the travelling salesman, classical ciphers, an XOR one-time pad or SHA-256 hashing, and follow every decision with its pseudocode line. Free, in the browser, powered by C++ compiled to WebAssembly.
+> Watch graph algorithms, ciphers and password hashing think, step by step. Draw a graph or a whole town, run searches, max flow, the travelling salesman, classical ciphers, an XOR one-time pad, SHA-256 hashing or password hashing, and follow every decision with its pseudocode line. Free, in the browser, powered by C++ compiled to WebAssembly.
 
 Stepgraph is made by Tech with Ali (@techWithAli). Every algorithm is implemented in C++17, compiled to WebAssembly, and recorded as a trace of steps that the page plays back with the matching pseudocode line and a plain-language explanation. Users can also build real-world scenarios from 3D objects (roads, warehouses, pipes, people) and run any graph algorithm on them.
 
@@ -20,6 +20,7 @@ Stepgraph is made by Tech with Ali (@techWithAli). Every algorithm is implemente
 - [Vigenère cipher](https://aliibrahim996.github.io/stepgraph/learn/vigenere-cipher/): The Vigenère cipher encrypts each letter with its own Caesar shift, taken from a repeating key word: with the key LEMON the first letter moves by L (11), the second by E (4), and so on, starting over after N.
 - [XOR and one-time pad](https://aliibrahim996.github.io/stepgraph/learn/xor-cipher-one-time-pad/): XOR is a bit operation that undoes itself: XOR a message with a key, then XOR the result with the same key to recover the message.
 - [SHA-256](https://aliibrahim996.github.io/stepgraph/learn/sha-256/): SHA-256 turns a message into a 256-bit fingerprint.
+- [Password hashing](https://aliibrahim996.github.io/stepgraph/learn/password-hashing-salt/): A password database should store a slow password hash, not a plain password or a fast hash.
 
 ## Use it
 
@@ -29,4 +30,4 @@ Stepgraph is made by Tech with Ali (@techWithAli). Every algorithm is implemente
 ## Facts
 
 - Free, no sign-up, nothing to install; runs in any modern browser.
-- Algorithms: Breadth-first search (BFS), Depth-first search (DFS), Cycle detection, Dijkstra's algorithm, A* search, Greedy best-first search, Maximum flow, Vertex-disjoint paths, Eight queens (backtracking), Travelling salesman problem (TSP), Caesar cipher, Vigenère cipher, XOR and one-time pad, SHA-256.
+- Algorithms: Breadth-first search (BFS), Depth-first search (DFS), Cycle detection, Dijkstra's algorithm, A* search, Greedy best-first search, Maximum flow, Vertex-disjoint paths, Eight queens (backtracking), Travelling salesman problem (TSP), Caesar cipher, Vigenère cipher, XOR and one-time pad, SHA-256, Password hashing.

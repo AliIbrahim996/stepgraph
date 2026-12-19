@@ -24,7 +24,9 @@ add_library(stepgraph_core STATIC
   core/src/algorithms/TravellingSalesman.cpp
   core/src/algorithms/Ciphers.cpp
   core/src/algorithms/Xor.cpp
-  core/src/algorithms/Sha256.cpp)
+  core/src/algorithms/Sha256.cpp
+  core/src/algorithms/Hmac.cpp
+  core/src/algorithms/PasswordHashing.cpp)
 target_include_directories(stepgraph_core PUBLIC core/include)
 if(MSVC)
   target_compile_options(stepgraph_core PRIVATE /W4 /utf-8)

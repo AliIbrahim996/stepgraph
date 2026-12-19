@@ -43,6 +43,9 @@ namespace stepgraph
 		std::string mode{ "encrypt" };
 		//! SHA-256 view: "hash" or "avalanche"; round detail: "grouped" or "every".
 		std::string rounds{ "grouped" };
+		//! Password hashing: chosen account and PBKDF2 iteration count.
+		std::string account{ "alice" };
+		int iterations{ 4 };
 		//! Caesar shift, 1 to 25.
 		int shift{ 3 };
 		//! Text a cipher works on (UTF-8). Read to the end of its line, so it may contain spaces.
@@ -250,6 +253,13 @@ namespace stepgraph
 	std::array<std::uint8_t, 32> sha256(const std::string& message);
 	//! SHA-256 hashing and avalanche-effect visualization.
 	void runSha256(const Request& request, Tracer& tracer);
+	//! HMAC-SHA-256 for arbitrary binary keys and messages; reused by PBKDF2 and HMAC.
+	std::array<std::uint8_t, 32> hmacSha256(const std::string& key, const std::string& message);
+	//! PBKDF2-HMAC-SHA-256; the caller selects the small work factor and derived-key length.
+	std::vector<std::uint8_t> pbkdf2HmacSha256(const std::string& password, const std::string& salt,
+		int iterations, std::size_t length);
+	//! Plain hashes, salted hashes, PBKDF2 stretching and login verification.
+	void runPasswordHashing(const Request& request, Tracer& tracer);
 
 	//! @param[in] text UTF-8 text.
 	//! @returns the number of characters (code points) in it.

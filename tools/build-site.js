@@ -229,8 +229,8 @@ ${apps ? `      <p>Interactive demos in Stepgraph:</p>
 function learnIndex(catalog) {
   const rel = 'learn/';
   const prefix = '../';
-  const title = 'Learn algorithms visually: BFS, DFS, Dijkstra, A*, max flow, ciphers and more';
-  const description = `${catalog.length} algorithms explained with step-by-step visualizations, pseudocode, complexity, real-world uses and FAQs: BFS, DFS, cycle detection, Dijkstra, A*, greedy search, max flow, disjoint paths, N-queens, TSP, and the Caesar and Vigenère ciphers.`;
+  const title = 'Learn algorithms visually: BFS, DFS, Dijkstra, A*, max flow, password hashing and more';
+  const description = `${catalog.length} algorithms explained with step-by-step visualizations, pseudocode, complexity, real-world uses and FAQs: BFS, DFS, cycle detection, Dijkstra, A*, greedy search, max flow, disjoint paths, N-queens, TSP, the Caesar and Vigenère ciphers, and password hashing.`;
   const cards = catalog.map(a => {
     const w = content[a.id];
     return `      <a class="algoCard learnCard" href="${prefix}learn/${w.slug}/">

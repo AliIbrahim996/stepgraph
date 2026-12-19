@@ -64,6 +64,10 @@ namespace stepgraph
 			{ "42", "Seed 42 (default)" }, { "73", "New key (seed 73)" }, { "101", "New key (seed 101)" } } };
 		const Option shaModeOption{ "mode", "View", {
 			{ "hash", "Hash a message" }, { "avalanche", "Show the avalanche effect" } } };
+		const Option passwordAccountOption{ "account", "Verify account", {
+			{ "alice", "Alice" }, { "bob", "Bob" }, { "carol", "Carol" }, { "dana", "Dana" } } };
+		const Option passwordIterationsOption{ "iterations", "PBKDF2 iterations", {
+			{ "4", "4 (default)" }, { "1", "1" }, { "2", "2" }, { "8", "8" } } };
 		const Option shaRoundsOption{ "rounds", "Round detail", {
 			{ "grouped", "Group rounds 4–63 in eights" }, { "every", "Show every round" } } };
 		Option xorCribOffsetOption()
@@ -205,7 +209,13 @@ namespace stepgraph
 				textAlgorithm({ "sha256", "SHA-256 hash", "Security",
 					"See how SHA-256 pads a message, expands its words and mixes them into a 256-bit fingerprint. A teaching implementation for learning, not for protecting real data.",
 					"O(n) time and O(1) working space", Need::No, Need::No, false, "", { shaModeOption, shaRoundsOption }, &runSha256 },
-					{ withInputUnit({ "message", "Message (max 119 UTF-8 bytes)", "abc", 119, {} }, "bytes") }) };
+					{ withInputUnit({ "message", "Message (max 119 UTF-8 bytes)", "abc", 119, {} }, "bytes") }),
+				textAlgorithm({ "password-hashing", "Password hashing", "Security",
+					"See why plain password hashes are easy to guess, how a unique salt defeats lookup tables, and how PBKDF2-HMAC-SHA-256 makes each guess take more work. This teaching implementation is not for protecting real data.",
+					"O(accounts × iterations) hash work", Need::No, Need::No, false, "",
+					{ passwordAccountOption, passwordIterationsOption }, &runPasswordHashing },
+					{ withInputUnit({ "message", "Shared weak password (max 32 UTF-8 bytes)", "password", 32, {} }, "bytes"),
+					  withInputUnit({ "key", "Password entered at login (max 32 UTF-8 bytes)", "password", 32, {} }, "bytes") }) };
 		}
 
 		const char* needName(Need need)
@@ -355,6 +365,8 @@ namespace stepgraph
 			else if (keyword == "target") ok = static_cast<bool>(fields >> request.target);
 			else if (keyword == "scale") ok = static_cast<bool>(fields >> request.heuristicScale);
 			else if (keyword == "mode") ok = static_cast<bool>(fields >> request.mode);
+			else if (keyword == "account") ok = static_cast<bool>(fields >> request.account);
+			else if (keyword == "iterations") ok = static_cast<bool>(fields >> request.iterations);
 			else if (keyword == "shift") ok = static_cast<bool>(fields >> request.shift);
 			else if (keyword == "message" || keyword == "key" || keyword == "message2" || keyword == "crib")
 			{
@@ -428,6 +440,22 @@ namespace stepgraph
 				if (request.rounds != "grouped" && request.rounds != "every") return "Choose grouped or every-round detail.";
 				if (request.message.size() > 119) return "Use at most 119 UTF-8 bytes so the padded message fits in two blocks.";
 				if (request.mode == "avalanche" && request.message.empty()) return "Type at least one byte to flip in avalanche mode.";
+			}
+			if (info->id == "password-hashing")
+			{
+				if (request.message.empty()) return "Type a shared password first.";
+				if (request.key.empty()) return "Type a password to check at login.";
+				if (request.message.size() > 32 || request.key.size() > 32) return "Use passwords of at most 32 UTF-8 bytes.";
+				const auto printable = [](const std::string& text)
+				{
+					for (unsigned char value : text) if (value < 0x20 || value == 0x7f) return false;
+					return true;
+				};
+				if (!printable(request.message) || !printable(request.key)) return "Passwords cannot contain control characters.";
+				if (request.account != "alice" && request.account != "bob" && request.account != "carol" && request.account != "dana")
+					return "Choose Alice, Bob, Carol, or Dana for the login check.";
+				if (request.iterations != 1 && request.iterations != 2 && request.iterations != 4 && request.iterations != 8)
+					return "Choose 1, 2, 4, or 8 PBKDF2 iterations.";
 			}
 			if (info->id == "caesar" || info->id == "vigenere" || info->id == "xor")
 			{

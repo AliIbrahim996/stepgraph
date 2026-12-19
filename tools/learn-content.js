@@ -368,4 +368,35 @@ module.exports = {
     ],
     related: ['xor', 'vigenere'],
   },
+  'password-hashing': {
+    slug: 'password-hashing-salt',
+    title: 'Password hashing: salts and key stretching, step by step',
+    short: 'Password hashing',
+    meta: 'See why plain password hashes repeat, how unique salts defeat leaked lookup tables, and how PBKDF2-HMAC-SHA-256 makes each password guess take more work.',
+    answer: 'A password database should store a slow password hash, not a plain password or a fast hash. A unique random salt makes equal passwords produce different stored values and defeats precomputed lookup tables. PBKDF2 repeats HMAC-SHA-256 so every guess costs more work. This Stepgraph page uses tiny settings and fixed demo salts for learning; it is not for protecting real data.',
+    when: [
+      'Learning why a fast hash like SHA-256 is not enough for password storage.',
+      'Seeing how salts stop attackers from reusing a table of common password hashes.',
+      'Understanding how key stretching raises the cost of every password guess.',
+    ],
+    steps: [
+      'Hash four account passwords once. Alice and Bob share a password, so their fast hashes match.',
+      'Compare those hashes with a leaked table of common passwords. The matching entries reveal weak passwords.',
+      'Generate a different 16-byte salt for each account. Hash salt plus password; equal passwords now have different results.',
+      'Run PBKDF2-HMAC-SHA-256 for the selected small iteration count. Each added iteration makes another HMAC evaluation per guess.',
+      'At login, recompute with that account’s stored salt and work factor, then compare the derived bytes in constant time.',
+    ],
+    uses: [
+      'Understanding why password databases store derived values instead of passwords.',
+      'Explaining why unique salts defeat precomputed password tables.',
+      'Comparing password guessing costs at different PBKDF2 work factors.',
+      'Learning where password hashing fits into account login.',
+    ],
+    faq: [
+      ['Why add a salt if it is stored beside the hash?', 'A salt does not need to be secret. It makes each account’s password hash unique, so one precomputed table cannot be reused for every account.'],
+      ['Why repeat the hash?', 'A slow password hashing function makes each guess take longer. A real service should choose a work factor suitable for its hardware and use a modern password hashing function.'],
+      ['Is this simulator safe for real passwords?', 'No. It uses a tiny work factor and repeatable demo salts to keep the steps understandable. Use a vetted library with Argon2id, scrypt, bcrypt, or PBKDF2 with a high work factor.'],
+    ],
+    related: ['sha256', 'xor'],
+  },
 };
