@@ -53,7 +53,7 @@ namespace stepgraph
 		int iterations, std::size_t length)
 	{
 		std::vector<std::uint8_t> output;
-		if (iterations < 1 || length == 0 || length > static_cast<std::size_t>(std::numeric_limits<std::uint32_t>::max()) * 32u)
+		if (iterations < 1 || length == 0 || static_cast<std::uint64_t>(length) > std::uint64_t{ std::numeric_limits<std::uint32_t>::max() } * 32u)
 			return output;
 
 		const std::size_t blocks = (length + 31) / 32;

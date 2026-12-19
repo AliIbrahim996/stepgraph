@@ -5,6 +5,7 @@
 
 #include <array>
 #include <cstdint>
+#include <functional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -74,18 +75,40 @@ namespace stepgraph
 			tr.step(stage, message);
 		}
 
-		std::vector<std::string> accountRows(const std::vector<Account>& accounts, int view)
+		std::string saltHex(const Account& account)
 		{
-			std::vector<std::string> rows;
-			for (const Account& account : accounts)
+			return digestHex(reinterpret_cast<const std::uint8_t*>(account.salt.data()), account.salt.size());
+		}
+
+		//! One "Account table" panel, replaced in place at every stage so it never moves.
+		//! Rows from index @p done on are not stored yet and say so.
+		void showAccounts(Tracer& tr, const std::vector<Account>& accounts, int view, std::size_t done)
+		{
+			static const char* headers[] = {
+				"User | password | SHA-256(password)",
+				"User | password | unique 16-byte salt | SHA-256(salt || password)",
+				"User | password | salt | PBKDF2-HMAC-SHA-256 key" };
+			std::vector<std::string> rows = { headers[view] };
+			for (std::size_t i = 0; i < accounts.size(); i++)
 			{
-				if (view == 0) rows.push_back(account.name + " | " + account.password + " | " + digestHex(account.plain));
-				else if (view == 1) rows.push_back(account.name + " | " + account.password + " | " + digestHex(
-					reinterpret_cast<const std::uint8_t*>(account.salt.data()), account.salt.size()) + " | " + digestHex(account.salted));
-				else rows.push_back(account.name + " | " + account.password + " | " + digestHex(
-					reinterpret_cast<const std::uint8_t*>(account.salt.data()), account.salt.size()) + " | " + digestHex(account.stretched.data(), account.stretched.size()));
+				const Account& account = accounts[i];
+				std::string row = account.name + " | " + account.password + " | ";
+				if (view > 0) row += (view == 2 || i < done ? saltHex(account) : std::string("not salted yet")) + " | ";
+				if (i >= done) row += "not stored yet";
+				else if (view == 0) row += digestHex(account.plain);
+				else if (view == 1) row += digestHex(account.salted);
+				else row += digestHex(account.stretched.data(), account.stretched.size());
+				rows.push_back(row);
 			}
-			return rows;
+			tr.panel("Account table", rows);
+		}
+
+		//! The earlier account (before @p index) with the same password, or nullptr.
+		const Account* sharesPasswordWith(const std::vector<Account>& accounts, std::size_t index)
+		{
+			for (std::size_t i = 0; i < index; i++)
+				if (accounts[i].password == accounts[index].password) return &accounts[i];
+			return nullptr;
 		}
 
 		std::vector<std::uint8_t> pbkdfFirst(const std::string& password, const std::string& salt)
@@ -97,7 +120,8 @@ namespace stepgraph
 		}
 
 		void showPbkdfSteps(Tracer& tr, int stage, const std::string& name, const std::string& password,
-			const std::string& salt, int iterations, std::vector<std::uint8_t>& output)
+			const std::string& salt, int iterations, std::vector<std::uint8_t>& output,
+			const std::function<void()>& beforeLastStep = {})
 		{
 			const auto first = pbkdfFirst(password, salt);
 			std::vector<std::uint8_t> u = first;
@@ -116,10 +140,14 @@ namespace stepgraph
 				tr.panel("Guess cost counter", { "One account: " + std::to_string(round) + " of "
 					+ std::to_string(iterations) + " HMAC-SHA-256 evaluations per guess.",
 					"Each added iteration raises the work for every guess by one evaluation." });
+				if (round == iterations)
+				{
+					output = accumulator;
+					if (beforeLastStep) beforeLastStep();
+				}
 				pipelineStep(tr, stage, name + " completes PBKDF2 iteration " + std::to_string(round) + " of "
 					+ std::to_string(iterations) + ". Each iteration adds another HMAC-SHA-256 evaluation to a password guess.");
 			}
-			output = std::move(accumulator);
 		}
 	}
 
@@ -146,11 +174,13 @@ namespace stepgraph
 			{ "alice", "Alice", request.message }, { "bob", "Bob", request.message },
 			{ "carol", "Carol", "123456" }, { "dana", "Dana", "hunter2" } };
 		for (Account& account : accounts) account.plain = sha256(account.password);
-		tr.panel("Account table: plain hashes", { "User | password | SHA-256(password)" });
-		tr.panel("Account rows", accountRows(accounts, 0));
-		for (const Account& account : accounts)
+		for (std::size_t i = 0; i < accounts.size(); i++)
 		{
-			pipelineStep(tr, 0, account.name + " stores SHA-256(password). Equal passwords produce the same hash, so Alice and Bob match.");
+			showAccounts(tr, accounts, 0, i + 1);
+			const Account* twin = sharesPasswordWith(accounts, i);
+			pipelineStep(tr, 0, accounts[i].name + " stores SHA-256(password)." + (twin
+				? " It is the same hash as " + twin->name + "'s, because they use the same password."
+				: std::string()));
 		}
 
 		const std::vector<std::string> leakedPasswords = { "password", "123456", "hunter2", "qwerty" };
@@ -176,26 +206,40 @@ namespace stepgraph
 			account.salt = saltFor(randomState);
 			account.salted = sha256(account.salt + account.password);
 		}
-		tr.panel("Account table: salted hashes", { "User | password | unique 16-byte salt | SHA-256(salt || password)" });
-		tr.panel("Account rows", accountRows(accounts, 1));
-		for (const Account& account : accounts)
+		for (std::size_t i = 0; i < accounts.size(); i++)
 		{
-			pipelineStep(tr, 2, "Give " + account.name + " a different salt before hashing. Equal passwords now produce different stored hashes.");
+			showAccounts(tr, accounts, 1, i + 1);
+			const Account* twin = sharesPasswordWith(accounts, i);
+			pipelineStep(tr, 2, "Give " + accounts[i].name + " a random 16-byte salt and store SHA-256(salt || password)." + (twin
+				? " " + twin->name + " has the same password, but the stored hashes now differ."
+				: std::string()));
 		}
 		std::vector<std::string> saltedLookup;
-		for (const Account& account : accounts) saltedLookup.push_back(account.name + " | leaked unsalted table: no match");
+		int saltedMatches = 0;
+		for (const Account& account : accounts)
+		{
+			std::string match = "no match";
+			for (const std::string& candidate : leakedPasswords)
+				if (sha256(candidate) == account.salted) { match = candidate; break; }
+			if (match != "no match") saltedMatches++;
+			saltedLookup.push_back(account.name + " | leaked unsalted table: " + match);
+		}
 		tr.panel("Salted lookup", saltedLookup);
-		pipelineStep(tr, 2, "A table of unsalted hashes cannot look up these salt-and-password values.");
+		pipelineStep(tr, 2, saltedMatches == 0
+			? "The leaked table of unsalted hashes finds none of the salted hashes."
+			: "The leaked table still matches " + std::to_string(saltedMatches) + " salted hash(es).");
 
 		tr.panel("PBKDF2 settings", { "PBKDF2-HMAC-SHA-256", "Iterations per password guess: " + std::to_string(request.iterations),
 			"Cost grows with the iteration count; salts still make each account's result unique." });
-		for (Account& account : accounts)
+		showAccounts(tr, accounts, 2, 0);
+		for (std::size_t i = 0; i < accounts.size(); i++)
 		{
-			showPbkdfSteps(tr, 3, account.name, account.password, account.salt, request.iterations, account.stretched);
-			tr.panel("Account rows", accountRows(accounts, 2));
+			Account& account = accounts[i];
+			showPbkdfSteps(tr, 3, account.name, account.password, account.salt, request.iterations, account.stretched,
+				[&] { showAccounts(tr, accounts, 2, i + 1); });
 		}
 
-		const Account* selected = nullptr;
+		const Account* selected = &accounts.front();
 		for (const Account& account : accounts) if (account.id == request.account) selected = &account;
 		std::vector<std::uint8_t> loginHash;
 		showPbkdfSteps(tr, 4, selected->name + " login", request.key, selected->salt, request.iterations, loginHash);

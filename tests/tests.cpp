@@ -397,7 +397,8 @@ namespace
 		}
 		checks++;
 		const std::string digestGrid = avalanche.toJson("sha256");
-		if (digestGrid.find("Before") == std::string::npos || digestGrid.find("After") == std::string::npos)
+		if (digestGrid.find("{\"label\":\"Before\",\"x\":-1,") == std::string::npos
+			|| digestGrid.find("{\"label\":\"After\",\"x\":-1,") == std::string::npos)
 		{
 			failures++;
 			std::printf("FAIL  SHA-256 avalanche digest row labels are missing\n");
@@ -440,6 +441,26 @@ namespace
 			failures++;
 			std::printf("FAIL  password hashing table does not show two equal-password accounts\n");
 		}
+		checks++;
+		if (correctJson.find("Account rows") != std::string::npos || correctJson.find(" | \"") != std::string::npos
+			|| correctJson.find("Bob | password | not stored yet") == std::string::npos
+			|| correctJson.find("not salted yet | not stored yet") == std::string::npos)
+		{
+			failures++;
+			std::printf("FAIL  password hashing account table is not built row by row\n");
+		}
+		checks++;
+		if (correctJson.find("Alice | leaked unsalted table: no match") == std::string::npos
+			|| correctJson.find("It is the same hash as Alice's") == std::string::npos)
+		{
+			failures++;
+			std::printf("FAIL  password hashing lookup or shared-password text is wrong\n");
+		}
+		Request unknownAccount = request;
+		unknownAccount.account = "nobody";
+		Tracer fallback;
+		runPasswordHashing(unknownAccount, fallback);
+		expect("password hashing falls back to the first account", fallback.result("account"), "alice");
 
 		request.key = "wrong";
 		Tracer denied;
