@@ -624,10 +624,15 @@ kbd { font: 12px var(--font-mono); border: 1px solid var(--border); border-radiu
 .node text.name {
   font-weight: 750;
   fill: var(--t);
+  /* A halo in the state colour keeps long labels readable where they spill past the top face. */
+  stroke: var(--c);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  paint-order: stroke;
   text-anchor: middle;
   dominant-baseline: central;
   pointer-events: none;
-  transition: fill .4s;
+  transition: fill .4s, stroke .4s;
 }
 .node .halo { fill: none; stroke: var(--c); stroke-width: 2; opacity: 0; pointer-events: none; }
 .node .sub rect { fill: var(--pill); stroke: var(--c); stroke-width: 1.2; transition: stroke .4s; }
