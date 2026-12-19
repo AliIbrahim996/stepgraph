@@ -18,6 +18,7 @@ const root = path.join(__dirname, '..');
 const web = path.join(root, 'web');
 const site = JSON.parse(fs.readFileSync(path.join(__dirname, 'site.json'), 'utf8'));
 const content = require('./learn-content.js');
+const { course, lessons } = require('./lessons.js');
 const check = process.argv.includes('--check');
 
 global.window = global;
@@ -121,7 +122,7 @@ const TOGGLE_SCRIPT = `<script>
     });
   </script>`;
 
-function page({ rel, prefix, title, description, graph, body, active }) {
+function page({ rel, prefix, title, description, graph, body, active, extraHead = '' }) {
   return `<!doctype html>
 <html lang="en" data-theme="dark">
 <head>
@@ -132,7 +133,7 @@ function page({ rel, prefix, title, description, graph, body, active }) {
   ${THEME_SCRIPT}
   <link rel="stylesheet" href="${prefix}style.css">
   <link rel="stylesheet" href="${prefix}landing.css">
-${seoBlock({ rel, title, description, graph, prefix })}
+${extraHead}${seoBlock({ rel, title, description, graph, prefix })}
 </head>
 <body class="landing learn">
 ${header(prefix, active)}
@@ -155,6 +156,123 @@ const breadcrumbs = items => ({
   itemListElement: items.map(([name, rel], i) => ({ '@type': 'ListItem', position: i + 1, name, item: url(rel) })),
 });
 
+// ---- Lessons (tools/lessons.js)
+
+// The request text for a lesson's example, as the simulator would build it.
+function lessonRequest(algo, example) {
+  const R = window.STEPGRAPH_REQUEST;
+  const options = Object.fromEntries([...algo.options.map(o => [o.key, o.choices[0].id]), ...(algo.inputs || []).map(i => [i.key, i.default])]);
+  if (example.demo) {
+    const [algoId, useId] = example.demo.split('.');
+    const group = window.STEPGRAPH_APPLICATIONS[algoId];
+    const use = group && group.uses.find(u => u.id === useId);
+    if (!use || algoId !== algo.id) throw new Error(`lesson ${algo.id}: unknown demo "${example.demo}"`);
+    return R.requestText({ algorithm: algo.id, graph: R.graphFromSample(use.graph), source: use.graph.source, target: use.graph.target, options: { ...options, ...(use.options || {}) }, usesGraph: true });
+  }
+  if (!algo.usesGraph) return R.requestText({ algorithm: algo.id, graph: { directed: false }, source: -1, target: -1, options: { ...options, ...(example.options || {}) }, usesGraph: false });
+  const s = window.STEPGRAPH_SAMPLES.find(x => x.id === (example.sample || window.STEPGRAPH_DEFAULT_SAMPLE[algo.id] || 'basic'));
+  if (!s) throw new Error(`lesson ${algo.id}: unknown sample "${example.sample}"`);
+  return R.requestText({
+    algorithm: algo.id, graph: R.graphFromSample(s),
+    source: example.source !== undefined ? example.source : s.source, target: example.target !== undefined ? example.target : s.target,
+    options: { ...options, ...(example.options || {}) }, usesGraph: true,
+  });
+}
+
+// Runs a lesson's example and checks every step against the trace; returns the steps with
+// numeric ranges. Any problem stops the build with a message naming the lesson and step.
+function checkLesson(core, algo, lesson) {
+  const where = i => `tools/lessons.js, ${algo.id} step ${i + 1}`;
+  const trace = JSON.parse(core.ccall('stepgraph_run', 'string', ['string'], [lessonRequest(algo, lesson.example)]));
+  if (trace.error) throw new Error(`tools/lessons.js, ${algo.id}: the example does not run: ${trace.error}`);
+  const last = trace.steps.length - 1;
+  const steps = lesson.steps;
+  if (steps.length < 4 || steps.length > 8) throw new Error(`tools/lessons.js, ${algo.id}: use 4-8 steps, not ${steps.length}`);
+  if (steps[0].tag !== 'Concept') throw new Error(`${where(0)}: the first step must be a Concept step`);
+  if (steps[steps.length - 1].tag !== 'Recap') throw new Error(`${where(steps.length - 1)}: the last step must be a Recap step`);
+  return steps.map((step, i) => {
+    for (const key of ['label', 'title', 'text', 'tag']) if (!step[key]) throw new Error(`${where(i)}: missing ${key}`);
+    if (!['Concept', 'Watch', 'Recap'].includes(step.tag)) throw new Error(`${where(i)}: tag must be Concept, Watch or Recap`);
+    const from = step.from === 'end' ? last : step.from, to = step.to === 'end' ? last : step.to;
+    if (!Number.isInteger(from) || !Number.isInteger(to) || from < 0 || to > last || from > to)
+      throw new Error(`${where(i)}: range ${step.from}-${step.to} does not fit the trace (steps 0-${last})`);
+    const view = trace.views[trace.steps[to].view || 0];
+    const focus = step.focus || {};
+    for (const label of focus.labels || [])
+      if (!view.nodes.some(n => n.label === label)) throw new Error(`${where(i)}: focus vertex "${label}" is not in the scene`);
+    const columns = Math.max(0, ...view.nodes.map(n => n.x + 1));
+    for (const col of focus.cols || [])
+      if (!Number.isInteger(col) || col < 0 || col >= columns) throw new Error(`${where(i)}: focus column ${col} is not in the scene (0-${columns - 1})`);
+    return { label: step.label, title: step.title, text: step.text, tag: step.tag, from, to, focus };
+  });
+}
+
+// The lesson player above the article. Every step's text is in the HTML (the inactive ones
+// hidden), so readers without JavaScript and crawlers get the whole lesson.
+function lessonBlock(algo, words, prefix, catalog) {
+  const steps = algo.lesson;
+  const order = course.flatMap(c => c.ids).filter(id => catalog.some(a => a.id === id && a.lesson));
+  const nextId = order[order.indexOf(algo.id) + 1];
+  const data = {
+    id: algo.id, example: lessons[algo.id].example, steps,
+    next: nextId ? { href: `${prefix}learn/${content[nextId].slug}/`, title: content[nextId].short } : null,
+  };
+  const chapters = course.map((c, ci) => {
+    const items = c.ids.map(id => catalog.find(a => a.id === id)).filter(Boolean).map(a => {
+      const current = a.id === algo.id ? ' aria-current="page"' : '';
+      const count = a.lesson ? `${a.lesson.length} steps` : 'article';
+      return `<li><a href="${prefix}learn/${content[a.id].slug}/" data-lesson="${a.lesson ? a.id : ''}" data-steps="${a.lesson ? a.lesson.length : 0}"${current}><span class="courseName">${esc(content[a.id].short)}</span><span class="courseCount">${count}</span></a></li>`;
+    }).join('');
+    return items ? `<li class="courseChapter"><p class="courseChapterName"><span>${String(ci + 1).padStart(2, '0')}</span> ${esc(c.chapter)}</p><ol>${items}</ol></li>` : '';
+  }).join('\n          ');
+  const pills = steps.map((s, i) => `<li><button type="button" class="lessonPill" data-step="${i + 1}" aria-label="Step ${i + 1}: ${esc(s.label)}"${i === 0 ? ' aria-current="step"' : ''}><span class="pillNum" aria-hidden="true">${i + 1}</span><span class="pillLabel">${esc(s.label)}</span></button></li>`).join('');
+  const cards = steps.map((s, i) => `<section class="lessonStep" data-step="${i + 1}"${i ? ' hidden' : ''}>
+            <p class="lessonMeta"><span class="lessonCount">Step ${i + 1} of ${steps.length}</span> <span class="lessonTag tag${s.tag}">${esc(s.tag)}</span></p>
+            <h3>${esc(s.title)}</h3>
+            <p>${esc(s.text)}</p>
+          </section>`).join('\n          ');
+  return `      <section class="lesson" id="lesson" aria-labelledby="lessonTitle">
+        <div class="lessonBar">
+          <button type="button" class="courseButton" id="courseOpen" aria-controls="course" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" /></svg>Course</button>
+          <h2 id="lessonTitle">Lesson: ${esc(words.short)} in ${steps.length} steps</h2>
+          <a class="lessonOpen" href="${prefix}app.html?algo=${algo.id}">Open in the simulator →</a>
+        </div>
+        <div class="lessonStage">
+          <iframe class="lessonScene" id="lessonScene" title="Animated scene of ${esc(words.short)} (the step text below describes it)" data-src="${prefix}app.html?embed=lesson" tabindex="-1"></iframe>
+          <p class="lessonFallback" id="lessonFallback">The animated scene needs JavaScript and WebAssembly. The steps below still tell the whole story.</p>
+          <button type="button" class="lessonReplay" id="lessonReplay" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.7M4 4v5h5" /></svg>Replay</button>
+        </div>
+        <div class="lessonCard">
+          <div class="lessonSteps" aria-live="polite">
+          ${cards}
+          </div>
+          <div class="lessonNav">
+            <button type="button" class="button" id="lessonBack" disabled>← Back</button>
+            <ol class="lessonPills" aria-label="Lesson steps">${pills}</ol>
+            <button type="button" class="button primary" id="lessonNext">Next →</button>
+          </div>
+        </div>
+      </section>
+      <div class="courseShade" id="courseShade" hidden></div>
+      <aside class="course" id="course" aria-label="Course" hidden>
+        <div class="courseHead">
+          <p class="courseTitle">Course</p>
+          <button type="button" class="iconButton" id="courseClose" aria-label="Close the course">×</button>
+        </div>
+        <ol class="courseList">
+          ${chapters}
+        </ol>
+        <div class="courseFoot">
+          <p class="courseProgress"><span>Progress</span> <span id="courseCount">0 / 0</span></p>
+          <div class="courseBar"><span id="courseBar"></span></div>
+          <button type="button" class="linkButton" id="courseReset">Reset progress</button>
+        </div>
+      </aside>
+      <script type="application/json" id="lessonData">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>
+      <script src="${prefix}js/lesson.js" defer></script>
+`;
+}
+
 // ---- One page per algorithm
 
 function algorithmPage(algo, words, catalog) {
@@ -169,7 +287,7 @@ function algorithmPage(algo, words, catalog) {
       <p class="eyebrow">${esc(algo.category)}</p>
       <h1>${esc(words.title)}</h1>
       <p class="answer">${esc(words.answer)}</p>
-      <div class="ctas">
+${algo.lesson ? lessonBlock(algo, words, prefix, catalog) : ''}      <div class="ctas">
         <a class="button primary" href="${prefix}app.html?algo=${algo.id}">Run ${esc(words.short)} in the simulator →</a>
 ${apps ? `        <a class="button" href="${prefix}app.html#uses">See it solve real problems</a>` : ''}
       </div>
@@ -223,7 +341,8 @@ ${apps ? `      <p>Interactive demos in Stepgraph:</p>
     faqLd(words.faq, url(rel) + '#faq'),
     breadcrumbs([['Home', ''], ['Learn', 'learn/'], [words.short, rel]]),
   ];
-  return { rel, html: page({ rel, prefix, title: `${words.title} | ${site.name}`, description: words.meta, graph, body, active: 'learn' }) };
+  const extraHead = algo.lesson ? `  <link rel="stylesheet" href="${prefix}lesson.css">\n` : '';
+  return { rel, html: page({ rel, prefix, title: `${words.title} | ${site.name}`, description: words.meta, graph, body, active: 'learn', extraHead }) };
 }
 
 function learnIndex(catalog) {
@@ -375,7 +494,7 @@ function coreSourcesVersion() {
 
 function stampAssets(html) {
   html = html.replace(/src="((?:\.\.\/)*)wasm\/stepgraph\.js(?:\?v=[0-9a-f]+)?"/g, (all, up) => `src="${up}wasm/stepgraph.js?v=${coreSourcesVersion()}"`);
-  return html.replace(/(src|href)="((?:\.\.\/)*)((?:style|landing)\.css|js\/[a-z]+\.js)(?:\?v=[0-9a-f]+)?"/g,
+  return html.replace(/(src|href)="((?:\.\.\/)*)((?:style|landing|lesson)\.css|js\/[a-z]+\.js)(?:\?v=[0-9a-f]+)?"/g,
     (all, attr, up, file) => `${attr}="${up}${file}?v=${assetVersion(file)}"`);
 }
 
@@ -398,6 +517,11 @@ require(path.join(web, 'wasm/stepgraph.js'))().then(core => {
     if (trace.error || !trace.pseudocode) throw new Error(`${a.id}: no pseudocode (${trace.error || 'empty'})`);
     return { ...a, pseudocode: trace.pseudocode };
   });
+  for (const id of Object.keys(lessons)) {
+    const algo = catalog.find(a => a.id === id);
+    if (!algo) throw new Error(`tools/lessons.js has a lesson for "${id}", which the core does not have`);
+    algo.lesson = checkLesson(core, algo, lessons[id]);
+  }
 
   const files = new Map();
   const pages = [learnIndex(catalog), ...catalog.map(a => algorithmPage(a, content[a.id], catalog))];

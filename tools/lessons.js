@@ -1,0 +1,497 @@
+// The step-by-step lessons at the top of each Learn page, and the course they belong to.
+//
+// A lesson runs one fixed example through the C++ core and splits its trace into 4-8 steps:
+//   example  { algo, sample, source, target, options } or { demo: 'astar.gps' }
+//   steps    [{ label, title, text, tag, from, to, focus }]
+//     label  a word or two for the step's pill
+//     tag    'Concept' (first step), 'Watch', or 'Recap' (last step)
+//     from, to  trace step indexes (inclusive) to play; 'end' is the last step
+//     focus  { labels: ['A', 'B'] } vertices, or { cols: [0, 1] } strip columns, for the camera
+// `node tools/build-site.js --check` runs every example and rejects ranges or focus that do not fit.
+'use strict';
+
+const course = [
+  { chapter: 'Graph search', ids: ['bfs', 'dfs', 'cycle'] },
+  { chapter: 'Shortest paths', ids: ['dijkstra', 'astar', 'greedy'] },
+  { chapter: 'Flow and paths', ids: ['maxflow', 'vdp'] },
+  { chapter: 'Puzzles', ids: ['queens', 'tsp'] },
+  { chapter: 'Ciphers', ids: ['caesar', 'vigenere', 'xor'] },
+  { chapter: 'Hashing', ids: ['sha256', 'password-hashing'] },
+];
+
+const lessons = {
+  bfs: {
+    example: { algo: 'bfs', sample: 'basic' },
+    steps: [
+      {
+        label: 'The idea', tag: 'Concept', from: 0, to: 0, focus: {},
+        title: 'Explore in rings',
+        text: 'Breadth-first search starts at one vertex and spreads out like a ripple: first everything one edge away, then two edges away, and so on. A queue keeps the order fair: whoever was found first is explored first.',
+      },
+      {
+        label: 'Ring one', tag: 'Watch', from: 0, to: 3, focus: { labels: ['A', 'B', 'C'] },
+        title: 'Start at A',
+        text: 'A goes into the queue at distance 0. Taking it out, BFS finds its neighbours B and C, gives them distance 1, and puts them at the back of the queue.',
+      },
+      {
+        label: 'Ring two', tag: 'Watch', from: 4, to: 9, focus: { labels: ['B', 'C', 'D', 'E', 'F'] },
+        title: 'One ring further',
+        text: 'B and C leave the queue in the order they arrived. Their new neighbours D, E and F get distance 2. When C finds E again, BFS skips it: E already has a distance.',
+      },
+      {
+        label: 'Ring three', tag: 'Watch', from: 10, to: 19, focus: { labels: ['D', 'E', 'F', 'G', 'H'] },
+        title: 'Never visit twice',
+        text: 'The outer ring, G and H, gets distance 3. Most checks now find vertices that were already discovered, and BFS simply skips them. That is why it never loops forever.',
+      },
+      {
+        label: 'Target', tag: 'Watch', from: 20, to: 21, focus: { labels: ['G', 'H'] },
+        title: 'Reach the target',
+        text: 'H comes out of the queue and it is the target, so BFS stops. Because rings are explored in order, no shorter way to H can still be waiting.',
+      },
+      {
+        label: 'Recap', tag: 'Recap', from: 'end', to: 'end', focus: {},
+        title: 'Read the path back',
+        text: 'Each vertex remembered who found it. Following those parents back from H gives A → C → F → H: the route with the fewest edges.',
+      },
+    ],
+  },
+
+  dijkstra: {
+    example: { algo: 'dijkstra', sample: 'map' },
+    steps: [
+      {
+        label: 'The idea', tag: 'Concept', from: 0, to: 0, focus: {},
+        title: 'Cheapest first',
+        text: 'Dijkstra finds the cheapest route when roads have different lengths. Every place gets a best-known cost, ∞ at first, and the algorithm always settles the cheapest unsettled place next.',
+      },
+      {
+        label: 'First move', tag: 'Watch', from: 1, to: 4, focus: { labels: ['A', 'B', 'C', 'D'] },
+        title: 'Settle A, update its neighbours',
+        text: 'A costs 0, so it is settled first. Each road out of A offers a cheaper cost to a neighbour: B and C become 5, D becomes 7. This update is called relaxing an edge.',
+      },
+      {
+        label: 'Keep or relax', tag: 'Watch', from: 5, to: 10, focus: { labels: ['B', 'C', 'D', 'E', 'F'] },
+        title: 'Only better offers win',
+        text: 'B and C are settled next. Going to D through them would cost 10, worse than the 7 D already has, so D keeps its value. E and F get their first real costs.',
+      },
+      {
+        label: 'Middle', tag: 'Watch', from: 11, to: 17, focus: { labels: ['D', 'E', 'G'] },
+        title: 'Settled means final',
+        text: 'D is settled at 7 and offers G a cost of 12. Once a place is settled its cost never changes again: every other route to it is already at least as expensive.',
+      },
+      {
+        label: 'Better route', tag: 'Watch', from: 18, to: 24, focus: { labels: ['F', 'G', 'H', 'I'] },
+        title: 'A cheaper way appears',
+        text: 'Through F, H costs 17. Then G is settled and offers H a cost of 16, so H switches to the cheaper route. I gets its first cost, 17.',
+      },
+      {
+        label: 'Target', tag: 'Watch', from: 25, to: 29, focus: { labels: ['H', 'I'] },
+        title: 'Stop at the target',
+        text: 'H is settled at 16, then I at 17. I is the target, so Dijkstra stops: its cost can no longer improve.',
+      },
+      {
+        label: 'Recap', tag: 'Recap', from: 'end', to: 'end', focus: {},
+        title: 'The cheapest route',
+        text: 'Following the remembered parents back from I gives A → D → G → I with total cost 17. With no negative road lengths, Dijkstra’s answer is always the cheapest.',
+      },
+    ],
+  },
+
+  caesar: {
+    example: { algo: 'caesar', options: { mode: 'encrypt', shift: 3, message: 'HI ZOE!' } },
+    steps: [
+      {
+        label: 'The idea', tag: 'Concept', from: 0, to: 0, focus: {},
+        title: 'Shift every letter',
+        text: 'The Caesar cipher hides a message by moving each letter the same number of places along the alphabet. With a shift of 3, A becomes D, B becomes E, and so on.',
+      },
+      {
+        label: 'Letters', tag: 'Watch', from: 1, to: 2, focus: { cols: [0, 1] },
+        title: 'H and I move by 3',
+        text: 'Number the letters from A = 0. H is 7, and 7 + 3 = 10, which is K. I is 8, and 8 + 3 = 11, which is L.',
+      },
+      {
+        label: 'Not a letter', tag: 'Watch', from: 3, to: 3, focus: { cols: [1, 2, 3] },
+        title: 'Spaces stay as they are',
+        text: 'The cipher only moves A to Z. A space, a digit or a punctuation mark is copied unchanged, which already leaks where the words break.',
+      },
+      {
+        label: 'Wrap around', tag: 'Watch', from: 4, to: 4, focus: { cols: [2, 3, 4] },
+        title: 'Z wraps back to the start',
+        text: 'Z is 25, and 25 + 3 = 28 runs past the end of the alphabet. Counting modulo 26 wraps it round: 28 mod 26 = 2, which is C.',
+      },
+      {
+        label: 'The rest', tag: 'Watch', from: 5, to: 7, focus: { cols: [4, 5, 6] },
+        title: 'Finish the message',
+        text: 'O becomes R and E becomes H. The exclamation mark is copied, just like the space.',
+      },
+      {
+        label: 'Recap', tag: 'Recap', from: 'end', to: 'end', focus: {},
+        title: 'Easy to read, easy to break',
+        text: '"HI ZOE!" became "KL CRH!". Anyone who knows the shift can move each letter back, and there are only 25 shifts to try, so this is a puzzle, not protection.',
+      },
+    ],
+  },
+  dfs: {
+    example: { algo: 'dfs', sample: 'basic' },
+    steps: [
+      {
+        label: 'The idea', tag: 'Concept', from: 0, to: 0, focus: {},
+        title: 'Go deep first',
+        text: 'Depth-first search follows one road as far as it can before trying another, like exploring a maze with one hand on the wall. A stack (here, the chain of calls) remembers the way back.',
+      },
+      {
+        label: 'Dive', tag: 'Watch', from: 1, to: 8, focus: { labels: ['A', 'B', 'D', 'G', 'E'] },
+        title: 'Keep going deeper',
+        text: 'From A, DFS takes the first new neighbour, B, then D, then G, then E, without looking at the other choices yet. Each vertex gets a discovery time: 1, 2, 3, 4, 5.',
+      },
+      {
+        label: 'Back edges', tag: 'Watch', from: 9, to: 12, focus: { labels: ['A', 'B', 'E', 'C'] },
+        title: 'Edges that point backwards',
+        text: 'E leads back to B, which is still on the current path. That back edge closes a cycle. C → A is another one. Spotting back edges is how DFS finds cycles.',
+      },
+      {
+        label: 'Target', tag: 'Watch', from: 13, to: 16, focus: { labels: ['C', 'F', 'H'] },
+        title: 'Reach H',
+        text: 'The dive continues through F and finally reaches H, the target, at discovery time 8.',
+      },
+      {
+        label: 'Recap', tag: 'Recap', from: 'end', to: 'end', focus: {},
+        title: 'A path, not the shortest',
+        text: 'The call stack is the route A → B → D → G → E → C → F → H. DFS always finds a way when one exists, but unlike BFS it does not promise the shortest one.',
+      },
+    ],
+  },
+
+  cycle: {
+    example: { algo: 'cycle', sample: 'cycle' },
+    steps: [
+      {
+        label: 'The idea', tag: 'Concept', from: 0, to: 0, focus: {},
+        title: 'Three colours',
+        text: 'Cycle detection runs a depth-first search and colours every vertex: white means not visited yet, grey means on the current path, black means finished. Reaching a grey vertex again means you walked in a circle.',
+      },
+      {
+        label: 'Walk', tag: 'Watch', from: 1, to: 7, focus: { labels: ['A', 'B', 'C', 'D'] },
+        title: 'Grow the current path',
+        text: 'A, B, C and D turn grey one after another. Grey vertices are exactly the path the search is standing on right now.',
+      },
+      {
+        label: 'Further', tag: 'Watch', from: 8, to: 11, focus: { labels: ['D', 'E', 'F'] },
+        title: 'Still nothing repeated',
+        text: 'E and F join the path. Every neighbour so far was white, so no circle has closed yet.',
+      },
+      {
+        label: 'Found it', tag: 'Watch', from: 12, to: 12, focus: { labels: ['B', 'F'] },
+        title: 'An edge back to grey',
+        text: 'F has an edge to B, and B is grey: it is still on the current path. Following that edge would walk in a circle, so the graph has a cycle.',
+      },
+      {
+        label: 'Recap', tag: 'Recap', from: 'end', to: 'end', focus: {},
+        title: 'The cycle',
+        text: 'The cycle is B → C → D → E → F → B. Dependency checkers use the same test to refuse a set of tasks that wait on each other in a loop.',
+      },
+    ],
+  },
+
+  astar: {
+    example: { demo: 'astar.gps' },
+    steps: [
+      {
+        label: 'The idea', tag: 'Concept', from: 0, to: 0, focus: {},
+        title: 'Cost so far plus a guess',
+        text: 'A* is Dijkstra with a sense of direction. Each place gets g, the cost to reach it, and h, a straight-line guess of the distance still left. It always explores the place with the smallest g + h first.',
+      },
+      {
+        label: 'Leave home', tag: 'Watch', from: 1, to: 7, focus: { labels: ['Home', 'Fort', 'Lake', 'Gym', 'Pier', 'Lib', 'Mall'] },
+        title: 'Every road out of Home',
+        text: 'Home is taken first. Its six neighbours all get a cost so far, g = 4 or 5. Their guesses h are different, because some lie towards Work and some away from it.',
+      },
+      {
+        label: 'Head for work', tag: 'Watch', from: 8, to: 14, focus: { labels: ['Lib', 'Mall', 'Stn', 'Univ', 'Hosp', 'Park'] },
+        title: 'Look where the goal is',
+        text: 'Lib and Mall have the smallest g + h, so they come next. Fort, Lake, Gym and Pier are never taken: their guesses say they lead away from Work.',
+      },
+      {
+        label: 'Arrive', tag: 'Watch', from: 15, to: 21, focus: { labels: ['Univ', 'Bank', 'Work'] },
+        title: 'Reach Work',
+        text: 'Univ offers Work a cost of 12. When Work is taken from the open set its g + h is the smallest left, so no cheaper route can still be waiting.',
+      },
+      {
+        label: 'Recap', tag: 'Recap', from: 'end', to: 'end', focus: {},
+        title: 'Optimal, with less searching',
+        text: 'The route is Home → Lib → Univ → Work, cost 12. Because the straight-line guess never overestimates, the route is the cheapest, found after taking only 5 of the 16 places.',
+      },
+    ],
+  },
+
+  greedy: {
+    example: { algo: 'greedy', sample: 'trap' },
+    steps: [
+      {
+        label: 'The idea', tag: 'Concept', from: 0, to: 0, focus: {},
+        title: 'Only look ahead',
+        text: 'Greedy best-first search uses only the guess h, the straight-line distance to the goal D. It forgets what the road so far has cost and always moves to whatever looks closest.',
+      },
+      {
+        label: 'First choice', tag: 'Watch', from: 1, to: 3, focus: { labels: ['A', 'B', 'E'] },
+        title: 'Two options from A',
+        text: 'From A, both B and E become candidates. B looks closer to D (h = 8.8 against 9.8), so greedy picks B.',
+      },
+      {
+        label: 'Rush', tag: 'Watch', from: 4, to: 8, focus: { labels: ['B', 'C', 'D'] },
+        title: 'Straight at the goal',
+        text: 'C looks even closer, then D itself. Greedy reaches the goal after very few steps, which is what makes it fast.',
+      },
+      {
+        label: 'The trap', tag: 'Watch', from: 9, to: 9, focus: { labels: ['A', 'B', 'C', 'D', 'E', 'F'] },
+        title: 'Fast, but not cheapest',
+        text: 'The last road, C → D, is long: it costs 14. The route through E and F looked worse at the start but costs less in total. Greedy never checked.',
+      },
+      {
+        label: 'Recap', tag: 'Recap', from: 'end', to: 'end', focus: {},
+        title: 'Compare with A*',
+        text: 'Greedy found A → B → C → D with cost 22, while the best route costs 16. Adding the cost so far to the guess, as A* does, is what fixes this.',
+      },
+    ],
+  },
+
+  maxflow: {
+    example: { demo: 'maxflow.water' },
+    steps: [
+      {
+        label: 'The idea', tag: 'Concept', from: 0, to: 0, focus: {},
+        title: 'How much can get through?',
+        text: 'Water flows from the reservoir (Res) through pipes to the town (Use). Each pipe has a capacity. Maximum flow finds the most water that can arrive per hour. Labels read flow / capacity.',
+      },
+      {
+        label: 'First path', tag: 'Watch', from: 1, to: 3, focus: { labels: ['Res', 'P1', 'DA', 'Use'] },
+        title: 'Find a path and fill it',
+        text: 'The search finds a path from Res to Use with spare room in every pipe. The narrowest pipe on it, 15, is the bottleneck, so 15 units are pushed along the whole path.',
+      },
+      {
+        label: 'More paths', tag: 'Watch', from: 4, to: 9, focus: { labels: ['Res', 'P1', 'P2', 'Tnk', 'DA', 'DC', 'Use'] },
+        title: 'Repeat while room is left',
+        text: 'A second path through P2 carries 12 more, and a third through the tank carries 5. Each time, the flow grows by the bottleneck of the path.',
+      },
+      {
+        label: 'Fill up', tag: 'Watch', from: 10, to: 15, focus: { labels: ['P1', 'P2', 'Tnk', 'DB', 'Use'] },
+        title: 'Through the tank',
+        text: 'Two more paths through the tank and DB add 10 and 8. The total is now 50.',
+      },
+      {
+        label: 'No more room', tag: 'Watch', from: 16, to: 17, focus: {},
+        title: 'Nothing gets through',
+        text: 'The search can no longer reach Use: every way there passes a full pipe. The flow of 50 is the maximum.',
+      },
+      {
+        label: 'Recap', tag: 'Recap', from: 'end', to: 'end', focus: {},
+        title: 'The bottleneck pipes',
+        text: 'The full pipes P2→DC, DA→Use and DB→Use form a minimum cut, and their capacities add up to exactly 50. To get more water to town, one of those pipes has to grow.',
+      },
+    ],
+  },
+
+  vdp: {
+    example: { algo: 'vdp', sample: 'hub' },
+    steps: [
+      {
+        label: 'The idea', tag: 'Concept', from: 0, to: 0, focus: {},
+        title: 'Routes that share nothing',
+        text: 'How many routes from S to T exist that never use the same stop twice? Backup network links and safe evacuation routes ask exactly this. The trick is to turn it into a maximum-flow problem.',
+      },
+      {
+        label: 'Split', tag: 'Watch', from: 1, to: 3, focus: {},
+        title: 'Split every stop in two',
+        text: 'Each stop becomes an entrance and an exit joined by a link of capacity 1. Now at most one route can pass through any stop, and every road also gets capacity 1.',
+      },
+      {
+        label: 'Route one', tag: 'Watch', from: 4, to: 6, focus: {},
+        title: 'Send one unit',
+        text: 'Max flow finds a path S → A → D → F → T and pushes one unit along it. That unit is the first route.',
+      },
+      {
+        label: 'Route two', tag: 'Watch', from: 7, to: 9, focus: {},
+        title: 'And another',
+        text: 'A second unit goes S → C → E → H → T, using none of the first route\u2019s stops.',
+      },
+      {
+        label: 'Stop', tag: 'Watch', from: 10, to: 11, focus: {},
+        title: 'No third route',
+        text: 'No further path is left in the network, so the maximum flow is 2. Since each stop lets only one unit through, that is the number of separate routes.',
+      },
+      {
+        label: 'Recap', tag: 'Recap', from: 'end', to: 'end', focus: {},
+        title: 'Back on the map',
+        text: 'Joining each split stop again shows 2 routes in 2 colours. Menger\u2019s theorem says no larger set exists: some 2 stops would cut every route.',
+      },
+    ],
+  },
+
+  queens: {
+    example: { algo: 'queens', options: { size: '4' } },
+    steps: [
+      {
+        label: 'The idea', tag: 'Concept', from: 0, to: 0, focus: {},
+        title: 'Try, and undo when stuck',
+        text: 'Place 4 queens on a 4 × 4 board so that none can capture another. Backtracking places one queen per row, and when a row has no safe square it goes back and moves an earlier queen.',
+      },
+      {
+        label: 'First tries', tag: 'Watch', from: 1, to: 8, focus: {},
+        title: 'Safe, safe, then stuck',
+        text: 'A queen goes on a4 and another on c3. In row 2 every square is attacked by one of them, along a column or a diagonal.',
+      },
+      {
+        label: 'Backtrack', tag: 'Watch', from: 9, to: 19, focus: {},
+        title: 'Go back one row',
+        text: 'The queen on c3 is removed and tried on d3 instead. That leads one row further, to b2, but row 1 is a dead end too.',
+      },
+      {
+        label: 'Further back', tag: 'Watch', from: 20, to: 25, focus: {},
+        title: 'The first queen moves',
+        text: 'Every choice under a4 has failed, so even the first queen has to move. Backtracking can undo any number of rows.',
+      },
+      {
+        label: 'Solve', tag: 'Watch', from: 26, to: 34, focus: {},
+        title: 'Start again from b4',
+        text: 'With the first queen on b4, the rows fill quickly: d3, a2, and finally c1.',
+      },
+      {
+        label: 'Recap', tag: 'Recap', from: 'end', to: 'end', focus: {},
+        title: 'Solved',
+        text: 'Four queens, none attacking another, after trying 26 squares and backtracking 4 times. Sudoku solvers and timetable planners search the same way.',
+      },
+    ],
+  },
+
+  tsp: {
+    example: { algo: 'tsp', sample: 'cities', options: { method: '2opt' } },
+    steps: [
+      {
+        label: 'The idea', tag: 'Concept', from: 0, to: 0, focus: {},
+        title: 'Visit every city once',
+        text: 'The travelling salesman wants the shortest round trip through every city. Trying every order takes far too long as cities grow, so here a quick rule builds a tour and a second rule improves it.',
+      },
+      {
+        label: 'Nearest', tag: 'Watch', from: 1, to: 7, focus: {},
+        title: 'Always the closest next',
+        text: 'Starting at A, the tour always drives to the nearest city not visited yet: B, D, C, F, G, E, then back to A. Quick, and the tour costs 44.',
+      },
+      {
+        label: 'First swap', tag: 'Watch', from: 8, to: 9, focus: {},
+        title: 'Uncross two roads',
+        text: 'The 2-opt rule removes two roads and reconnects the tour the other way round. Swapping B–D and E–A for B–E and D–A saves 2: the tour now costs 42.',
+      },
+      {
+        label: 'Second swap', tag: 'Watch', from: 10, to: 11, focus: {},
+        title: 'Another improvement',
+        text: 'Another swap saves 3 more. The tour now costs 39.',
+      },
+      {
+        label: 'Recap', tag: 'Recap', from: 'end', to: 'end', focus: {},
+        title: 'Good, not guaranteed best',
+        text: 'No single swap makes the tour shorter any more: it is 2-optimal. Delivery planners use this kind of quick improvement every day, accepting a very good tour instead of the perfect one.',
+      },
+    ],
+  },
+
+  vigenere: {
+    example: { algo: 'vigenere', options: { mode: 'encrypt', message: 'Attack at dawn!', key: 'LEMON' } },
+    steps: [
+      {
+        label: 'The idea', tag: 'Concept', from: 0, to: 0, focus: {},
+        title: 'A different shift per letter',
+        text: 'The Vigenère cipher writes a key word, here LEMON, under the message and repeats it. Each key letter is its own Caesar shift: L moves a letter by 11, E by 4, and so on.',
+      },
+      {
+        label: 'First word', tag: 'Watch', from: 1, to: 6, focus: { cols: [0, 1, 2, 3, 4, 5] },
+        title: 'Same letter, different result',
+        text: 'A shifted by L becomes L. Both t\u2019s in "Attack" turn into different letters, x and f, because they sit under different key letters.',
+      },
+      {
+        label: 'Spaces', tag: 'Watch', from: 7, to: 10, focus: { cols: [5, 6, 7, 8, 9] },
+        title: 'Spaces are copied',
+        text: 'The space is copied unchanged and the key does not move on for it. "at" becomes "ef".',
+      },
+      {
+        label: 'Last word', tag: 'Watch', from: 11, to: 15, focus: { cols: [10, 11, 12, 13, 14] },
+        title: 'The key repeats',
+        text: 'After N the key starts again at L. "dawn" becomes "rnhr", and the exclamation mark is copied.',
+      },
+      {
+        label: 'Recap', tag: 'Recap', from: 'end', to: 'end', focus: {},
+        title: 'Harder, but still breakable',
+        text: '"Attack at dawn!" became "Lxfopv ef rnhr!". Letter counts no longer give it away at once, but once the key length is guessed, each position is a plain Caesar cipher.',
+      },
+    ],
+  },
+
+  xor: {
+    example: { algo: 'xor', options: { mode: 'encrypt', message: 'Hi' } },
+    steps: [
+      {
+        label: 'The idea', tag: 'Concept', from: 0, to: 0, focus: {},
+        title: 'Flip bits with a key',
+        text: 'Computers store "Hi" as bits. XOR compares a message bit with a key bit: equal bits give 0, different bits give 1. Doing it twice with the same key gives the message back.',
+      },
+      {
+        label: 'First byte', tag: 'Watch', from: 1, to: 8, focus: { cols: [0, 1, 2, 3, 4, 5, 6, 7] },
+        title: 'H, bit by bit',
+        text: 'The eight bits of H meet eight bits of the random pad. Wherever the key bit is 1, the message bit flips; where it is 0, it stays.',
+      },
+      {
+        label: 'Second byte', tag: 'Watch', from: 9, to: 16, focus: { cols: [8, 9, 10, 11, 12, 13, 14, 15] },
+        title: 'Then i',
+        text: 'The next eight key bits scramble the letter i the same way. Without the pad, every result is equally likely.',
+      },
+      {
+        label: 'Ciphertext', tag: 'Watch', from: 17, to: 17, focus: {},
+        title: 'Written in hex',
+        text: 'The result bits are grouped into bytes and shown in hexadecimal. This is the ciphertext.',
+      },
+      {
+        label: 'Recap', tag: 'Recap', from: 'end', to: 'end', focus: {},
+        title: 'Perfect, if the pad is used once',
+        text: 'With a truly random pad as long as the message, used only once, XOR cannot be broken. Reuse the pad for a second message and XORing the two ciphertexts cancels it out.',
+      },
+    ],
+  },
+
+  sha256: {
+    example: { algo: 'sha256', options: { mode: 'hash', rounds: 'grouped', message: 'abc' } },
+    steps: [
+      {
+        label: 'The idea', tag: 'Concept', from: 0, to: 0, focus: {},
+        title: 'A fingerprint for data',
+        text: 'SHA-256 turns any message into a 256-bit fingerprint. The same input always gives the same fingerprint, but you cannot run it backwards, and changing one letter changes everything.',
+      },
+      {
+        label: 'Padding', tag: 'Watch', from: 1, to: 3, focus: {},
+        title: 'Fill a 512-bit block',
+        text: 'The 3 bytes of "abc" get a 1 bit, then zeros, then the message length, so they fill exactly one 512-bit block.',
+      },
+      {
+        label: 'Schedule', tag: 'Watch', from: 4, to: 52, focus: {},
+        title: 'Stretch 16 words into 64',
+        text: 'The block is read as 16 words, W0 to W15. Each further word is mixed from four earlier ones with rotations and shifts, until there are 64.',
+      },
+      {
+        label: 'Rounds', tag: 'Watch', from: 53, to: 64, focus: {},
+        title: '64 rounds of mixing',
+        text: 'Eight working values, a to h, are stirred once per word. Each round adds a word and a constant, rotates, and passes the values along.',
+      },
+      {
+        label: 'Digest', tag: 'Watch', from: 65, to: 66, focus: {},
+        title: 'Add and join',
+        text: 'The mixed values are added to the starting hash words, and the eight words are joined into the 256-bit digest.',
+      },
+      {
+        label: 'Recap', tag: 'Recap', from: 'end', to: 'end', focus: {},
+        title: 'The fingerprint of "abc"',
+        text: 'SHA-256("abc") starts ba7816bf… and matches the official test value. Git commits, downloads and blockchains rely on such fingerprints to notice any change.',
+      },
+    ],
+  },
+};
+
+module.exports = { course, lessons };
