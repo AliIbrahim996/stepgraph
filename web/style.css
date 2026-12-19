@@ -807,3 +807,13 @@ kbd { font: 12px var(--font-mono); border: 1px solid var(--border); border-radiu
   .foot { padding: 0 16px 16px; }
   .stageTitle h2 { font-size: 20px; }
 }
+
+/* ---- Lesson embed (app.html?embed=lesson): the canvas alone, inside a Learn page ---------------- */
+
+html.embed body { min-height: 0; background: transparent; overflow: hidden; }
+html.embed .top, html.embed .side, html.embed #footer, html.embed #usesView, html.embed .skip,
+html.embed .stageCard > :not(.canvasWrap) { display: none !important; }
+html.embed .layout { display: block; padding: 0; }
+html.embed .stageCard { padding: 0; border: 0; background: transparent; box-shadow: none; }
+html.embed .canvasWrap { border: 0; border-radius: 0; }
+html.embed #canvas { display: block; width: 100%; height: auto; pointer-events: none; }

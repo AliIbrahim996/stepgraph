@@ -10,6 +10,9 @@
   const REQUEST = window.STEPGRAPH_REQUEST; // request.js: request text and length weights
   const SCENES = window.STEPGRAPH_SCENES;   // scenes.js: scene looks and the scenario file format
   const SAVE_KEY = 'stepgraph-scenario';
+  // app.html?embed=lesson: the canvas alone, driven by a Learn page's lesson player (lesson.js).
+  const EMBED = new URLSearchParams(location.search).get('embed') === 'lesson';
+  if (EMBED) document.documentElement.classList.add('embed');
   const SVGNS = 'http://www.w3.org/2000/svg';
 
   const $ = id => document.getElementById(id);
@@ -1936,7 +1939,7 @@
   // reload. Only working on a scenario (a look, a model, a prop, a name) replaces the saved one:
   // trying out an example, a demo or Random does not.
   function saveScenario() {
-    if (state.demo || !state.ownScenario || !state.algo || !state.algo.usesGraph) return;
+    if (EMBED || state.demo || !state.ownScenario || !state.algo || !state.algo.usesGraph) return;
     try {
       localStorage.setItem(SAVE_KEY, JSON.stringify(scenarioFile()));
       state.hasSaved = true;
@@ -2394,6 +2397,7 @@
   function fatal(html) {
     $('fatal').innerHTML = html;
     $('fatal').hidden = false;
+    if (EMBED && parent !== window) parent.postMessage({ type: 'stepgraph-embed-failed' }, location.origin);
   }
 
   async function start() {
@@ -2425,6 +2429,12 @@
 
     bind();
     selectAlgorithm(state.catalog[0].id);
+    if (EMBED) {
+      showView('simulator');
+      window.STEPGRAPH_EMBED = embedApi();
+      if (parent !== window) parent.postMessage({ type: 'stepgraph-embed-ready' }, location.origin);
+      return;
+    }
     // A share link wins; otherwise bring back the scenario saved in this browser.
     if (location.hash.startsWith(SCENES.SHARE_PREFIX)) importShare();
     else if (savedScenario()) {
@@ -2443,6 +2453,119 @@
       history.replaceState(null, '', location.pathname);
     }
     showView(location.hash === '#uses' ? 'uses' : 'simulator');
+  }
+
+  // ---- Lesson embed --------------------------------------------------------------------------
+  // The Learn pages show this page in an iframe and drive it through window.STEPGRAPH_EMBED:
+  // load an example, play a range of its steps, and move the camera to the part that matters.
+
+  function embedApi() {
+    let token = 0;
+    let camera = { x: 0, y: 0, w: WIDTH, h: HEIGHT };
+    let cameraAnimation = 0;
+    const setCamera = box => {
+      camera = box;
+      svg.setAttribute('viewBox', `${box.x} ${box.y} ${box.w} ${box.h}`);
+    };
+    const stop = () => { token++; stopPlaying(); };
+    // The drawn vertex or cell i of the current picture (graph views keep vertices, strips and boards cells).
+    const element = i => {
+      const parts = [scene.nodes[i], scene.squares[i]].find(p => p && p.g && p.g.isConnected && svg.contains(p.g));
+      return parts ? parts.g : null;
+    };
+    const nodes = () => (state.trace ? state.trace.views[state.trace.steps[state.step].view || 0].nodes : []);
+
+    // The box, in canvas units, around the chosen vertices or strip columns.
+    function focusBox(focus) {
+      const picked = [];
+      nodes().forEach((node, i) => {
+        if ((focus.labels || []).includes(node.label) || (node.x >= 0 && (focus.cols || []).includes(node.x))) picked.push(i);
+      });
+      const inverse = svg.getScreenCTM().inverse();
+      let box = null;
+      for (const i of picked) {
+        const el = element(i);
+        if (!el) continue;
+        const r = el.getBoundingClientRect();
+        for (const [cx, cy] of [[r.left, r.top], [r.right, r.bottom]]) {
+          const p = new DOMPoint(cx, cy).matrixTransform(inverse);
+          box = box ? { x0: Math.min(box.x0, p.x), y0: Math.min(box.y0, p.y), x1: Math.max(box.x1, p.x), y1: Math.max(box.y1, p.y) }
+            : { x0: p.x, y0: p.y, x1: p.x, y1: p.y };
+        }
+      }
+      if (!box) return { x: 0, y: 0, w: WIDTH, h: HEIGHT };
+      const pad = 60;
+      let w = Math.max(box.x1 - box.x0 + pad * 2, WIDTH * 0.45);
+      let h = Math.max(box.y1 - box.y0 + pad * 2, HEIGHT * 0.45);
+      if (w / h > WIDTH / HEIGHT) h = w * HEIGHT / WIDTH; else w = h * WIDTH / HEIGHT;
+      w = Math.min(w, WIDTH); h = Math.min(h, HEIGHT);
+      const x = clamp((box.x0 + box.x1) / 2 - w / 2, 0, WIDTH - w);
+      const y = clamp((box.y0 + box.y1) / 2 - h / 2, 0, HEIGHT - h);
+      return { x, y, w, h };
+    }
+
+    function focus(spec = {}, animate = true) {
+      cancelAnimationFrame(cameraAnimation);
+      const from = camera;
+      setCamera({ x: 0, y: 0, w: WIDTH, h: HEIGHT }); // measure in the whole canvas
+      const target = (spec.labels && spec.labels.length) || (spec.cols && spec.cols.length) ? focusBox(spec) : { x: 0, y: 0, w: WIDTH, h: HEIGHT };
+      if (!animate || reducedMotion.matches) { setCamera(target); return; }
+      const start = performance.now(), time = 650;
+      const ease = t => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
+      const frame = now => {
+        const t = ease(Math.min(1, (now - start) / time));
+        setCamera({
+          x: from.x + (target.x - from.x) * t, y: from.y + (target.y - from.y) * t,
+          w: from.w + (target.w - from.w) * t, h: from.h + (target.h - from.h) * t,
+        });
+        if (t < 1) cameraAnimation = requestAnimationFrame(frame);
+      };
+      setCamera(from);
+      cameraAnimation = requestAnimationFrame(frame);
+    }
+    return {
+      // example: { demo: 'astar.gps' } or { algo, sample, source, target, options }.
+      load(example) {
+        stop();
+        if (example.demo) {
+          const [algoId, useId] = example.demo.split('.');
+          startDemo(algoId, useId);
+        } else {
+          selectAlgorithm(example.algo);
+          if (example.sample) loadSample(example.sample);
+          if (example.source !== undefined) state.source = example.source;
+          if (example.target !== undefined) state.target = example.target;
+          Object.assign(state.options, example.options || {});
+          runSimulation();
+        }
+        stopPlaying();
+        if (!state.trace) return { error: $('error').textContent || 'The example did not run.' };
+        goTo(0);
+        setCamera({ x: 0, y: 0, w: WIDTH, h: HEIGHT });
+        return { steps: state.trace.steps.length };
+      },
+      show(index) { stop(); goTo(index); },
+      // Play steps from..to, one every `ms`; resolves when done, or false if stopped first.
+      play(from, to, ms) {
+        stop();
+        const mine = token;
+        if (reducedMotion.matches || from >= to) { goTo(to); return Promise.resolve(true); }
+        goTo(from);
+        return new Promise(resolve => {
+          const tick = () => {
+            if (mine !== token) { resolve(false); return; }
+            if (state.step >= to) { resolve(true); return; }
+            goTo(state.step + 1);
+            setTimeout(tick, ms);
+          };
+          setTimeout(tick, ms);
+        });
+      },
+      stop,
+      focus,
+      setTheme(theme) { document.documentElement.dataset.theme = theme; },
+      steps: () => (state.trace ? state.trace.steps.length : 0),
+    };
   }
 
   start();

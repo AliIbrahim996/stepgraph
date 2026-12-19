@@ -1,0 +1,214 @@
+/* The lesson player at the top of a Learn page (web/js/lesson.js), and its Course drawer. */
+
+.lesson {
+  margin: 26px 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  overflow: hidden;
+}
+.lessonBar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+}
+.learnPage .lessonBar h2 {
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+  font: 600 12px/1.4 var(--font-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.courseButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 11px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface-2);
+  font: 600 12.5px var(--font-mono);
+  cursor: pointer;
+}
+.courseButton svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.courseButton:hover, .courseButton[aria-expanded="true"] { border-color: var(--accent); color: var(--accent-ink); }
+.lessonOpen { font: 600 12.5px var(--font-mono); text-decoration: none; white-space: nowrap; }
+
+/* ---- Scene ---- */
+
+.lessonStage {
+  position: relative;
+  aspect-ratio: 900 / 520;
+  background:
+    radial-gradient(circle at 1px 1px, var(--dot) 1.2px, transparent 1.6px) 0 0 / 22px 22px,
+    var(--stage);
+  border-bottom: 1px solid var(--border);
+}
+.lessonScene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  opacity: 0;
+  transition: opacity .4s ease;
+}
+.sceneReady .lessonScene { opacity: 1; }
+.lessonFallback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 24px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 14px;
+}
+.lessonReplay {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  font: 600 12px var(--font-mono);
+  cursor: pointer;
+}
+.lessonReplay svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.lessonReplay:hover { border-color: var(--accent); color: var(--accent-ink); }
+
+/* ---- Step card ---- */
+
+.lessonCard { padding: 16px 18px 14px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.lessonSteps { min-height: 132px; }
+.lessonStep:not([hidden]) { animation: lessonIn .35s ease both; }
+@keyframes lessonIn { from { opacity: 0; transform: translateY(6px); } }
+.lessonMeta { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 6px; }
+.lessonCount { font: 600 12px var(--font-mono); color: var(--muted); }
+.lessonTag {
+  font: 600 11px var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  color: var(--muted);
+}
+.lessonTag.tagConcept { border-color: var(--accent); color: var(--accent-ink); }
+.lessonTag.tagRecap { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+.learnPage .lessonStep h3 { margin: 0 0 6px; font: 700 clamp(19px, 2.2vw, 23px)/1.25 var(--font-head); }
+.lessonStep p:last-child { margin: 0; line-height: 1.6; max-width: 68ch; }
+
+.lessonNav { display: flex; align-items: center; gap: 10px; }
+.lessonNav .button { padding: 8px 14px; font-size: 14px; white-space: nowrap; }
+.lessonNav .button:disabled { opacity: .45; cursor: default; transform: none; }
+.learnPage .lessonPills {
+  position: relative;
+  flex: 1;
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  padding: 2px;
+  list-style: none;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.lessonPills::-webkit-scrollbar { display: none; }
+.lessonPills li { flex: none; }
+.learnPage .courseList, .learnPage .courseChapter ol { display: block; padding-left: 0; }
+.lessonPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  min-width: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font: 600 12.5px var(--font-mono);
+  cursor: pointer;
+  transition: background .25s ease, border-color .25s ease, color .25s ease;
+}
+.lessonPill .pillLabel {
+  max-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  transition: max-width .35s ease;
+}
+.lessonPill[aria-current="step"] { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+.lessonPill[aria-current="step"] .pillLabel { max-width: 14em; }
+.lessonPill.seen { color: var(--text); border-color: var(--border-strong); }
+.lessonPill.seen .pillNum::after { content: " ✓"; color: var(--accent-ink); }
+.lessonPill:hover:not([aria-current="step"]) { border-color: var(--accent); }
+
+/* ---- Course drawer ---- */
+
+.courseShade { position: fixed; inset: 0; z-index: 40; background: rgba(0, 0, 0, .45); }
+.course {
+  position: fixed;
+  z-index: 41;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: min(340px, 88vw);
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  transform: translateX(-100%);
+  transition: transform .25s ease;
+}
+.course.open { transform: none; }
+.courseHead { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-bottom: 1px solid var(--border); }
+.courseTitle { margin: 0; font: 700 18px var(--font-head); }
+.courseHead .iconButton { font-size: 22px; line-height: 1; background: none; border: 0; cursor: pointer; }
+.learnPage .courseList { flex: 1; overflow-y: auto; margin: 0; padding: 8px 10px 16px; list-style: none; }
+.courseChapterName { margin: 14px 8px 6px; font: 600 11.5px var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.courseChapterName span { color: var(--accent-ink); }
+.courseChapter ol { margin: 0; padding: 0; list-style: none; }
+.courseChapter a {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  color: var(--text);
+  text-decoration: none;
+  font-size: 14.5px;
+}
+.courseChapter a:hover { background: var(--surface-2); }
+.courseChapter a[aria-current="page"] { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
+.courseCount { font: 12px var(--font-mono); color: var(--muted); white-space: nowrap; }
+.courseChapter a.done .courseCount { color: var(--accent-ink); }
+.courseFoot { padding: 12px 16px 16px; border-top: 1px solid var(--border); display: grid; gap: 8px; }
+.courseProgress { display: flex; justify-content: space-between; margin: 0; font: 12px var(--font-mono); color: var(--muted); }
+.courseBar { height: 6px; border-radius: 99px; background: var(--surface-3); overflow: hidden; }
+.courseBar span { display: block; height: 100%; width: 0; background: var(--accent); transition: width .4s ease; }
+.linkButton { justify-self: start; padding: 0; border: 0; background: none; color: var(--muted); font: 12px var(--font-mono); text-decoration: underline; cursor: pointer; }
+.linkButton:hover { color: var(--accent-ink); }
+
+/* ---- Phones ---- */
+
+@media (max-width: 640px) {
+  .lessonBar { flex-wrap: wrap; }
+  .lessonBar h2 { order: 3; flex-basis: 100%; }
+  .lessonNav { flex-wrap: wrap; }
+  .learnPage .lessonPills { order: -1; flex-basis: 100%; }
+  .lessonNav .button { flex: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lessonScene, .lessonPill, .lessonPill .pillLabel, .course, .courseBar span { transition: none; }
+  .lessonStep:not([hidden]) { animation: none; }
+}
