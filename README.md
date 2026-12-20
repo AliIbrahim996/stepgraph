@@ -28,7 +28,7 @@ fails when they are out of date. The same command stamps local CSS and JS links 
 `tools/cards/` holds the pages the social card and touch icon were rendered from.
 
 This repository started as a solver for the vertex-disjoint path problem. That solver is still
-here, now as one of fifteen simulations.
+here, now as one of sixteen simulations.
 
 ## Algorithms
 
@@ -48,10 +48,11 @@ here, now as one of fifteen simulations.
 | Vigenère cipher | a repeating key written under the message, each letter shifted by its own key letter |
 | XOR cipher and one-time pad | message, key and result bits; ciphertext in hex; why reusing a pad leaks information |
 | SHA-256 hash | padded blocks, message schedule, compression rounds, final digest and the avalanche effect |
+| HMAC | padded key, ipad and opad, the inner and outer SHA-256 hashes, and a constant-time tag check |
 | Password hashing | equal plain hashes, unique salts, PBKDF2-HMAC-SHA-256 work and login verification |
 
 The ciphers are teaching implementations, not a way to protect real data. Caesar and Vigenère
-shift only letters A–Z; XOR and SHA-256 work on UTF-8 bytes. The SHA-256 page is a teaching implementation, not a way to protect real data.
+shift only letters A–Z; XOR, SHA-256 and HMAC work on UTF-8 bytes. The SHA-256 and HMAC pages are teaching implementations, not a way to protect real data.
 
 Password hashing is also a teaching implementation. Its PBKDF2 iteration counts are intentionally
 small and the per-user salts are repeatable, so the steps can be compared. Real services should use

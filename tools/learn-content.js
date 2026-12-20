@@ -368,6 +368,37 @@ module.exports = {
     ],
     related: ['xor', 'vigenere'],
   },
+  hmac: {
+    slug: 'hmac',
+    title: 'HMAC: how a shared key authenticates a message, step by step',
+    short: 'HMAC',
+    meta: 'See how HMAC-SHA-256 pads a shared key, mixes it with ipad and opad, hashes twice to make a tag, and how the receiver checks that tag in constant time.',
+    answer: 'HMAC turns a shared secret key and a message into a short tag. The sender sends the message with its tag; the receiver, who has the same key, computes the tag again and accepts the message only if both tags match. A changed message or a wrong key gives a completely different tag. HMAC-SHA-256 hashes the key and message twice, which also stops the length-extension trick that breaks a plain hash of key and message. This Stepgraph page is a teaching implementation, not for protecting real data.',
+    when: [
+      'Checking that an API request or webhook really came from someone holding the shared key.',
+      'Detecting any change to a message on its way, by accident or on purpose.',
+      'Learning why a plain hash of key plus message is not a safe tag.',
+    ],
+    steps: [
+      'Fit the key to SHA-256\'s 64-byte block: hash it first if it is longer, then pad it with zero bytes.',
+      'XOR every key byte with ipad (0x36) and hash that block followed by the message: this is the inner hash.',
+      'XOR every key byte with opad (0x5c) and hash that block followed by the inner hash: this is the tag.',
+      'Send the message with its tag. The receiver repeats the same steps with its own key and the message it got.',
+      'Compare the two tags byte by byte, always checking all 32 bytes in constant time, and accept only if every byte matches.',
+    ],
+    uses: [
+      'Signing webhooks and API requests (for example payment and source-control webhooks).',
+      'Protecting session cookies and tokens such as JSON Web Tokens signed with HS256.',
+      'Checking messages inside TLS and VPN protocols.',
+      'Building other tools, such as PBKDF2 for password hashing and HKDF for deriving keys.',
+    ],
+    faq: [
+      ['Why not just hash the key and the message together?', 'With SHA-256, the digest of key followed by message is the hash\'s whole internal state. Anyone who sees it can keep hashing from that point and get a valid digest for the message with extra bytes added, without knowing the key. HMAC\'s second hash hides that inner state, so the trick fails.'],
+      ['Why compare the tags in constant time?', 'If the check stopped at the first different byte, an attacker could time many tries and learn the correct tag one byte at a time. Checking every byte, whatever happens, takes the same time and gives nothing away.'],
+      ['Is HMAC the same as a digital signature?', 'No. Both sides of HMAC share one secret key, so either side could have made the tag. A digital signature uses a private key to sign and a public key to verify, so anyone can check it but only the owner can make it.'],
+    ],
+    related: ['sha256', 'password-hashing'],
+  },
   'password-hashing': {
     slug: 'password-hashing-salt',
     title: 'Password hashing: salts and key stretching, step by step',

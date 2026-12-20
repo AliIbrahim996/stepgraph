@@ -2470,16 +2470,25 @@
     const stop = () => { token++; stopPlaying(); };
     // The drawn vertex or cell i of the current picture (graph views keep vertices, strips and boards cells).
     const element = i => {
-      const parts = [scene.nodes[i], scene.squares[i]].find(p => p && p.g && p.g.isConnected && svg.contains(p.g));
-      return parts ? parts.g : null;
+      const parts = [scene.nodes[i], scene.squares[i]].map(p => p && (p.g || p.head)).find(g => g && g.isConnected && svg.contains(g));
+      return parts || null;
     };
     const nodes = () => (state.trace ? state.trace.views[state.trace.steps[state.step].view || 0].nodes : []);
 
     // The box, in canvas units, around the chosen vertices or strip columns.
     function focusBox(focus) {
       const picked = [];
-      nodes().forEach((node, i) => {
+      const all = nodes();
+      // A strip row heading (column -1) has no cell of its own: it stands for the rows below it,
+      // down to the next heading.
+      const headingYs = all.filter(n => n.x < 0).map(n => n.y).sort((a, b) => a - b);
+      const blocks = all.filter(n => n.x < 0 && (focus.labels || []).includes(n.label)).map(n => {
+        const next = headingYs.find(y => y > n.y);
+        return [n.y, next === undefined ? Infinity : next];
+      });
+      all.forEach((node, i) => {
         if ((focus.labels || []).includes(node.label) || (node.x >= 0 && (focus.cols || []).includes(node.x))) picked.push(i);
+        else if (node.x >= 0 && blocks.some(([from, to]) => node.y >= from && node.y < to)) picked.push(i);
       });
       const inverse = svg.getScreenCTM().inverse();
       let box = null;

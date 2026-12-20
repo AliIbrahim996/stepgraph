@@ -55,6 +55,8 @@ namespace stepgraph
 		//! Second message and crib for the XOR key reuse demonstration.
 		std::string message2;
 		std::string crib;
+		//! HMAC verify mode: the key the receiver uses. Read to the end of its line.
+		std::string key2;
 		//! XOR key style, deterministic pad seed, and crib position.
 		std::string pad{ "pad" };
 		int seed{ 42 };
@@ -258,6 +260,8 @@ namespace stepgraph
 	//! PBKDF2-HMAC-SHA-256; the caller selects the small work factor and derived-key length.
 	std::vector<std::uint8_t> pbkdf2HmacSha256(const std::string& password, const std::string& salt,
 		int iterations, std::size_t length);
+	//! HMAC-SHA-256 step by step: padded key, ipad and opad, the two hashes, and (verify mode) the tag check.
+	void runHmac(const Request& request, Tracer& tracer);
 	//! Plain hashes, salted hashes, PBKDF2 stretching and login verification.
 	void runPasswordHashing(const Request& request, Tracer& tracer);
 
