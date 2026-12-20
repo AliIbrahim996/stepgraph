@@ -16,7 +16,7 @@ const course = [
   { chapter: 'Flow and paths', ids: ['maxflow', 'vdp'] },
   { chapter: 'Puzzles', ids: ['queens', 'tsp'] },
   { chapter: 'Ciphers', ids: ['caesar', 'vigenere', 'xor'] },
-  { chapter: 'Hashing', ids: ['sha256', 'password-hashing'] },
+  { chapter: 'Hashing', ids: ['sha256', 'hmac', 'password-hashing'] },
 ];
 
 const lessons = {
@@ -457,6 +457,46 @@ const lessons = {
     ],
   },
 
+  hmac: {
+    example: { algo: 'hmac', options: { mode: 'tag', key: 'Jefe', message: 'what do ya want for nothing?' } },
+    steps: [
+      {
+        label: 'The idea', tag: 'Concept', from: 0, to: 0, focus: {},
+        title: 'A tag only the key holder can make',
+        text: 'Two sides share a secret key. The sender sends a message with a tag made from the key and the message; the receiver makes the tag again and compares. Here the key is "Jefe".',
+      },
+      {
+        label: 'Key block', tag: 'Watch', from: 0, to: 1, focus: { labels: ['Key K'] },
+        title: 'Fit the key to one block',
+        text: 'SHA-256 reads 64-byte blocks. The 4-byte key fits, so it is padded with 60 zero bytes. A key longer than 64 bytes would be hashed first.',
+      },
+      {
+        label: 'ipad', tag: 'Watch', from: 2, to: 5, focus: { labels: ['Key K', 'K \u2295 ipad'] },
+        title: 'Mix in ipad',
+        text: 'Every byte of the key block is XORed with 0x36, called ipad. The zero bytes all become 36.',
+      },
+      {
+        label: 'Inner hash', tag: 'Watch', from: 6, to: 7, focus: { labels: ['K \u2295 ipad', 'Inner hash'] },
+        title: 'The inner hash',
+        text: 'The message goes after that block, and SHA-256 of all 92 bytes gives the 32-byte inner hash.',
+      },
+      {
+        label: 'Tag', tag: 'Watch', from: 8, to: 13, focus: { labels: ['K \u2295 opad', 'Tag'] },
+        title: 'Mix in opad and hash again',
+        text: 'The key block is XORed with 0x5c, called opad. SHA-256 of that block followed by the inner hash is the tag, 5bdcc146\u2026',
+      },
+      {
+        label: 'Why twice', tag: 'Watch', from: 14, to: 14, focus: {},
+        title: 'Why two hashes',
+        text: 'A plain SHA-256 of key and message can be extended by anyone who sees it, without the key. The outer hash hides the inner state, so that trick fails.',
+      },
+      {
+        label: 'Recap', tag: 'Recap', from: 'end', to: 'end', focus: {},
+        title: 'The tag for "Jefe"',
+        text: 'The tag matches the official test value (RFC 4231, case 2). In verify mode the receiver recomputes it and compares all 32 bytes in constant time; a changed message or wrong key fails.',
+      },
+    ],
+  },
   sha256: {
     example: { algo: 'sha256', options: { mode: 'hash', rounds: 'grouped', message: 'abc' } },
     steps: [

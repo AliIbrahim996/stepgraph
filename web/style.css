@@ -690,6 +690,10 @@ kbd { font: 12px var(--font-mono); border: 1px solid var(--border); border-radiu
 .cell.n-visited .piece text { fill: var(--muted); }
 .cell.n-path rect { fill: color-mix(in srgb, var(--path) 26%, var(--sq-light)); stroke: color-mix(in srgb, var(--path) 70%, var(--border)); }
 .cell.n-path .piece text { fill: var(--text); }
+.cell.n-frontier rect { fill: color-mix(in srgb, var(--frontier) 22%, var(--sq-light)); stroke: color-mix(in srgb, var(--frontier) 70%, var(--border)); }
+/* A differing byte gets a dashed red border, so the difference is not shown by colour alone. */
+.cell.n-cycle rect { fill: color-mix(in srgb, var(--cycle) 30%, var(--sq-light)); stroke: var(--cycle); stroke-width: 2; stroke-dasharray: 3 2; }
+.cell.n-cycle .piece text { fill: var(--text); }
 .frame { fill: none; stroke: var(--border-strong); stroke-width: 1.5; }
 
 .rubber { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 5 5; pointer-events: none; }

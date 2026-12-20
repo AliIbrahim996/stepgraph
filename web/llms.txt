@@ -21,6 +21,7 @@ Stepgraph is made by Tech with Ali (@techWithAli). Every algorithm is implemente
 - [XOR and one-time pad](https://aliibrahim996.github.io/stepgraph/learn/xor-cipher-one-time-pad/): XOR is a bit operation that undoes itself: XOR a message with a key, then XOR the result with the same key to recover the message.
 - [SHA-256](https://aliibrahim996.github.io/stepgraph/learn/sha-256/): SHA-256 turns a message into a 256-bit fingerprint.
 - [Password hashing](https://aliibrahim996.github.io/stepgraph/learn/password-hashing-salt/): A password database should store a slow password hash, not a plain password or a fast hash.
+- [HMAC](https://aliibrahim996.github.io/stepgraph/learn/hmac/): HMAC turns a shared secret key and a message into a short tag.
 
 ## Use it
 
@@ -30,4 +31,4 @@ Stepgraph is made by Tech with Ali (@techWithAli). Every algorithm is implemente
 ## Facts
 
 - Free, no sign-up, nothing to install; runs in any modern browser.
-- Algorithms: Breadth-first search (BFS), Depth-first search (DFS), Cycle detection, Dijkstra's algorithm, A* search, Greedy best-first search, Maximum flow, Vertex-disjoint paths, Eight queens (backtracking), Travelling salesman problem (TSP), Caesar cipher, Vigenère cipher, XOR and one-time pad, SHA-256, Password hashing.
+- Algorithms: Breadth-first search (BFS), Depth-first search (DFS), Cycle detection, Dijkstra's algorithm, A* search, Greedy best-first search, Maximum flow, Vertex-disjoint paths, Eight queens (backtracking), Travelling salesman problem (TSP), Caesar cipher, Vigenère cipher, XOR and one-time pad, SHA-256, Password hashing, HMAC.
