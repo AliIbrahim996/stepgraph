@@ -487,6 +487,89 @@ namespace
 		expect("password hashing preserves UTF-8 input", validate(request), "");
 	}
 
+	void testHmac()
+	{
+		Request request;
+		request.algorithm = "hmac";
+		request.mode = "tag";
+		request.key = "Jefe";
+		request.message = "what do ya want for nothing?";
+		expect("HMAC default validates", validate(request), "");
+		Tracer tag;
+		runHmac(request, tag);
+		expect("HMAC traced tag is RFC 4231 case 2", tag.result("tag"),
+			"5bdcc146bf60754e6a042426089575c75a003f089d2739839dec58b964ec3843");
+		expect("HMAC short key is not hashed", tag.result("keyHashed"), "false");
+		checks++;
+		if (tag.stepCount() < 15 || tag.stepCount() > 80)
+		{
+			failures++;
+			std::printf("FAIL  HMAC tag run has %zu steps, expected 15-80\n", tag.stepCount());
+		}
+		const std::string tagJson = tag.toJson("hmac");
+		checks++;
+		if (tagJson.find("\"layout\":\"strip\"") == std::string::npos
+			|| tagJson.find("Why not SHA-256(key || message)?") == std::string::npos
+			|| tagJson.find("teaching implementation") == std::string::npos)
+		{
+			failures++;
+			std::printf("FAIL  HMAC run misses the strip layout, the length-extension panel or the teaching note\n");
+		}
+
+		// RFC 4231 case 6: a 131-byte key is hashed first. Here, a printable 80-byte key must match the untraced code.
+		request.key = std::string(80, 'k');
+		Tracer longKey;
+		runHmac(request, longKey);
+		expect("HMAC long key is hashed", longKey.result("keyHashed"), "true");
+		expect("HMAC long key matches untraced HMAC", longKey.result("tag"),
+			digestHex(hmacSha256(std::string(80, 'k'), request.message)));
+		request.key = std::string(64, 'k');
+		Tracer exactKey;
+		runHmac(request, exactKey);
+		expect("HMAC 64-byte key is not hashed", exactKey.result("keyHashed"), "false");
+		expect("HMAC 64-byte key matches untraced HMAC", exactKey.result("tag"),
+			digestHex(hmacSha256(std::string(64, 'k'), request.message)));
+
+		request.key = "Jefe";
+		request.mode = "verify";
+		request.key2 = "Jefe";
+		request.message2 = request.message;
+		expect("HMAC verify validates", validate(request), "");
+		Tracer same;
+		runHmac(request, same);
+		expect("HMAC verify accepts the same message and key", same.result("verified"), "true");
+		expect("HMAC verify counts no differing bytes", same.result("differentBytes"), "0");
+		request.message2 = "what do ya want for nothing!";
+		Tracer changed;
+		runHmac(request, changed);
+		expect("HMAC verify rejects a changed message", changed.result("verified"), "false");
+		request.message2 = request.message;
+		request.key2 = "Jeff";
+		Tracer wrongKey;
+		runHmac(request, wrongKey);
+		expect("HMAC verify rejects a wrong key", wrongKey.result("verified"), "false");
+		checks++;
+		if (wrongKey.toJson("hmac").find("The receiver's key is not the sender's key.") == std::string::npos)
+		{
+			failures++;
+			std::printf("FAIL  HMAC verify does not explain a wrong key\n");
+		}
+
+		request.key2 = "";
+		expect("HMAC verify needs a receiver key", validate(request).empty() ? "ok" : "error", "error");
+		request.key2 = "Jefe";
+		request.message = std::string(101, 'a');
+		expect("HMAC rejects a long message", validate(request).empty() ? "ok" : "error", "error");
+		request.message = "tab\there";
+		expect("HMAC rejects control characters", validate(request).empty() ? "ok" : "error", "error");
+		request.message = "\xD9\x83\xD9\x84\xD9\x85\xD8\xA9";
+		request.message2 = request.message;
+		expect("HMAC accepts UTF-8 text", validate(request), "");
+		Tracer arabic;
+		runHmac(request, arabic);
+		expect("HMAC verifies UTF-8 text", arabic.result("verified"), "true");
+	}
+
 	//! Complete graph on points of a line, weight = distance.
 	Graph lineCities(const std::vector<double>& positions)
 	{
@@ -612,7 +695,7 @@ namespace
 			const std::string extra = algorithm == "maxflow" || algorithm == "vdp" ? "strategy dfs\n" : "";
 			expect("200-vertex chain (" + algorithm + ")", isError(runFromText("algorithm " + algorithm + "\n" + extra + chain)), "ok");
 		}
-		expect("catalog size", std::to_string(catalog().size()), "15");
+		expect("catalog size", std::to_string(catalog().size()), "16");
 		Request emptyHash;
 		emptyHash.algorithm = "sha256";
 		emptyHash.mode = "hash";
@@ -668,6 +751,7 @@ int main()
 	testXor();
 	testSha256();
 	testPasswordHashing();
+	testHmac();
 	testTravellingSalesman();
 	testRequests();
 	std::printf("%d checks, %d failed\n", checks, failures);

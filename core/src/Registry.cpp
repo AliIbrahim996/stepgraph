@@ -68,6 +68,8 @@ namespace stepgraph
 			{ "alice", "Alice" }, { "bob", "Bob" }, { "carol", "Carol" }, { "dana", "Dana" } } };
 		const Option passwordIterationsOption{ "iterations", "PBKDF2 iterations", {
 			{ "4", "4 (default)" }, { "1", "1" }, { "2", "2" }, { "8", "8" } } };
+		const Option hmacModeOption{ "mode", "Mode", {
+			{ "tag", "Compute a tag" }, { "verify", "Verify a received message" } } };
 		const Option shaRoundsOption{ "rounds", "Round detail", {
 			{ "grouped", "Group rounds 4–63 in eights" }, { "every", "Show every round" } } };
 		Option xorCribOffsetOption()
@@ -215,7 +217,14 @@ namespace stepgraph
 					"O(accounts × iterations) hash work", Need::No, Need::No, false, "",
 					{ passwordAccountOption, passwordIterationsOption }, &runPasswordHashing },
 					{ withInputUnit({ "message", "Shared weak password (max 32 UTF-8 bytes)", "password", 32, {} }, "bytes"),
-					  withInputUnit({ "key", "Password entered at login (max 32 UTF-8 bytes)", "password", 32, {} }, "bytes") }) };
+					  withInputUnit({ "key", "Password entered at login (max 32 UTF-8 bytes)", "password", 32, {} }, "bytes") }),
+				textAlgorithm({ "hmac", "HMAC (message authentication)", "Security",
+					"See how HMAC-SHA-256 mixes a shared key into two hashes to make a tag, and how the receiver checks it. A changed message or a wrong key gives a different tag. A teaching implementation, not for protecting real data.",
+					"O(n) time: two SHA-256 passes", Need::No, Need::No, false, "", { hmacModeOption }, &runHmac },
+					{ withInputUnit({ "key", "Shared key (max 80 UTF-8 bytes)", "Jefe", 80, {} }, "bytes"),
+					  withInputUnit({ "message", "Message (max 100 UTF-8 bytes)", "what do ya want for nothing?", 100, {} }, "bytes"),
+					  shownInModes(withInputUnit({ "message2", "Message received (max 100 UTF-8 bytes)", "what do ya want for nothing!", 100, {} }, "bytes"), { "verify" }),
+					  shownInModes(withInputUnit({ "key2", "Receiver's key (max 80 UTF-8 bytes)", "Jefe", 80, {} }, "bytes"), { "verify" }) }) };
 		}
 
 		const char* needName(Need need)
@@ -368,7 +377,7 @@ namespace stepgraph
 			else if (keyword == "account") ok = static_cast<bool>(fields >> request.account);
 			else if (keyword == "iterations") ok = static_cast<bool>(fields >> request.iterations);
 			else if (keyword == "shift") ok = static_cast<bool>(fields >> request.shift);
-			else if (keyword == "message" || keyword == "key" || keyword == "message2" || keyword == "crib")
+			else if (keyword == "message" || keyword == "key" || keyword == "message2" || keyword == "crib" || keyword == "key2")
 			{
 				// The text is the rest of the line after one separating space, kept exactly as typed.
 				std::string text;
@@ -377,6 +386,7 @@ namespace stepgraph
 				if (keyword == "message") request.message = text;
 				else if (keyword == "key") request.key = text;
 				else if (keyword == "message2") request.message2 = text;
+				else if (keyword == "key2") request.key2 = text;
 				else request.crib = text;
 			}
 			else if (keyword == "pad") ok = static_cast<bool>(fields >> request.pad);
@@ -440,6 +450,29 @@ namespace stepgraph
 				if (request.rounds != "grouped" && request.rounds != "every") return "Choose grouped or every-round detail.";
 				if (request.message.size() > 119) return "Use at most 119 UTF-8 bytes so the padded message fits in two blocks.";
 				if (request.mode == "avalanche" && request.message.empty()) return "Type at least one byte to flip in avalanche mode.";
+			}
+			if (info->id == "hmac")
+			{
+				const bool verify = request.mode == "verify";
+				if (request.mode != "tag" && !verify) return "Choose to compute a tag or to verify a message.";
+				const auto printable = [](const std::string& text)
+				{
+					for (unsigned char value : text) if (value < 0x20 || value == 0x7f) return false;
+					return true;
+				};
+				if (request.key.empty()) return "Type a shared key first.";
+				if (request.message.empty()) return "Type a message first.";
+				if (request.key.size() > 80) return "Use a key of at most 80 UTF-8 bytes.";
+				if (request.message.size() > 100) return "Use a message of at most 100 UTF-8 bytes.";
+				if (!printable(request.key) || !printable(request.message)) return "The key and message cannot contain control characters.";
+				if (verify)
+				{
+					if (request.key2.empty()) return "Type the receiver's key.";
+					if (request.message2.empty()) return "Type the message the receiver got.";
+					if (request.key2.size() > 80) return "Use a receiver's key of at most 80 UTF-8 bytes.";
+					if (request.message2.size() > 100) return "Use a received message of at most 100 UTF-8 bytes.";
+					if (!printable(request.key2) || !printable(request.message2)) return "The key and message cannot contain control characters.";
+				}
 			}
 			if (info->id == "password-hashing")
 			{
