@@ -505,8 +505,8 @@ namespace
 		Request request;
 		request.algorithm = "rsa";
 		request.mode = "number";
-		request.rsaP = "61";
-		request.rsaQ = "53";
+		request.primeP = "61";
+		request.primeQ = "53";
 		request.exponent = "17";
 		request.message = "65";
 		expect("RSA textbook validates", validate(request), "");
@@ -536,8 +536,8 @@ namespace
 		Tracer automatic;
 		runRsa(request, automatic);
 		expect("RSA automatic e", automatic.result("e"), "17");
-		request.rsaP = "46337";
-		request.rsaQ = "46327";
+		request.primeP = "46337";
+		request.primeQ = "46327";
 		request.message = "2146654000";
 		expect("RSA largest primes validate", validate(request), "");
 		Tracer big;
@@ -552,8 +552,8 @@ namespace
 		}
 
 		// A word, letter by letter: the two Ls give the same ciphertext.
-		request.rsaP = "61";
-		request.rsaQ = "53";
+		request.primeP = "61";
+		request.primeQ = "53";
 		request.exponent = "17";
 		request.mode = "word";
 		request.message = "HELLO";
@@ -575,7 +575,7 @@ namespace
 		{
 			Request r;
 			r.algorithm = "rsa";
-			r.rsaP = p; r.rsaQ = q; r.exponent = e; r.mode = mode; r.message = m;
+			r.primeP = p; r.primeQ = q; r.exponent = e; r.mode = mode; r.message = m;
 			return validate(r);
 		};
 		const auto fails = [&](const std::string& name, const std::string& message, const std::string& part)
@@ -601,6 +601,86 @@ namespace
 		fails("word empty", problem("61", "53", "17", "word", ""), "word");
 		fails("letter code too big", problem("5", "7", "auto", "word", "A"), "bigger primes");
 		fails("bad mode", problem("61", "53", "17", "other", "65"), "number or a word");
+	}
+
+	void testDiffieHellman()
+	{
+		expect("smallest factor", std::to_string(smallestFactor(91)) + " " + std::to_string(smallestFactor(23)), "7 0");
+		expect("binary digits", binaryDigits(6) + " " + binaryDigits(0), "110 0");
+
+		// The textbook example: p = 23, g = 5, a = 6, b = 15.
+		Request request;
+		request.algorithm = "diffie-hellman";
+		request.mode = "exchange";
+		request.primeP = "23";
+		request.dhBase = "5";
+		request.dhAlice = "6";
+		request.dhBob = " 15 ";
+		request.dhEve = "13";
+		expect("DH textbook validates", validate(request), "");
+		Tracer textbook;
+		runDiffieHellman(request, textbook);
+		expect("DH A and B", textbook.result("A") + " " + textbook.result("B"), "8 19");
+		expect("DH shared key", textbook.result("keyAlice") + " " + textbook.result("keyBob"), "2 2");
+		expect("DH generator", textbook.result("generator"), "true");
+		const auto steps = [&](const std::string& name, const Tracer& tracer, std::size_t most)
+		{
+			checks++;
+			if (tracer.stepCount() < 15 || tracer.stepCount() > most)
+			{
+				failures++;
+				std::printf("FAIL  DH %s has %zu steps, expected 15-%zu\n", name.c_str(), tracer.stepCount(), most);
+			}
+		};
+		steps("textbook run", textbook, 80);
+		const std::string json = textbook.toJson("diffie-hellman");
+		expect("DH layout and note", json.find("\"layout\":\"pipeline\"") != std::string::npos
+			&& json.find("teaching implementation") != std::string::npos ? "ok" : "missing", "ok");
+
+		// Eve in the middle shares one key with each side.
+		request.mode = "mitm";
+		expect("DH attack validates", validate(request), "");
+		Tracer attack;
+		runDiffieHellman(request, attack);
+		expect("DH Eve's value", attack.result("E"), "21");
+		expect("DH Eve has Alice's key", attack.result("eveWithAlice"), attack.result("keyAlice"));
+		expect("DH Eve has Bob's key", attack.result("eveWithBob"), attack.result("keyBob"));
+		expect("DH the two keys differ", attack.result("keyAlice") == attack.result("keyBob") ? "same" : "differ", "differ");
+		steps("attack run", attack, 80);
+
+		// The biggest prime and secrets, and a base that is not a generator.
+		request.mode = "exchange";
+		request.primeP = "46337";
+		request.dhBase = "46336";
+		request.dhAlice = "46335";
+		request.dhBob = "46334";
+		expect("DH largest values validate", validate(request), "");
+		Tracer big;
+		runDiffieHellman(request, big);
+		expect("DH largest keys agree", big.result("keyAlice"), big.result("keyBob"));
+		expect("DH weak base is reported", big.result("generator"), "false");
+		steps("largest run", big, 100);
+
+		const auto problem = [&](const std::string& p, const std::string& g, const std::string& a, const std::string& b,
+			const std::string& e, const std::string& mode, const std::string& part)
+		{
+			Request r;
+			r.algorithm = "diffie-hellman";
+			r.primeP = p; r.dhBase = g; r.dhAlice = a; r.dhBob = b; r.dhEve = e; r.mode = mode;
+			const std::string message = validate(r);
+			expect("DH error: " + part, message.find(part) == std::string::npos ? message : part, part);
+		};
+		problem("21", "5", "6", "15", "", "exchange", "not prime");
+		problem("3", "2", "2", "2", "", "exchange", "from 5 to 46340");
+		problem("", "5", "6", "15", "", "exchange", "Type p");
+		problem("46349", "5", "6", "15", "", "exchange", "Type p");
+		problem("23", "1", "6", "15", "", "exchange", "Type g");
+		problem("23", "23", "6", "15", "", "exchange", "Type g");
+		problem("23", "5", "1", "15", "", "exchange", "Alice's secret");
+		problem("23", "5", "22", "15", "", "exchange", "Alice's secret");
+		problem("23", "5", "6", "x", "", "exchange", "Bob's secret");
+		problem("23", "5", "6", "15", "", "mitm", "Eve's secret");
+		problem("23", "5", "6", "15", "13", "other", "man-in-the-middle");
 	}
 
 	void testHmac()
@@ -811,7 +891,7 @@ namespace
 			const std::string extra = algorithm == "maxflow" || algorithm == "vdp" ? "strategy dfs\n" : "";
 			expect("200-vertex chain (" + algorithm + ")", isError(runFromText("algorithm " + algorithm + "\n" + extra + chain)), "ok");
 		}
-		expect("catalog size", std::to_string(catalog().size()), "17");
+		expect("catalog size", std::to_string(catalog().size()), "18");
 		Request emptyHash;
 		emptyHash.algorithm = "sha256";
 		emptyHash.mode = "hash";
@@ -869,6 +949,7 @@ int main()
 	testPasswordHashing();
 	testHmac();
 	testRsa();
+	testDiffieHellman();
 	testTravellingSalesman();
 	testRequests();
 	std::printf("%d checks, %d failed\n", checks, failures);

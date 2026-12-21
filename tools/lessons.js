@@ -15,7 +15,8 @@ const course = [
   { chapter: 'Shortest paths', ids: ['dijkstra', 'astar', 'greedy'] },
   { chapter: 'Flow and paths', ids: ['maxflow', 'vdp'] },
   { chapter: 'Puzzles', ids: ['queens', 'tsp'] },
-  { chapter: 'Ciphers', ids: ['caesar', 'vigenere', 'xor', 'rsa'] },
+  { chapter: 'Ciphers', ids: ['caesar', 'vigenere', 'xor'] },
+  { chapter: 'Public keys', ids: ['rsa', 'diffie-hellman'] },
   { chapter: 'Hashing', ids: ['sha256', 'hmac', 'password-hashing'] },
 ];
 
@@ -494,6 +495,41 @@ const lessons = {
         label: 'Recap', tag: 'Recap', from: 'end', to: 'end', focus: {},
         title: 'Back to 65',
         text: 'c^d mod n gives 65 again, because e \u00d7 d leaves remainder 1 mod \u03c6(n). Real RSA uses primes hundreds of digits long and random padding; this is only for learning.',
+      },
+    ],
+  },
+  'diffie-hellman': {
+    example: { algo: 'diffie-hellman', options: { mode: 'exchange', p: '23', g: '5', a: '6', b: '15', e: '13' } },
+    steps: [
+      {
+        label: 'The idea', tag: 'Concept', from: 0, to: 2, focus: {},
+        title: 'Mix paint in public',
+        text: 'Alice and Bob each mix a secret colour into a shared one, swap the mixtures, and add their secret again. Both reach the same brown, but Eve cannot un-mix what she saw.',
+      },
+      {
+        label: 'Set up', tag: 'Watch', from: 3, to: 5, focus: { labels: ["Alice's secret", 'Public numbers', "Bob's secret"] },
+        title: 'Public numbers, private secrets',
+        text: 'Everyone knows p = 23 and g = 5. Only Alice knows a = 6, and only Bob knows b = 15.',
+      },
+      {
+        label: 'Send A', tag: 'Watch', from: 6, to: 10, focus: { labels: ['Alice sends', 'A crosses'] },
+        title: 'Alice sends A',
+        text: 'Alice raises 5 to her secret: 5^6 mod 23 = 8. She sends A = 8 to Bob, and Eve writes it down.',
+      },
+      {
+        label: 'Send B', tag: 'Watch', from: 11, to: 16, focus: { labels: ['Bob sends', 'B crosses'] },
+        title: 'Bob sends B',
+        text: 'Bob does the same with his secret: 5^15 mod 23 = 19. B = 19 goes to Alice, and Eve writes it down too.',
+      },
+      {
+        label: 'The key', tag: 'Watch', from: 17, to: 24, focus: { labels: ["Alice's key", "Bob's key"] },
+        title: 'Two sums, one key',
+        text: 'Alice computes 19^6 mod 23 and Bob computes 8^15 mod 23. Both get 2, and the key never crossed the channel.',
+      },
+      {
+        label: 'Recap', tag: 'Recap', from: 'end', to: 'end', focus: {},
+        title: 'What Eve is missing',
+        text: 'Eve has p, g, A and B, but no secret. With a huge prime she cannot find one. If she can swap messages, though, she can fool both sides: run the man-in-the-middle mode in the simulator to see it.',
       },
     ],
   },

@@ -43,7 +43,7 @@ fails when they are out of date. The same command stamps local CSS and JS links 
 `tools/cards/` holds the pages the social card and touch icon were rendered from.
 
 This repository started as a solver for the vertex-disjoint path problem. That solver is still
-here, now as one of seventeen simulations.
+here, now as one of eighteen simulations.
 
 ## Algorithms
 
@@ -63,12 +63,13 @@ here, now as one of seventeen simulations.
 | Vigenère cipher | a repeating key written under the message, each letter shifted by its own key letter |
 | XOR cipher and one-time pad | message, key and result bits; ciphertext in hex; why reusing a pad leaks information |
 | RSA encryption | primes p and q, n and φ(n), e, d from the extended Euclidean algorithm, and square-and-multiply encryption and decryption; a word letter by letter shows why unpadded RSA leaks |
+| Diffie-Hellman key exchange | a paint-mixing intro, the public numbers, both messages crossing the channel, the shared key, and Eve swapping the messages (man in the middle) |
 | SHA-256 hash | padded blocks, message schedule, compression rounds, final digest and the avalanche effect |
 | HMAC | padded key, ipad and opad, the inner and outer SHA-256 hashes, and a constant-time tag check |
 | Password hashing | equal plain hashes, unique salts, PBKDF2-HMAC-SHA-256 work and login verification |
 
 The ciphers are teaching implementations, not a way to protect real data. Caesar and Vigenère
-shift only letters A–Z; XOR, SHA-256 and HMAC work on UTF-8 bytes. The SHA-256, HMAC and RSA pages are teaching implementations, not a way to protect real data. RSA uses primes below 46341, so every number fits in 64-bit arithmetic.
+shift only letters A–Z; XOR, SHA-256 and HMAC work on UTF-8 bytes. The SHA-256, HMAC, RSA and Diffie-Hellman pages are teaching implementations, not a way to protect real data. RSA uses primes below 46341, so every number fits in 64-bit arithmetic.
 
 Password hashing is also a teaching implementation. Its PBKDF2 iteration counts are intentionally
 small and the per-user salts are repeatable, so the steps can be compared. Real services should use

@@ -699,6 +699,13 @@ kbd { font: 12px var(--font-mono); border: 1px solid var(--border); border-radiu
 .numbers .cell.n-visited .rowValue, .numbers .cell.n-idle .rowValue { fill: var(--muted); }
 .numbers .rowTag { fill: var(--muted); font: 600 11px var(--font-mono); text-anchor: end; dominant-baseline: central; text-transform: uppercase; }
 .numbers .cell .piece text { text-anchor: start; }
+.pipeline .lane { fill: var(--sq-light); opacity: .35; }
+.pipeline .laneHead { fill: var(--accent-ink); font: 700 17px var(--font-mono); text-anchor: middle; dominant-baseline: central; }
+.pipeline .cellName { fill: var(--muted); font: 600 13px var(--font-mono); dominant-baseline: central; }
+.pipeline .cellTag { fill: var(--text); font: 700 12px var(--font-mono); text-anchor: end; dominant-baseline: central; text-transform: uppercase; }
+.pipeline .message { pointer-events: none; }
+.pipeline .message rect { fill: var(--current); stroke: var(--text); stroke-width: 1.5; }
+.pipeline .message text { fill: #121317; font: 700 17px var(--font-mono); text-anchor: middle; dominant-baseline: central; }
 .frame { fill: none; stroke: var(--border-strong); stroke-width: 1.5; }
 
 .rubber { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 5 5; pointer-events: none; }

@@ -62,10 +62,15 @@ namespace stepgraph
 		int seed{ 42 };
 		int cribAt{ 0 };
 		//! RSA: the primes p and q as typed (checked in validate()), and the public exponent
-		//! ("auto" or a number from the drop-down).
-		std::string rsaP;
-		std::string rsaQ;
+		//! ("auto" or a number from the drop-down). Diffie-Hellman uses p too.
+		std::string primeP;
+		std::string primeQ;
 		std::string exponent{ "auto" };
+		//! Diffie-Hellman: the public base g and the secret numbers, as typed.
+		std::string dhBase;
+		std::string dhAlice;
+		std::string dhBob;
+		std::string dhEve;
 	};
 
 	//! Whether an algorithm needs a source or target vertex.
@@ -275,6 +280,12 @@ namespace stepgraph
 	void runRsa(const Request& request, Tracer& tracer);
 	//! @returns "" when the RSA inputs can be run, otherwise a message for the user.
 	std::string rsaProblem(const Request& request);
+	//! Diffie-Hellman key exchange with small numbers (mode "exchange"), or Eve swapping the
+	//! messages (mode "mitm"). Results: "A", "B", "keyAlice", "keyBob", "generator", and in
+	//! "mitm" mode "E", "eveWithAlice" and "eveWithBob".
+	void runDiffieHellman(const Request& request, Tracer& tracer);
+	//! @returns "" when the Diffie-Hellman inputs can be run, otherwise a message for the user.
+	std::string diffieHellmanProblem(const Request& request);
 
 	//! @param[in] text UTF-8 text.
 	//! @returns the number of characters (code points) in it.

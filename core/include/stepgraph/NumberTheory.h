@@ -8,7 +8,9 @@
 #ifndef STEPGRAPH_NUMBER_THEORY_H
 #define STEPGRAPH_NUMBER_THEORY_H
 
+#include <cstddef>
 #include <cstdint>
+#include <string>
 
 namespace stepgraph
 {
@@ -72,6 +74,44 @@ namespace stepgraph
 		for (std::uint64_t d = 3; d * d <= n; d += 2)
 		{
 			if (n % d == 0) return false;
+		}
+		return true;
+	}
+
+	//! @returns the smallest factor of n from 2 up, or 0 when n is prime (n >= 2).
+	inline std::uint64_t smallestFactor(std::uint64_t n)
+	{
+		for (std::uint64_t d = 2; d * d <= n; d++)
+		{
+			if (n % d == 0) return d;
+		}
+		return 0;
+	}
+
+	//! @returns the value in binary, for example "10001" for 17.
+	inline std::string binaryDigits(std::uint64_t value)
+	{
+		std::string out;
+		for (; value; value >>= 1) out.insert(out.begin(), static_cast<char>('0' + (value & 1)));
+		return out.empty() ? "0" : out;
+	}
+
+	//! Read a whole number as typed. Spaces and tabs around it are ignored.
+	//! @param[in]  raw    The text.
+	//! @param[in]  digits The most digits to accept (at most 19).
+	//! @param[out] out    The number; only meaningful when the result is true.
+	//! @returns whether the text is a whole number of 1 to `digits` digits.
+	inline bool parseWhole(const std::string& raw, std::size_t digits, std::uint64_t& out)
+	{
+		const std::size_t first = raw.find_first_not_of(" \t");
+		if (first == std::string::npos) return false;
+		const std::size_t length = raw.find_last_not_of(" \t") - first + 1;
+		if (length > digits) return false;
+		out = 0;
+		for (std::size_t i = first; i < first + length; i++)
+		{
+			if (raw[i] < '0' || raw[i] > '9') return false;
+			out = out * 10 + static_cast<std::uint64_t>(raw[i] - '0');
 		}
 		return true;
 	}

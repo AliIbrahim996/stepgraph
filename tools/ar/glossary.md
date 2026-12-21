@@ -62,6 +62,13 @@ same word. Add a term here before using a new one. Digits stay 0-9 everywhere.
 | square and multiply | التربيع والضرب | |
 | padding (OAEP) | الحشو (OAEP) | |
 | factor (verb) | يحلّل إلى عوامل | |
+| key exchange | تبادل المفاتيح | |
+| Diffie-Hellman | ديفي-هيلمان | |
+| Alice, Bob, Eve | أليس، بوب، إيف | the canvas keeps the English names |
+| shared key | المفتاح المشترك | |
+| man in the middle | رجل في المنتصف | |
+| discrete logarithm | اللوغاريتم المتقطع | |
+| digital signature | التوقيع الرقمي | |
 
 Kept in English on Arabic pages: vertex labels on the canvas (Port, J1, Ann, ...), the step
 messages, panels and pseudocode the C++ core writes, code, hex and hashes, and the names
