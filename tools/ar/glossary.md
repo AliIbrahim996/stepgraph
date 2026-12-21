@@ -6,7 +6,7 @@ same word. Add a term here before using a new one. Digits stay 0-9 everywhere.
 | English | Arabic | Notes |
 |---|---|---|
 | algorithm | خوارزمية | |
-| graph | مخطط | not رسم بياني (that reads as a chart) |
+| graph | بيان | the graph-theory term (نظرية البيان). Not مخطط or رسم بياني, which read as a chart. For "graphs" use the collective البيان (خوارزميات البيان), not بيانات, which reads as "data". |
 | vertex / vertices | رأس / رؤوس | |
 | edge / edges | حافة / حواف | |
 | weight | وزن | |
@@ -27,7 +27,7 @@ same word. Add a term here before using a new one. Digits stay 0-9 everywhere.
 | minimum cut | القطع الأدنى | |
 | capacity | سعة | |
 | source / sink | المنبع / المصب | |
-| residual graph | المخطط المتبقي | |
+| residual graph | البيان المتبقي | |
 | augmenting path | مسار معزِّز | |
 | bottleneck | عنق الزجاجة | |
 | vertex-disjoint paths | مسارات منفصلة الرؤوس | |
