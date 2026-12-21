@@ -532,6 +532,46 @@ const lessons = {
       },
     ],
   },
+  'password-hashing': {
+    example: { algo: 'password-hashing', options: { account: 'alice', iterations: '4', message: 'password', key: 'password' } },
+    steps: [
+      {
+        label: 'The idea', tag: 'Concept', from: 0, to: 0, focus: {},
+        title: 'Never store the password itself',
+        text: 'A site keeps a hash of each password and hashes the login attempt to compare. Four accounts go through five stages: plain hashes, a leaked table, salts, PBKDF2 and a login check.',
+      },
+      {
+        label: 'Plain hashes', tag: 'Watch', from: 0, to: 3, focus: { labels: ['Plain hashes'] },
+        title: 'Same password, same hash',
+        text: 'Each account stores SHA-256 of its password. Alice and Bob both use "password", so their stored hashes are identical, and anyone reading the table can see that.',
+      },
+      {
+        label: 'Leaked table', tag: 'Watch', from: 4, to: 7, focus: { labels: ['Plain hashes', 'Leaked table'] },
+        title: 'Look up common passwords',
+        text: 'An attacker hashes common passwords once and keeps the results. Every account here matches that table, so all four passwords fall at once.',
+      },
+      {
+        label: 'Salts', tag: 'Watch', from: 8, to: 12, focus: { labels: ['Leaked table', 'Unique salts'] },
+        title: 'A random salt per account',
+        text: 'Each account gets its own random 16-byte salt, and the site stores SHA-256(salt || password). Alice and Bob now have different hashes, and the leaked table matches none of them.',
+      },
+      {
+        label: 'PBKDF2', tag: 'Watch', from: 13, to: 28, focus: { labels: ['Unique salts', 'PBKDF2'] },
+        title: 'Make every guess expensive',
+        text: 'PBKDF2 repeats HMAC-SHA-256 and XORs the results together. With 4 iterations each guess costs 4 HMACs; real services use hundreds of thousands, so guessing becomes slow.',
+      },
+      {
+        label: 'Login', tag: 'Watch', from: 29, to: 33, focus: { labels: ['PBKDF2', 'Login check'] },
+        title: 'Check a login',
+        text: 'At login the site repeats PBKDF2 on the typed password with Alice\'s stored salt and iteration count, then compares the two keys in constant time. They match, so the login is accepted.',
+      },
+      {
+        label: 'Recap', tag: 'Recap', from: 'end', to: 'end', focus: {},
+        title: 'Salt, then stretch',
+        text: 'Salts stop precomputed tables and hide shared passwords; PBKDF2 slows every guess. This is a teaching implementation: real services should use Argon2id, scrypt, bcrypt or PBKDF2 with a high work factor.',
+      },
+    ],
+  },
 };
 
 module.exports = { course, lessons };
