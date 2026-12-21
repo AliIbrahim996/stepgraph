@@ -1384,6 +1384,7 @@
   }
 
   function updatePipeline(picture) {
+    scene.layers.messages.textContent = ''; // a message still on its way belongs to the step before
     picture.nodes.forEach((node, i) => {
       const cell = scene.squares[i];
       if (!cell || !cell.g) return;
@@ -1401,7 +1402,6 @@
 
   function animatePipeline(before, after) {
     const time = Math.max(260, motionTime());
-    scene.layers.messages.textContent = '';
     const arriving = new Set();
     after.edges.forEach((edge, i) => {
       const was = before.edges[i], wire = scene.wires[i];

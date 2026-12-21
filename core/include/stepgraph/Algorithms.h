@@ -61,8 +61,8 @@ namespace stepgraph
 		std::string pad{ "pad" };
 		int seed{ 42 };
 		int cribAt{ 0 };
-		//! RSA (and Diffie-Hellman, for p): the primes as typed, checked in validate(). The public exponent is
-		//! ("auto" or a number from the drop-down).
+		//! RSA: the primes p and q as typed (checked in validate()), and the public exponent
+		//! ("auto" or a number from the drop-down). Diffie-Hellman uses p too.
 		std::string primeP;
 		std::string primeQ;
 		std::string exponent{ "auto" };
