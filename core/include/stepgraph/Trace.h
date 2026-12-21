@@ -76,8 +76,11 @@ namespace stepgraph
 		//! @param[in] source         Vertex marked "S", or -1.
 		//! @param[in] target         Vertex marked "T", or -1.
 		//! @param[in] showEdgeLabels Draw edge weights when no other edge label is set.
-		//! @param[in] layout         "graph" (vertices drawn at their positions) or "board" (an
-		//!                           N x N grid of squares, vertex i at column x, row y).
+		//! @param[in] layout         "graph" (vertices drawn at their positions), "board" (an N x N
+		//!                           grid of squares, vertex i at column x, row y), "strip"
+		//!                           (rows of character cells), "numbers" (one row per named
+		//!                           value) or "pipeline" (columns of cells with messages
+		//!                           travelling along the edges; row 0 holds the headings).
 		//! @returns the view index, for useView().
 		int addView(const std::string& title, const Graph& graph, int source, int target, bool showEdgeLabels,
 			const std::string& layout = "graph");

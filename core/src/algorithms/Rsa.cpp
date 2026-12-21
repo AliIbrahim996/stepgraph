@@ -23,7 +23,6 @@ namespace stepgraph
 		const std::string inverse = "\xE2\x81\xBB\xC2\xB9"; // ⁻¹
 		const std::string squared = "\xC2\xB2";         // ²
 		const std::string root = "\xE2\x88\x9A";        // √
-		const std::string arrow = " \xE2\x86\x92 ";     // →
 
 		const std::uint64_t maxPrime = 46340;           // p, q at most this, so n < 2^31
 		const std::size_t maxLetters = 8;               // word mode
@@ -33,27 +32,6 @@ namespace stepgraph
 
 		std::string text(std::int64_t value) { return std::to_string(value); }
 		std::string signedText(std::int64_t value) { return value < 0 ? "\xE2\x88\x92" + std::to_string(-value) : std::to_string(value); }
-
-		std::string trim(const std::string& value)
-		{
-			const auto first = value.find_first_not_of(" \t");
-			if (first == std::string::npos) return "";
-			return value.substr(first, value.find_last_not_of(" \t") - first + 1);
-		}
-
-		//! A whole number of at most `digits` digits, or false.
-		bool parseNumber(const std::string& raw, std::size_t digits, std::uint64_t& out)
-		{
-			const std::string value = trim(raw);
-			if (value.empty() || value.size() > digits) return false;
-			out = 0;
-			for (char c : value)
-			{
-				if (c < '0' || c > '9') return false;
-				out = out * 10 + static_cast<std::uint64_t>(c - '0');
-			}
-			return true;
-		}
 
 		//! Split UTF-8 into code points with their text. Returns false on broken UTF-8.
 		bool codePoints(const std::string& value, std::vector<std::uint32_t>& points, std::vector<std::string>& letters)
@@ -89,7 +67,7 @@ namespace stepgraph
 			if (choice != "auto")
 			{
 				std::uint64_t e = 0;
-				return parseNumber(choice, 6, e) ? e : 0;
+				return parseWhole(choice, 6, e) ? e : 0;
 			}
 			for (std::uint64_t e : { 65537ull, 3ull, 5ull, 17ull, 257ull })
 			{
@@ -98,29 +76,11 @@ namespace stepgraph
 			return 0;
 		}
 
-		//! "10001" for 17.
-		std::string bits(std::uint64_t value)
-		{
-			std::string out;
-			for (; value; value >>= 1) out.insert(out.begin(), static_cast<char>('0' + (value & 1)));
-			return out.empty() ? "0" : out;
-		}
-
-		//! The smallest factor of n from 2 up, or 0 when n is prime (n >= 2).
-		std::uint64_t smallestFactor(std::uint64_t n)
-		{
-			for (std::uint64_t d = 2; d * d <= n; d++)
-			{
-				if (n % d == 0) return d;
-			}
-			return 0;
-		}
-
 		//! Square-and-multiply, one step per bit of the exponent, filling the row `into`.
 		std::uint64_t squareAndMultiply(Tracer& tr, std::uint64_t base, std::uint64_t exponent, std::uint64_t n,
 			Row from, Row exponentRow, Row into, const std::string& name, int line)
 		{
-			const std::string pattern = bits(exponent);
+			const std::string pattern = binaryDigits(exponent);
 			std::uint64_t result = 1;
 			std::vector<std::string> work;
 			tr.node(from, NodeState::Frontier);
@@ -172,8 +132,8 @@ namespace stepgraph
 	{
 		if (request.mode != "number" && request.mode != "word") return "Choose to encrypt a number or a word.";
 		std::uint64_t p = 0, q = 0;
-		if (!parseNumber(request.rsaP, 5, p)) return "Type p as a whole number from 2 to " + text(maxPrime) + ".";
-		if (!parseNumber(request.rsaQ, 5, q)) return "Type q as a whole number from 2 to " + text(maxPrime) + ".";
+		if (!parseWhole(request.primeP, 5, p)) return "Type p as a whole number from 2 to " + text(maxPrime) + ".";
+		if (!parseWhole(request.primeQ, 5, q)) return "Type q as a whole number from 2 to " + text(maxPrime) + ".";
 		if (p < 2 || p > maxPrime || q < 2 || q > maxPrime) return "Keep p and q from 2 to " + text(maxPrime) + ", so n stays below 2^31.";
 		if (!isPrime(p)) return "p = " + text(p) + " is not prime: it is divisible by " + text(smallestFactor(p)) + ".";
 		if (!isPrime(q)) return "q = " + text(q) + " is not prime: it is divisible by " + text(smallestFactor(q)) + ".";
@@ -189,7 +149,7 @@ namespace stepgraph
 		if (request.mode == "number")
 		{
 			std::uint64_t m = 0;
-			if (!parseNumber(request.message, 10, m)) return "Type the message as a whole number, such as 65.";
+			if (!parseWhole(request.message, 10, m)) return "Type the message as a whole number, such as 65.";
 			if (m >= n) return "The message must be smaller than n = " + text(n) + ". Pick bigger primes or a smaller number.";
 		}
 		else
@@ -212,8 +172,8 @@ namespace stepgraph
 	void runRsa(const Request& request, Tracer& tr)
 	{
 		Keys k;
-		parseNumber(request.rsaP, 5, k.p);
-		parseNumber(request.rsaQ, 5, k.q);
+		parseWhole(request.primeP, 5, k.p);
+		parseWhole(request.primeQ, 5, k.q);
 		k.n = k.p * k.q;
 		k.phi = (k.p - 1) * (k.q - 1);
 		k.e = pickExponent(request.exponent, k.phi);
@@ -317,11 +277,11 @@ namespace stepgraph
 		if (!word)
 		{
 			std::uint64_t m = 0;
-			parseNumber(request.message, 10, m);
+			parseWhole(request.message, 10, m);
 			tr.nodeLabel(M, "m = " + text(m));
 			tr.node(M, NodeState::Current);
 			tr.step(5, "The message is the number m = " + text(m) + ", smaller than n. To encrypt, compute m^e mod n = " + text(m) + "^"
-				+ text(k.e) + " mod " + text(k.n) + ". Square and multiply reads e in binary, " + bits(k.e) + ", one bit at a time.");
+				+ text(k.e) + " mod " + text(k.n) + ". Square and multiply reads e in binary, " + binaryDigits(k.e) + ", one bit at a time.");
 			tr.node(M, NodeState::Visited);
 			const std::uint64_t c = squareAndMultiply(tr, m, k.e, k.n, M, E, C, "c", 5);
 			tr.nodeLabel(C, "c = m^e mod n = " + text(c));
@@ -332,7 +292,7 @@ namespace stepgraph
 			tr.nodeLabel(Back, "?");
 			tr.node(Back, NodeState::Current);
 			tr.step(6, "To decrypt, compute c^d mod n = " + text(c) + "^" + text(k.d) + " mod " + text(k.n) + ". d in binary is "
-				+ bits(k.d) + ": " + std::to_string(bits(k.d).size()) + " bits, so " + std::to_string(bits(k.d).size()) + " rounds.");
+				+ binaryDigits(k.d) + ": " + std::to_string(binaryDigits(k.d).size()) + " bits, so " + std::to_string(binaryDigits(k.d).size()) + " rounds.");
 			const std::uint64_t back = squareAndMultiply(tr, c, k.d, k.n, C, D, Back, "m", 6);
 			tr.nodeLabel(Back, "c^d mod n = " + text(back) + (back == m ? " = m" : ""));
 			tr.node(Back, NodeState::Path);

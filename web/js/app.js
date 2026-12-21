@@ -591,6 +591,27 @@
         target: -1,
       };
     }
+    if (!state.trace && state.algo.layout === 'pipeline') {
+      // The people, the public numbers and the secrets typed so far.
+      const o = state.options;
+      const attack = o.mode === 'mitm';
+      const cell = (label, x, y, sub = '') => ({ label, x, y, state: 'idle', sub });
+      return {
+        key: 'pipeline-preview-' + o.mode,
+        editable: false,
+        layout: 'pipeline',
+        nodes: [
+          cell('Alice', 0, 0), cell(attack ? 'Channel, run by Eve' : 'Channel, Eve listens', 1, 0), cell('Bob', 2, 0),
+          ...(attack ? [cell("Eve's secret", 1, 1, `e = ${o.e || '?'}`)] : []),
+          cell("Alice's secret", 0, 2, `a = ${o.a || '?'}`),
+          cell('Public numbers', 1, 2, `p = ${o.p || '?'}, g = ${o.g || '?'}`),
+          cell("Bob's secret", 2, 2, `b = ${o.b || '?'}`),
+        ],
+        edges: [],
+        source: -1,
+        target: -1,
+      };
+    }
     if (!state.trace && !state.algo.usesGraph) {
       // An empty board of the chosen size until the puzzle is run.
       const n = Number(state.options.size) || 8;
@@ -1314,7 +1335,98 @@
     });
   }
 
+  // ---- Pipeline scene (Diffie-Hellman): people and the channel between them as columns of cells;
+  // messages travel along the edges. Row 0 holds the column headings.
+
+  const PIPELINE_ROWS = 5; // rows under the headings, as in core/src/algorithms/DiffieHellman.cpp
+  const PIPELINE_TAGS = { ...NUMBER_TAGS, path: t('key'), cycle: t('Eve') };
+
+  function buildPipeline(picture) {
+    svg.textContent = '';
+    const columns = Math.max(1, ...picture.nodes.map(n => n.x + 1));
+    const rows = Math.max(PIPELINE_ROWS, ...picture.nodes.map(n => n.y));
+    const gap = 46, side = 14, headHeight = 40;
+    const width = (WIDTH - side * 2 - gap * (columns - 1)) / columns;
+    const pitch = Math.min(94, (HEIGHT - headHeight - 14) / rows);
+    const height = pitch - 14;
+    const box = node => ({ x: side + node.x * (width + gap), y: headHeight + (node.y - 1) * pitch + 7 });
+    const layer = svgEl('g', { class: 'pipeline' }, svg);
+    const lanes = svgEl('g', { class: 'lanes' }, layer);
+    const wires = svgEl('g', {}, layer);
+    const cells = svgEl('g', {}, layer);
+    scene.layers = { pipeline: layer, messages: svgEl('g', {}, layer) };
+    scene.squares = picture.nodes.map(node => {
+      const { x, y } = box(node);
+      if (node.y === 0) {
+        svgEl('rect', { class: 'lane', x: x - 7, y: 4, width: width + 14, height: HEIGHT - 8, rx: 10 }, lanes);
+        const head = svgEl('text', { class: 'laneHead', x: x + width / 2, y: headHeight / 2 + 6 }, lanes);
+        head.textContent = node.label;
+        return { head };
+      }
+      const g = svgEl('g', {}, cells);
+      const title = svgEl('title', {}, g);
+      svgEl('rect', { x, y, width, height, rx: 8 }, g);
+      svgEl('text', { class: 'cellName', x: x + 12, y: y + 17 }, g).textContent = node.label;
+      const tag = svgEl('text', { class: 'cellTag', x: x + width - 12, y: y + 17 }, g);
+      const piece = svgEl('g', { class: 'piece' }, g);
+      const text = svgEl('text', { class: 'cellValue', x: x + width / 2, y: y + height * 0.66 }, piece);
+      return { g, title, tag, piece, text, room: width - 20, cx: x + width / 2, cy: y + height / 2, left: x, right: x + width };
+    });
+    scene.wires = picture.edges.map(edge => {
+      const from = scene.squares[edge.u], to = scene.squares[edge.v];
+      const sign = to.cx > from.cx ? 1 : -1;
+      const start = sign > 0 ? from.right : from.left, end = sign > 0 ? to.left : to.right;
+      const g = svgEl('g', {}, wires);
+      svgEl('path', { class: 'line', d: `M${start + 4 * sign},${from.cy} L${end - 12 * sign},${to.cy}` }, g);
+      svgEl('path', { class: 'head', d: `M${end - 3 * sign},${to.cy} l${-11 * sign},-7 l0,14 Z` }, g);
+      return { g, from, to };
+    });
+  }
+
+  function updatePipeline(picture) {
+    picture.nodes.forEach((node, i) => {
+      const cell = scene.squares[i];
+      if (!cell || !cell.g) return;
+      const value = node.sub || '';
+      cell.g.setAttribute('class', `cell n-${node.state}${value ? '' : ' empty'}`);
+      cell.title.textContent = `${node.label}: ${value}`;
+      if (cell.text.textContent !== value) {
+        cell.text.textContent = value;
+        cell.text.setAttribute('font-size', Math.max(11, Math.min(25, Math.floor(cell.room / (0.62 * Math.max(1, value.length))))));
+      }
+      cell.tag.textContent = PIPELINE_TAGS[node.state] || '';
+    });
+    picture.edges.forEach((edge, i) => { if (scene.wires[i]) scene.wires[i].g.setAttribute('class', `edge e-${edge.state}`); });
+  }
+
+  function animatePipeline(before, after) {
+    const time = Math.max(260, motionTime());
+    scene.layers.messages.textContent = '';
+    const arriving = new Set();
+    after.edges.forEach((edge, i) => {
+      const was = before.edges[i], wire = scene.wires[i];
+      if (!was || !wire || edge.state !== 'considering' || was.state === 'considering') return;
+      arriving.add(edge.v);
+      const message = svgEl('g', { class: 'message' }, scene.layers.messages);
+      const width = Math.max(60, edge.label.length * 11 + 22);
+      svgEl('rect', { x: -width / 2, y: -17, width, height: 34, rx: 17 }, message);
+      svgEl('text', { x: 0, y: 1 }, message).textContent = edge.label;
+      message.animate([
+        { transform: `translate(${wire.from.cx}px, ${wire.from.cy}px)` },
+        { transform: `translate(${wire.to.cx}px, ${wire.to.cy}px)` },
+      ], { duration: time, easing: 'cubic-bezier(.4,.1,.3,1)', fill: 'both' }).onfinish = () => message.remove();
+    });
+    after.nodes.forEach((node, i) => {
+      const was = before.nodes[i], cell = scene.squares[i];
+      if (!was || !cell || !cell.piece || was.sub === node.sub || !node.sub) return;
+      // A value that arrives with a message appears when the message does.
+      cell.piece.animate([{ opacity: 0, transform: 'scale(.8)' }, { opacity: 1, transform: 'none' }],
+        { duration: 220, delay: arriving.has(i) ? time * 0.8 : 0, fill: 'backwards', easing: 'ease-out' });
+    });
+  }
+
   const LAYOUTS = {
+    pipeline: { build: buildPipeline, update: updatePipeline, animate: animatePipeline },
     numbers: { build: buildNumbers, update: updateNumbers, animate: animateNumbers },
     graph: { build: buildGraph, update: updateGraph, animate: animateGraph },
     board: { build: buildBoard, update: updateBoard, animate: animateBoard },
@@ -1354,7 +1466,7 @@
     const local = table => Object.fromEntries(Object.entries(table || {}).map(([state, text]) => [state, I18N.coreWord(text)]));
     const words = { node: local(own.node), edge: local(own.edge) };
     const board = trace.views.some(view => view.layout === 'board');
-    const strip = trace.views.some(view => view.layout === 'strip' || view.layout === 'numbers');
+    const strip = trace.views.some(view => ['strip', 'numbers', 'pipeline'].includes(view.layout));
     let html = '';
     for (const [name, text] of Object.entries(NODE_LEGEND)) {
       if (!nodeStates.has(name)) continue;
@@ -1577,7 +1689,8 @@
       button.disabled = tracing || !algo.usesGraph;
     }
     $('edit').hidden = !tracing;
-    $('hint').textContent = algo.layout === 'numbers' ? (tracing ? t('Go back to editing to change the numbers.') : t('Type the primes and the message, pick the options and press “Run simulation”.'))
+    $('hint').textContent = algo.layout === 'pipeline' ? (tracing ? t('Go back to editing to change the numbers.') : t('Type the public numbers and the secrets, pick a mode and press “Run simulation”.'))
+      : algo.layout === 'numbers' ? (tracing ? t('Go back to editing to change the numbers.') : t('Type the primes and the message, pick the options and press “Run simulation”.'))
       : algo.layout === 'strip' ? (tracing ? t('Go back to editing to change the message.') : t('Type a message, pick the options and press “Run simulation”.'))
       : !algo.usesGraph ? (tracing ? t('Go back to choose another board size.') : t('This puzzle has its own board. Choose a size and press “Run simulation”.'))
       : tracing ? t('Simulation running. Go back to editing to change the graph.')

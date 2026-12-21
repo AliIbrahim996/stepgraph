@@ -74,6 +74,8 @@ namespace stepgraph
 			{ "number", "Encrypt and decrypt a number" }, { "word", "Encrypt a word letter by letter" } } };
 		const Option rsaExponentOption{ "exponent", "Public exponent e", {
 			{ "auto", "Automatic (65537 if it fits)" }, { "3", "3" }, { "5", "5" }, { "17", "17" }, { "257", "257" }, { "65537", "65537" } } };
+		const Option dhModeOption{ "mode", "Mode", {
+			{ "exchange", "Key exchange, Eve listens" }, { "mitm", "Man in the middle, Eve swaps messages" } } };
 		const Option shaRoundsOption{ "rounds", "Round detail", {
 			{ "grouped", "Group rounds 4–63 in eights" }, { "every", "Show every round" } } };
 		Option xorCribOffsetOption()
@@ -131,11 +133,11 @@ namespace stepgraph
 			return info;
 		}
 
-		//! A text algorithm drawn with the numbers layout: one row per named value.
-		AlgorithmInfo numberAlgorithm(AlgorithmInfo info, std::vector<TextInput> inputs)
+		//! A text algorithm drawn with another layout, such as "numbers" (one row per named value).
+		AlgorithmInfo numberAlgorithm(AlgorithmInfo info, std::vector<TextInput> inputs, const std::string& layout = "numbers")
 		{
 			info = textAlgorithm(std::move(info), std::move(inputs));
-			info.layout = "numbers";
+			info.layout = layout;
 			return info;
 		}
 
@@ -246,7 +248,18 @@ namespace stepgraph
 					{ { "p", "Prime p (2 to 46340)", "61", 5, {} },
 					  { "q", "Prime q (2 to 46340)", "53", 5, {} },
 					  { "message", "Message: a number below n, or a short word", "65", 10, { { "word", "HELLO" } },
-						{}, {}, {}, "characters", { { "word", "8" } } } }) };
+						{}, {}, {}, "characters", { { "word", "8" } } } }),
+				numberAlgorithm({ "diffie-hellman", "Diffie-Hellman key exchange", "Security",
+					"Alice and Bob agree on a shared key over a channel everyone can read. Each sends g raised to a secret number, mod p, and "
+					"raises what arrives to that same secret; both get the same key. Then see how Eve breaks in when nobody checks who sent what. "
+					"A teaching implementation, never a way to protect real data.",
+					"O(log p) multiplications per power", Need::No, Need::No, false, "",
+					{ dhModeOption }, &runDiffieHellman },
+					{ { "p", "Public prime p (5 to 46340)", "23", 5, {} },
+					  { "g", "Public base g (2 to p - 1)", "5", 5, {} },
+					  { "a", "Alice's secret a (2 to p - 2)", "6", 5, {} },
+					  { "b", "Bob's secret b (2 to p - 2)", "15", 5, {} },
+					  shownInModes({ "e", "Eve's secret e (2 to p - 2)", "13", 5, {} }, { "mitm" }) }, "pipeline") };
 		}
 
 		const char* needName(Need need)
@@ -411,12 +424,17 @@ namespace stepgraph
 				else if (keyword == "key2") request.key2 = text;
 				else request.crib = text;
 			}
-			else if (keyword == "p" || keyword == "q")
+			else if (keyword == "p" || keyword == "q" || keyword == "g" || keyword == "a" || keyword == "b" || keyword == "e")
 			{
 				// Kept as typed; validate() explains what is wrong with it.
 				std::string text;
 				std::getline(fields, text);
-				(keyword == "p" ? request.rsaP : request.rsaQ) = text;
+				if (keyword == "p") request.primeP = text;
+				else if (keyword == "q") request.primeQ = text;
+				else if (keyword == "g") request.dhBase = text;
+				else if (keyword == "a") request.dhAlice = text;
+				else if (keyword == "b") request.dhBob = text;
+				else request.dhEve = text;
 			}
 			else if (keyword == "exponent") ok = static_cast<bool>(fields >> request.exponent);
 			else if (keyword == "pad") ok = static_cast<bool>(fields >> request.pad);
@@ -484,6 +502,11 @@ namespace stepgraph
 			if (info->id == "rsa")
 			{
 				const std::string problem = rsaProblem(request);
+				if (!problem.empty()) return problem;
+			}
+			if (info->id == "diffie-hellman")
+			{
+				const std::string problem = diffieHellmanProblem(request);
 				if (!problem.empty()) return problem;
 			}
 			if (info->id == "hmac")
