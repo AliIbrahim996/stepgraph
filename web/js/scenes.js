@@ -11,6 +11,7 @@
 (function () {
   'use strict';
 
+  const t = window.STEPGRAPH_I18N.t; // names and messages in the page language (js/i18n.js)
   const WIDTH = 900, HEIGHT = 520;
   const LIMITS = { nodes: 300, edges: 3000, props: 400, label: 24, weight: 1e9 };
   const FORMAT = 'stepgraph-scenario';
@@ -18,83 +19,83 @@
 
   // Every vertex model, with the name the picker shows.
   const MODEL_NAMES = {
-    tile: 'Floor tile', crossing: 'Crossroads', start: 'Start pad', beacon: 'Beacon', port: 'Container port',
-    warehouse: 'Warehouse', junction: 'Junction', person: 'Person', pilot: 'Pilot', desk: 'Desk', pixel: 'Pixel',
-    floor: 'Floor', stairs: 'Stairs', exit: 'Exit', flag: 'Assembly point', project: 'Project', server: 'Server',
-    licence: 'Licence', gpu: 'GPU', reservoir: 'Reservoir', pump: 'Pump', watertower: 'Water tower', houses: 'Houses',
-    scoreboard: 'Scoreboard', pennant: 'Team pennant', plane: 'Plane', home: 'Home', office: 'Office tower',
-    building: 'Building', park: 'Park', pond: 'Pond', barn: 'Farm', city: 'City', sign: 'Road sign', door: 'Door',
-    chest: 'Treasure chest', dock: 'Loading dock', station: 'Packing station', pickup: 'Pick-up', dropoff: 'Drop-off',
-    car: 'Car', truck: 'Truck', robot: 'Robot', forklift: 'Forklift', hero: 'Hero', walker: 'Walker',
-    trees: 'Trees', wall: 'Wall', block: 'City block', cone: 'Roadworks', shelf: 'Shelf',
+    tile: t('Floor tile'), crossing: t('Crossroads'), start: t('Start pad'), beacon: t('Beacon'), port: t('Container port'),
+    warehouse: t('Warehouse'), junction: t('Junction'), person: t('Person'), pilot: t('Pilot'), desk: t('Desk'), pixel: t('Pixel'),
+    floor: t('Floor'), stairs: t('Stairs'), exit: t('Exit'), flag: t('Assembly point'), project: t('Project'), server: t('Server'),
+    licence: t('Licence'), gpu: t('GPU'), reservoir: t('Reservoir'), pump: t('Pump'), watertower: t('Water tower'), houses: t('Houses'),
+    scoreboard: t('Scoreboard'), pennant: t('Team pennant'), plane: t('Plane'), home: t('Home'), office: t('Office tower'),
+    building: t('Building'), park: t('Park'), pond: t('Pond'), barn: t('Farm'), city: t('City'), sign: t('Road sign'), door: t('Door'),
+    chest: t('Treasure chest'), dock: t('Loading dock'), station: t('Packing station'), pickup: t('Pick-up'), dropoff: t('Drop-off'),
+    car: t('Car'), truck: t('Truck'), robot: t('Robot'), forklift: t('Forklift'), hero: t('Hero'), walker: t('Walker'),
+    trees: t('Trees'), wall: t('Wall'), block: t('City block'), cone: t('Roadworks'), shelf: t('Shelf'),
   };
 
   const PROPS = [
-    { id: 'block', name: 'City block', kind: 'block', opts: { h: 1.5, tree: true } },
-    { id: 'tower', name: 'Tall block', kind: 'block', opts: { h: 2.4, mat: 'glasstower' } },
-    { id: 'trees', name: 'Trees', kind: 'trees', opts: {} },
-    { id: 'cone', name: 'Roadworks', kind: 'cone', opts: {} },
-    { id: 'wall', name: 'Wall', kind: 'wall', opts: { w: 3.4, d: 3.2, h: 1.5 } },
-    { id: 'longwall', name: 'Long wall', kind: 'wall', opts: { w: 7.4, d: 1.2, h: 1.5 } },
-    { id: 'shelf', name: 'Shelf', kind: 'shelf', opts: { w: 4.6 } },
-    { id: 'forklift', name: 'Forklift', kind: 'forklift', opts: {} },
+    { id: 'block', name: t('City block'), kind: 'block', opts: { h: 1.5, tree: true } },
+    { id: 'tower', name: t('Tall block'), kind: 'block', opts: { h: 2.4, mat: 'glasstower' } },
+    { id: 'trees', name: t('Trees'), kind: 'trees', opts: {} },
+    { id: 'cone', name: t('Roadworks'), kind: 'cone', opts: {} },
+    { id: 'wall', name: t('Wall'), kind: 'wall', opts: { w: 3.4, d: 3.2, h: 1.5 } },
+    { id: 'longwall', name: t('Long wall'), kind: 'wall', opts: { w: 7.4, d: 1.2, h: 1.5 } },
+    { id: 'shelf', name: t('Shelf'), kind: 'shelf', opts: { w: 4.6 } },
+    { id: 'forklift', name: t('Forklift'), kind: 'forklift', opts: {} },
   ];
 
   const spec = (kind, opts = {}) => ({ kind, ...opts });
 
   // The designer's object palette. Every object dropped on the canvas becomes a vertex.
   const OBJECT_GROUPS = [
-    { id: 'town', name: 'Town', objects: [spec('home'), spec('houses'), spec('office'), spec('building'), spec('building', { h: 1.8, mat: 'glasstower' }),
+    { id: 'town', name: t('Town'), objects: [spec('home'), spec('houses'), spec('office'), spec('building'), spec('building', { h: 1.8, mat: 'glasstower' }),
       spec('city'), spec('park'), spec('pond'), spec('barn'), spec('junction'), spec('crossing'), spec('sign')] },
-    { id: 'transport', name: 'Transport', objects: [spec('port'), spec('warehouse'), spec('dock'), spec('station'), spec('pickup'), spec('dropoff'),
+    { id: 'transport', name: t('Transport'), objects: [spec('port'), spec('warehouse'), spec('dock'), spec('station'), spec('pickup'), spec('dropoff'),
       spec('car', { paint: 'blue' }), spec('car', { paint: 'amber', taxi: true }), spec('truck'), spec('plane'), spec('forklift'), spec('robot')] },
-    { id: 'utilities', name: 'Water & power', objects: [spec('reservoir'), spec('pump'), spec('watertower'), spec('server'), spec('gpu'), spec('beacon')] },
-    { id: 'indoors', name: 'Indoors', objects: [spec('floor'), spec('stairs'), spec('door'), spec('door', { open: true }), spec('exit'), spec('flag'), spec('desk'), spec('shelf')] },
-    { id: 'people', name: 'People & work', objects: [spec('person', { shirt: 'red' }), spec('person', { shirt: 'blue' }), spec('person', { shirt: 'go' }), spec('pilot'),
+    { id: 'utilities', name: t('Water & power'), objects: [spec('reservoir'), spec('pump'), spec('watertower'), spec('server'), spec('gpu'), spec('beacon')] },
+    { id: 'indoors', name: t('Indoors'), objects: [spec('floor'), spec('stairs'), spec('door'), spec('door', { open: true }), spec('exit'), spec('flag'), spec('desk'), spec('shelf')] },
+    { id: 'people', name: t('People & work'), objects: [spec('person', { shirt: 'red' }), spec('person', { shirt: 'blue' }), spec('person', { shirt: 'go' }), spec('pilot'),
       spec('walker'), spec('project', { accent: 'blue' }), spec('licence'), spec('scoreboard'), spec('pennant', { colour: 'red' })] },
-    { id: 'games', name: 'Games', objects: [spec('tile'), spec('start'), spec('chest'), spec('hero'), spec('pixel')] },
-    { id: 'nature', name: 'Nature & obstacles', objects: [spec('trees'), spec('wall'), spec('block'), spec('cone')] },
+    { id: 'games', name: t('Games'), objects: [spec('tile'), spec('start'), spec('chest'), spec('hero'), spec('pixel')] },
+    { id: 'nature', name: t('Nature & obstacles'), objects: [spec('trees'), spec('wall'), spec('block'), spec('cone')] },
   ];
 
   // What the connections between objects look like, and what moves along them.
   const CONNECTIONS = [
-    { id: 'road', name: 'Roads', tokens: spec('truck'), traveller: spec('car', { paint: 'blue' }) },
-    { id: 'pipe', name: 'Pipes', tokens: spec('drop'), traveller: spec('drop') },
-    { id: 'corridor', name: 'Corridors', tokens: spec('runner'), traveller: spec('walker') },
-    { id: 'lane', name: 'Aisles', tokens: spec('robot'), traveller: spec('robot') },
-    { id: 'path', name: 'Paths', tokens: spec('coin'), traveller: spec('hero') },
-    { id: 'link', name: 'Plain links', tokens: spec('spark'), traveller: spec('walker') },
+    { id: 'road', name: t('Roads'), tokens: spec('truck'), traveller: spec('car', { paint: 'blue' }) },
+    { id: 'pipe', name: t('Pipes'), tokens: spec('drop'), traveller: spec('drop') },
+    { id: 'corridor', name: t('Corridors'), tokens: spec('runner'), traveller: spec('walker') },
+    { id: 'lane', name: t('Aisles'), tokens: spec('robot'), traveller: spec('robot') },
+    { id: 'path', name: t('Paths'), tokens: spec('coin'), traveller: spec('hero') },
+    { id: 'link', name: t('Plain links'), tokens: spec('spark'), traveller: spec('walker') },
   ];
   const THEMES = [
-    { id: 'plain', name: 'Plain prisms' },
+    { id: 'plain', name: t('Plain prisms') },
     {
-      id: 'city', name: 'City and roads', edges: 'road', fallback: spec('junction'), tokens: spec('truck'), traveller: spec('car', { paint: 'blue' }),
+      id: 'city', name: t('City and roads'), edges: 'road', fallback: spec('junction'), tokens: spec('truck'), traveller: spec('car', { paint: 'blue' }),
       models: [spec('junction'), spec('crossing'), spec('home'), spec('houses'), spec('office'), spec('building'), spec('building', { h: 1.8, mat: 'glasstower' }),
         spec('park'), spec('pond'), spec('barn'), spec('city'), spec('port'), spec('warehouse'), spec('sign')],
       props: ['block', 'tower', 'trees', 'cone'],
     },
     {
-      id: 'water', name: 'Water network', edges: 'pipe', fallback: spec('pump'), tokens: spec('drop'), traveller: spec('drop'),
+      id: 'water', name: t('Water network'), edges: 'pipe', fallback: spec('pump'), tokens: spec('drop'), traveller: spec('drop'),
       models: [spec('reservoir'), spec('pump'), spec('watertower'), spec('houses'), spec('home'), spec('city'), spec('barn'), spec('beacon')],
       props: ['trees', 'block'],
     },
     {
-      id: 'building', name: 'Building', edges: 'corridor', fallback: spec('floor'), tokens: spec('runner'), traveller: spec('walker'),
+      id: 'building', name: t('Building'), edges: 'corridor', fallback: spec('floor'), tokens: spec('runner'), traveller: spec('walker'),
       models: [spec('floor'), spec('stairs'), spec('door'), spec('door', { open: true }), spec('exit'), spec('flag'), spec('person'), spec('beacon')],
       props: ['wall', 'longwall'],
     },
     {
-      id: 'warehouse', name: 'Warehouse', edges: 'lane', fallback: spec('tile'), tokens: spec('robot'), traveller: spec('robot'),
+      id: 'warehouse', name: t('Warehouse'), edges: 'lane', fallback: spec('tile'), tokens: spec('robot'), traveller: spec('robot'),
       models: [spec('tile'), spec('dock'), spec('station'), spec('pickup'), spec('dropoff'), spec('warehouse')],
       props: ['shelf', 'forklift', 'wall'],
     },
     {
-      id: 'game', name: 'Game map', edges: 'path', fallback: spec('tile'), tokens: spec('coin'), traveller: spec('hero'),
+      id: 'game', name: t('Game map'), edges: 'path', fallback: spec('tile'), tokens: spec('coin'), traveller: spec('hero'),
       models: [spec('tile'), spec('start'), spec('chest'), spec('door'), spec('door', { open: true })],
       props: ['wall', 'longwall', 'trees'],
     },
     {
-      id: 'people', name: 'People and tasks', edges: 'link', fallback: spec('person'), tokens: spec('spark'), traveller: spec('walker'),
+      id: 'people', name: t('People and tasks'), edges: 'link', fallback: spec('person'), tokens: spec('spark'), traveller: spec('walker'),
       models: [spec('person', { shirt: 'red' }), spec('person', { shirt: 'blue' }), spec('person', { shirt: 'go' }), spec('pilot'), spec('desk'), spec('plane'),
         spec('project', { accent: 'blue' }), spec('server'), spec('licence'), spec('gpu'), spec('scoreboard'), spec('pennant', { colour: 'red' }), spec('beacon')],
       props: ['trees'],
@@ -161,10 +162,10 @@
   // Read a scenario file (already parsed from JSON). `has(kind)` says whether a model exists.
   // Returns { graph, source, target, scene, algorithm } or throws an Error with a reason to show.
   function fromFile(data, has) {
-    if (!data || typeof data !== 'object' || data.format !== FORMAT) throw new Error('This is not a Stepgraph scenario.');
-    if (!Array.isArray(data.nodes) || !Array.isArray(data.edges)) throw new Error('The scenario has no vertices or edges.');
-    if (data.nodes.length > LIMITS.nodes) throw new Error(`The scenario has more than ${LIMITS.nodes} vertices.`);
-    if (data.edges.length > LIMITS.edges) throw new Error(`The scenario has more than ${LIMITS.edges} edges.`);
+    if (!data || typeof data !== 'object' || data.format !== FORMAT) throw new Error(t('This is not a Stepgraph scenario.'));
+    if (!Array.isArray(data.nodes) || !Array.isArray(data.edges)) throw new Error(t('The scenario has no vertices or edges.'));
+    if (data.nodes.length > LIMITS.nodes) throw new Error(t('The scenario has more than {n} vertices.', { n: LIMITS.nodes }));
+    if (data.edges.length > LIMITS.edges) throw new Error(t('The scenario has more than {n} edges.', { n: LIMITS.edges }));
 
     const used = new Set();
     const nodes = data.nodes.map((raw, i) => {
@@ -231,13 +232,13 @@
     return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   }
   function decodeShare(text) {
-    if (typeof text !== 'string' || text.length > 2000000) throw new Error('The share link is too long.');
+    if (typeof text !== 'string' || text.length > 2000000) throw new Error(t('The share link is too long.'));
     try {
       const binary = atob(text.replace(/-/g, '+').replace(/_/g, '/'));
       const bytes = Uint8Array.from(binary, c => c.charCodeAt(0));
       return JSON.parse(new TextDecoder().decode(bytes));
     } catch (error) {
-      throw new Error('The share link is damaged or incomplete.');
+      throw new Error(t('The share link is damaged or incomplete.'));
     }
   }
 

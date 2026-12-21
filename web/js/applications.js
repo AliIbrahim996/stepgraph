@@ -85,9 +85,11 @@
     },
   };
 
+  // Every text below goes through t() (js/i18n.js), so Arabic pages show it in Arabic. Vertex
+  // labels (Port, J1, Ann, ...) stay as they are: the canvas, the looks and the tests use them.
+  const { t, tn, rtl } = window.STEPGRAPH_I18N;
   const esc = text => String(text).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const list = items => items.length ? items.map(esc).join(', ') : 'none';
-  const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+  const list = items => items.length ? items.map(esc).join(rtl ? '، ' : ', ') : t('none');
 
   // Edges that leave the source / enter the sink, and edges between two inner vertices.
   const fromSource = o => o.edges.filter(e => e.u === o.source);
@@ -109,10 +111,10 @@
   // Brightness strip for the segmentation demo: one square per pixel.
   const PIXELS = [9, 4, 8, 2, 6, 1];
   function strip(values, mask) {
-    return '<div class="pixels">' + values.map((b, i) => {
+    return '<div class="pixels" dir="ltr">' + values.map((b, i) => {
       const grey = Math.round(255 * (1 - b / 10));
       const tag = mask ? (mask[i] ? 'fg' : 'bg') : '';
-      return `<span class="pixel ${tag}" style="background:rgb(${grey},${grey},${grey})"><i>P${i + 1}</i><b>${mask ? (mask[i] ? 'object' : 'back') : b}</b></span>`;
+      return `<span class="pixel ${tag}" style="background:rgb(${grey},${grey},${grey})"><i>P${i + 1}</i><b>${mask ? (mask[i] ? t('object') : t('back')) : b}</b></span>`;
     }).join('') + '</div>';
   }
 
@@ -142,30 +144,38 @@
     return { nodes, edges, at: label => index.get(label) };
   }
 
+  // "16 junctions", "1 tile": the places an A* demo searches, counted.
+  const PLACES = {
+    junction: n => tn(n, '{n} junction', '{n} junctions'),
+    tile: n => tn(n, '{n} tile', '{n} tiles'),
+    spot: n => tn(n, '{n} spot', '{n} spots'),
+    corner: n => tn(n, '{n} corner', '{n} corners'),
+  };
+
   // The part every A* explanation shares: how much work the heuristic saved.
-  function savings(o, places) {
-    if (!Number.isFinite(o.dijkstraExpanded)) return `<p>A* expanded ${plural(o.expanded, places)} out of ${o.vertices}.</p>`;
+  function savings(o, place) {
+    const all = PLACES[place](o.vertices);
+    if (!Number.isFinite(o.dijkstraExpanded)) return t('<p>A* expanded {expanded} out of {total}.</p>', { expanded: PLACES[place](o.expanded), total: o.vertices });
     if (o.heuristic === 'zero') {
-      return `<p>With no heuristic, A* expanded <b>${o.expanded}</b> of the ${o.vertices} ${places}s: the same work as Dijkstra `
-        + `(${o.dijkstraExpanded}), because without an estimate it has no sense of direction either.</p>`;
+      return t('<p>With no heuristic, A* expanded <b>{expanded}</b> of the {all}: the same work as Dijkstra ({dijkstra}), because without an estimate it has no sense of direction either.</p>',
+        { expanded: o.expanded, all, dijkstra: o.dijkstraExpanded });
     }
     const saved = o.dijkstraExpanded - o.expanded;
-    return `<p>A* expanded <b>${o.expanded}</b> of the ${o.vertices} ${places}s. Dijkstra, which has no sense of direction, expands `
-      + `<b>${o.dijkstraExpanded}</b> on the same map`
-      + (saved > 0 ? `: the heuristic saved ${Math.round(saved / o.dijkstraExpanded * 100)}% of the work.</p>` : '.</p>')
+    return t('<p>A* expanded <b>{expanded}</b> of the {all}. Dijkstra, which has no sense of direction, expands <b>{dijkstra}</b> on the same map', { expanded: o.expanded, all, dijkstra: o.dijkstraExpanded })
+      + (saved > 0 ? t(': the heuristic saved {percent}% of the work.</p>', { percent: Math.round(saved / o.dijkstraExpanded * 100) }) : t('.</p>'))
       + (saved < o.dijkstraExpanded / 4
-        ? '<p>The saving is small here: on a small map, or when walls force a detour, there is little to skip. On a map with millions of places '
-          + 'A* typically skips almost all of them.</p>'
+        ? t('<p>The saving is small here: on a small map, or when walls force a detour, there is little to skip. On a map with millions of places A* typically skips almost all of them.</p>')
         : '');
   }
-  const route = o => o.path.map(esc).join(' → ');
+  const route = o => `<bdi dir="ltr">${o.path.map(esc).join(' → ')}</bdi>`;
 
   // Whether the answer is guaranteed to be the best one, for the heuristic that actually ran.
-  const HEURISTIC_NAMES = { euclidean: 'The straight-line distance', manhattan: 'Manhattan distance' };
+  const HEURISTIC_NAMES = { euclidean: t('The straight-line distance'), manhattan: t('Manhattan distance') };
+  const COSTS = { route: t('route'), walk: t('walk'), drive: t('drive') };
   function guarantee(o, cost) {
-    if (o.heuristic === 'zero') return `<p>Like Dijkstra, it is still guaranteed to find the best ${cost}.</p>`;
-    if (!o.admissible) return '<p>The heuristic overestimates somewhere on this map, so the answer is not guaranteed to be the best.</p>';
-    return `<p>${HEURISTIC_NAMES[o.heuristic] || 'The heuristic'} never overestimates the ${cost} here, so A* is guaranteed to return the best one.</p>`;
+    if (o.heuristic === 'zero') return t('<p>Like Dijkstra, it is still guaranteed to find the best {cost}.</p>', { cost: COSTS[cost] });
+    if (!o.admissible) return t('<p>The heuristic overestimates somewhere on this map, so the answer is not guaranteed to be the best.</p>');
+    return t('<p>{heuristic} never overestimates the {cost} here, so A* is guaranteed to return the best one.</p>', { heuristic: HEURISTIC_NAMES[o.heuristic] || t('The heuristic'), cost: COSTS[cost] });
   }
 
   const GAME = grid({ columns: 8, rows: 5, left: 100, top: 60, step: 100, blocked: ['d1', 'd2', 'd3', 'd4', 'f2', 'f3', 'f4', 'f5'] });
@@ -206,26 +216,23 @@
 
   window.STEPGRAPH_APPLICATIONS = {
     maxflow: {
-      intro: 'Maximum flow answers "how much can get from here to there at most?" when every link has a limit. '
-        + 'The same calculation, and the minimum cut that comes with it, solves problems that look nothing like pipes: '
-        + 'matching people to jobs, separating an object from its background, or proving a team can no longer win.',
+      intro: t('Maximum flow answers “how much can get from here to there at most?” when every link has a limit. The same calculation, and the minimum cut that comes with it, solves problems that look nothing like pipes: matching people to jobs, separating an object from its background, or proving a team can no longer win.'),
       uses: [
         {
           id: 'logistics',
-          field: 'Transportation & logistics',
-          title: 'Freight through a road network',
-          summary: 'How many trucks per hour can travel from the port to the distribution hub, and which roads hold the traffic back?',
+          field: t('Transportation & logistics'),
+          title: t('Freight through a road network'),
+          summary: t('How many trucks per hour can travel from the port to the distribution hub, and which roads hold the traffic back?'),
           mapping: [
-            ['Source', 'the port where the goods arrive'],
-            ['Sink', 'the distribution hub'],
-            ['Capacity', 'trucks per hour a road can carry'],
-            ['Max flow', 'the most trucks per hour the network can deliver'],
-            ['Min cut', 'the bottleneck roads: widening any other road changes nothing'],
+            [t('Source'), t('the port where the goods arrive')],
+            [t('Sink'), t('the distribution hub')],
+            [t('Capacity'), t('trucks per hour a road can carry')],
+            [t('Max flow'), t('the most trucks per hour the network can deliver')],
+            [t('Min cut'), t('the bottleneck roads: widening any other road changes nothing')],
           ],
-          story: 'Trucks leave the port and drive through four junctions to the hub. Each road carries a limited number of trucks per hour. '
-            + 'Max flow finds the best way to spread the traffic over the roads, and the minimum cut shows the bottleneck.',
-          key: [['Port', 'container port (source)'], ['J1–J4', 'road junctions'], ['Hub', 'distribution hub (sink)']],
-          tryThis: 'Click the label of a road outside the cut, raise its capacity and run again: the answer does not change. Now raise a cut road.',
+          story: t('Trucks leave the port and drive through four junctions to the hub. Each road carries a limited number of trucks per hour. Max flow finds the best way to spread the traffic over the roads, and the minimum cut shows the bottleneck.'),
+          key: [['Port', t('container port (source)')], ['J1–J4', t('road junctions')], ['Hub', t('distribution hub (sink)')]],
+          tryThis: t('Click the label of a road outside the cut, raise its capacity and run again: the answer does not change. Now raise a cut road.'),
           look: { nodes: { Port: 'port', Hub: 'warehouse', '*': 'junction' }, edges: 'road', tokens: 'truck' },
           graph: {
             directed: true, source: 0, target: 5,
@@ -234,26 +241,24 @@
           },
           explain(o) {
             const roads = o.edges.filter(e => e.cut).map(e => `${e.from}→${e.to}`);
-            return `<p>The network delivers at most <b>${o.maxFlow} trucks per hour</b> to the hub.</p>`
-              + `<p>Bottleneck roads (the minimum cut): <b>${list(roads)}</b>. Together they carry ${o.minCut} trucks per hour and are completely full. `
-              + 'Any route from the port to the hub uses one of them, so investing in other roads cannot raise the throughput.</p>';
+            return t('<p>The network delivers at most <b>{flow} trucks per hour</b> to the hub.</p>', { flow: o.maxFlow })
+              + t('<p>Bottleneck roads (the minimum cut): <b>{roads}</b>. Together they carry {cut} trucks per hour and are completely full. Any route from the port to the hub uses one of them, so investing in other roads cannot raise the throughput.</p>', { roads: list(roads), cut: o.minCut });
           },
         },
         {
           id: 'matching',
-          field: 'Bipartite matching',
-          title: 'Applicants to open positions',
-          summary: 'Four applicants, four jobs, and each applicant is qualified for only some of them. How many jobs can be filled?',
+          field: t('Bipartite matching'),
+          title: t('Applicants to open positions'),
+          summary: t('Four applicants, four jobs, and each applicant is qualified for only some of them. How many jobs can be filled?'),
           mapping: [
-            ['Source', 'connected to every applicant with capacity 1 (one job each)'],
-            ['Sink', 'connected from every job with capacity 1 (one person each)'],
-            ['Middle edges', '"is qualified for", capacity 1'],
-            ['Max flow', 'the largest number of applicant–job pairs; edges carrying flow are the pairs'],
+            [t('Source'), t('connected to every applicant with capacity 1 (one job each)')],
+            [t('Sink'), t('connected from every job with capacity 1 (one person each)')],
+            [t('Middle edges'), t('“is qualified for”, capacity 1')],
+            [t('Max flow'), t('the largest number of applicant–job pairs; edges carrying flow are the pairs')],
           ],
-          story: 'Ann can do Dev or QA, Bob only Dev, Cat QA or Ops, and Dan Ops or UX. Giving Ann the Dev job first leaves Bob without work. '
-            + 'Watch how max flow undoes that choice: an augmenting path walks backwards along Ann→Dev and moves Ann to QA.',
-          key: [['Ann, Bob, Cat, Dan', 'applicants'], ['Dev, QA, Ops, UX', 'open positions'], ['S / T', 'added source and sink']],
-          tryThis: 'Delete the edge Cat→Ops and run again: one job must now stay empty, and the result says which one.',
+          story: t('Ann can do Dev or QA, Bob only Dev, Cat QA or Ops, and Dan Ops or UX. Giving Ann the Dev job first leaves Bob without work. Watch how max flow undoes that choice: an augmenting path walks backwards along Ann→Dev and moves Ann to QA.'),
+          key: [['Ann, Bob, Cat, Dan', t('applicants')], ['Dev, QA, Ops, UX', t('open positions')], ['S / T', t('added source and sink')]],
+          tryThis: t('Delete the edge Cat→Ops and run again: one job must now stay empty, and the result says which one.'),
           look: { nodes: { ...BEACONS(['S', 'T']), ...named(['Ann', 'Bob', 'Cat', 'Dan'], 'person', (l, i) => ({ shirt: ['red', 'blue', 'go', 'amber'][i] })), ...named(['Dev', 'QA', 'Ops', 'UX'], 'desk') }, edges: 'link', tokens: 'spark' },
           graph: {
             directed: true, source: 0, target: 9,
@@ -265,27 +270,26 @@
           },
           explain(o) {
             const a = assignment(o);
-            return `<p><b>${plural(a.pairs.length, 'job')}</b> can be filled at the same time:</p><ul>${a.lines}</ul>`
-              + (a.unserved.length ? `<p>No qualified applicant is left for: <b>${list(a.unserved)}</b>.</p>` : '<p>Every position is filled.</p>')
-              + (a.idle.length ? `<p>Without a job: <b>${list(a.idle)}</b>.</p>` : '');
+            return t('<p><b>{jobs}</b> can be filled at the same time:</p>', { jobs: tn(a.pairs.length, '{n} job', '{n} jobs') }) + `<ul>${a.lines}</ul>`
+              + (a.unserved.length ? t('<p>No qualified applicant is left for: <b>{jobs}</b>.</p>', { jobs: list(a.unserved) }) : t('<p>Every position is filled.</p>'))
+              + (a.idle.length ? t('<p>Without a job: <b>{people}</b>.</p>', { people: list(a.idle) }) : '');
           },
         },
         {
           id: 'segmentation',
-          field: 'Image segmentation',
-          title: 'Separating an object from its background',
-          summary: 'Label each pixel of an image as object or background, trusting brightness but preferring neighbours to agree.',
+          field: t('Image segmentation'),
+          title: t('Separating an object from its background'),
+          summary: t('Label each pixel of an image as object or background, trusting brightness but preferring neighbours to agree.'),
           mapping: [
-            ['Source', '"object": an edge to each pixel, as strong as the pixel looks like the object (its brightness)'],
-            ['Sink', '"background": an edge from each pixel, as strong as it looks like background (10 − brightness)'],
-            ['Neighbour edges', 'capacity 3: the price of cutting two touching pixels apart'],
-            ['Min cut', 'the cheapest labelling: pixels on the source side are the object'],
+            [t('Source'), t('“object”: an edge to each pixel, as strong as the pixel looks like the object (its brightness)')],
+            [t('Sink'), t('“background”: an edge from each pixel, as strong as it looks like background (10 − brightness)')],
+            [t('Neighbour edges'), t('capacity 3: the price of cutting two touching pixels apart')],
+            [t('Min cut'), t('the cheapest labelling: pixels on the source side are the object')],
           ],
-          story: 'A row of six pixels, brightness 0–10. A simple threshold would call P1, P3 and P5 the object. But P2 is surrounded by bright pixels, '
-            + 'and P5 is a bright speck in a dark area. The minimum cut weighs both kinds of evidence at once.',
-          key: [['P1–P6', 'pixels, left to right'], ['Obj', 'object terminal (source)'], ['Bg', 'background terminal (sink)']],
+          story: t('A row of six pixels, brightness 0–10. A simple threshold would call P1, P3 and P5 the object. But P2 is surrounded by bright pixels, and P5 is a bright speck in a dark area. The minimum cut weighs both kinds of evidence at once.'),
+          key: [['P1–P6', t('pixels, left to right')], ['Obj', t('object terminal (source)')], ['Bg', t('background terminal (sink)')]],
           keyHtml: strip(PIXELS),
-          tryThis: 'Lower the neighbour capacities between P1, P2 and P3 to 1 and run again: P2 is now labelled by its own brightness.',
+          tryThis: t('Lower the neighbour capacities between P1, P2 and P3 to 1 and run again: P2 is now labelled by its own brightness.'),
           look: { nodes: { ...BEACONS(['Obj', 'Bg']), ...named(PIXELS.map((_, i) => `P${i + 1}`), 'pixel', (l, i) => ({ shade: PIXELS[i] })) }, edges: 'link' },
           graph: {
             directed: true, source: 0, target: 7,
@@ -303,28 +307,27 @@
             });
             const object = mask.map((m, i) => (m ? `P${i + 1}` : null)).filter(Boolean);
             return strip(PIXELS, mask)
-              + `<p>Object: <b>${list(object)}</b>. The labelling costs ${o.minCut}: the sum of the cut edges, the cheapest possible.</p>`
-              + (mask[1] && PIXELS[1] < 5 ? '<p>P2 joins the object although it is dark: cutting it away from two bright neighbours would cost more than its darkness saves.</p>' : '')
-              + (!mask[4] && PIXELS[4] >= 5 ? '<p>The bright speck P5 is treated as noise and left in the background, for the same reason.</p>' : '')
-              + '<p>Real tools solve the same cut for millions of pixels, with an edge between every pair of neighbours.</p>';
+              + t('<p>Object: <b>{pixels}</b>. The labelling costs {cut}: the sum of the cut edges, the cheapest possible.</p>', { pixels: list(object), cut: o.minCut })
+              + (mask[1] && PIXELS[1] < 5 ? t('<p>P2 joins the object although it is dark: cutting it away from two bright neighbours would cost more than its darkness saves.</p>') : '')
+              + (!mask[4] && PIXELS[4] >= 5 ? t('<p>The bright speck P5 is treated as noise and left in the background, for the same reason.</p>') : '')
+              + t('<p>Real tools solve the same cut for millions of pixels, with an edge between every pair of neighbours.</p>');
           },
         },
         {
           id: 'evacuation',
-          field: 'Disaster management',
-          title: 'Evacuating a building',
-          summary: 'How many people per minute can leave a three-storey building through its stairs and exits?',
+          field: t('Disaster management'),
+          title: t('Evacuating a building'),
+          summary: t('How many people per minute can leave a three-storey building through its stairs and exits?'),
           mapping: [
-            ['Source', 'a "super source" linked to every floor: many starting points become one'],
-            ['Sink', 'a "super sink" (Safe) linked from every exit'],
-            ['Capacity', 'people per minute a corridor, staircase or door lets through'],
-            ['Max flow', 'evacuation rate; the cut shows which stairs or doors to widen first'],
+            [t('Source'), t('a “super source” linked to every floor: many starting points become one')],
+            [t('Sink'), t('a “super sink” (Safe) linked from every exit')],
+            [t('Capacity'), t('people per minute a corridor, staircase or door lets through')],
+            [t('Max flow'), t('evacuation rate; the cut shows which stairs or doors to widen first')],
           ],
-          story: 'Floors 3 and 2 reach the street by two staircases; floor 1 also has its own door to the south exit. '
-            + 'With 400 people inside, the evacuation rate decides how long the building takes to empty.',
-          key: [['All', 'everyone in the building (super source)'], ['F1–F3', 'floors'], ['StA, StB', 'staircases'],
-            ['ExN, ExS', 'north and south exits'], ['Safe', 'assembly point (super sink)']],
-          tryThis: 'Raise the south exit (ExS→Safe) from 15 to 25 and run again. How much faster is the evacuation, and what is the new bottleneck?',
+          story: t('Floors 3 and 2 reach the street by two staircases; floor 1 also has its own door to the south exit. With 400 people inside, the evacuation rate decides how long the building takes to empty.'),
+          key: [['All', t('everyone in the building (super source)')], ['F1–F3', t('floors')], ['StA, StB', t('staircases')],
+            ['ExN, ExS', t('north and south exits')], ['Safe', t('assembly point (super sink)')]],
+          tryThis: t('Raise the south exit (ExS→Safe) from 15 to 25 and run again. How much faster is the evacuation, and what is the new bottleneck?'),
           look: { nodes: { All: 'beacon', F1: 'floor', F2: 'floor', F3: 'floor', StA: 'stairs', StB: 'stairs', ExN: 'exit', ExS: 'exit', Safe: 'flag' }, edges: 'corridor', tokens: 'runner' },
           graph: {
             directed: true, source: 0, target: 8,
@@ -336,26 +339,25 @@
           explain(o) {
             const people = 400;
             const limits = o.edges.filter(e => e.cut).map(e => `${e.from}→${e.to}`);
-            return `<p>At most <b>${o.maxFlow} people per minute</b> reach safety.</p>`
-              + (o.maxFlow > 0 ? `<p>${people} people need at least <b>${Math.ceil(people / o.maxFlow)} minutes</b> to get out.</p>` : '')
-              + `<p>What limits the rate (the minimum cut): <b>${list(limits)}</b>. These are where wider stairs or extra doors pay off.</p>`;
+            return t('<p>At most <b>{flow} people per minute</b> reach safety.</p>', { flow: o.maxFlow })
+              + (o.maxFlow > 0 ? t('<p>{people} people need at least <b>{minutes} minutes</b> to get out.</p>', { people, minutes: Math.ceil(people / o.maxFlow) }) : '')
+              + t('<p>What limits the rate (the minimum cut): <b>{limits}</b>. These are where wider stairs or extra doors pay off.</p>', { limits: list(limits) });
           },
         },
         {
           id: 'projects',
-          field: 'Project selection',
-          title: 'Choosing profitable projects',
-          summary: 'Projects earn money but need resources that cost money, and resources can be shared. Which projects should we take on?',
+          field: t('Project selection'),
+          title: t('Choosing profitable projects'),
+          summary: t('Projects earn money but need resources that cost money, and resources can be shared. Which projects should we take on?'),
           mapping: [
-            ['Source → project', 'capacity = the project\'s profit'],
-            ['Project → resource', 'capacity "unlimited" (99): taking the project means paying for the resource'],
-            ['Resource → sink', 'capacity = the resource\'s cost'],
-            ['Min cut', 'projects and resources on the source side are the plan; best profit = total profit − cut'],
+            [t('Source → project'), t('capacity = the project’s profit')],
+            [t('Project → resource'), t('capacity “unlimited” (99): taking the project means paying for the resource')],
+            [t('Resource → sink'), t('capacity = the resource’s cost')],
+            [t('Min cut'), t('projects and resources on the source side are the plan; best profit = total profit − cut')],
           ],
-          story: 'The website earns 8 and needs a server (cost 5). The mobile app earns 9 and needs the server and a licence (cost 7). '
-            + 'The AI feature earns 6 but needs GPUs (cost 9). Shared costs make the choice hard to see by hand.',
-          key: [['Web, App, AI', 'projects'], ['Srv, Lic, GPU', 'resources: server, licence, GPUs'], ['S / T', 'added source and sink'], ['99', 'stands for "unlimited"']],
-          tryThis: 'Lower the GPU cost (GPU→T) to 4 and run again: the AI feature joins the plan.',
+          story: t('The website earns 8 and needs a server (cost 5). The mobile app earns 9 and needs the server and a licence (cost 7). The AI feature earns 6 but needs GPUs (cost 9). Shared costs make the choice hard to see by hand.'),
+          key: [['Web, App, AI', t('projects')], ['Srv, Lic, GPU', t('resources: server, licence, GPUs')], ['S / T', t('added source and sink')], ['99', t('stands for “unlimited”')]],
+          tryThis: t('Lower the GPU cost (GPU→T) to 4 and run again: the AI feature joins the plan.'),
           look: { nodes: { ...BEACONS(['S', 'T']), Web: { kind: 'project', accent: 'blue' }, App: { kind: 'project', accent: 'go' }, AI: { kind: 'project', accent: 'c3' }, Srv: 'server', Lic: 'licence', GPU: 'gpu' }, edges: 'link', tokens: 'coin' },
           graph: {
             directed: true, source: 0, target: 7,
@@ -368,27 +370,25 @@
             const chosen = projects.filter(e => o.nodes[e.v].sourceSide).map(e => e.to);
             const bought = resources.filter(e => o.nodes[e.u].sourceSide).map(e => e.from);
             const profit = sum(projects, 'capacity') - o.minCut;
-            return `<p>Take on: <b>${list(chosen)}</b>, and pay for: <b>${list(bought)}</b>.</p>`
-              + `<p>Best profit = total profit of all projects (${sum(projects, 'capacity')}) − minimum cut (${o.minCut}) = <b>${profit}</b>.</p>`
-              + '<p>A project on the source side forces its resources onto the source side too: cutting an "unlimited" edge is never cheapest. '
-              + 'So the cut pays for exactly the resources the chosen projects need, plus the profit of the projects left out.</p>';
+            return t('<p>Take on: <b>{projects}</b>, and pay for: <b>{resources}</b>.</p>', { projects: list(chosen), resources: list(bought) })
+              + t('<p>Best profit = total profit of all projects ({total}) − minimum cut ({cut}) = <b>{profit}</b>.</p>', { total: sum(projects, 'capacity'), cut: o.minCut, profit })
+              + t('<p>A project on the source side forces its resources onto the source side too: cutting an “unlimited” edge is never cheapest. So the cut pays for exactly the resources the chosen projects need, plus the profit of the projects left out.</p>');
           },
         },
         {
           id: 'water',
-          field: 'Water & power distribution',
-          title: 'Supplying a city with water',
-          summary: 'Can the pipe network meet every district\'s demand? If not, which district goes short and which pipe is to blame?',
+          field: t('Water & power distribution'),
+          title: t('Supplying a city with water'),
+          summary: t('Can the pipe network meet every district’s demand? If not, which district goes short and which pipe is to blame?'),
           mapping: [
-            ['Source', 'the reservoir'],
-            ['Sink', 'a "super sink" (Use) linked from every district'],
-            ['Pipe capacity', 'litres per second a pipe can carry'],
-            ['District → sink', 'capacity = the district\'s demand, so a full edge means the demand is met'],
+            [t('Source'), t('the reservoir')],
+            [t('Sink'), t('a “super sink” (Use) linked from every district')],
+            [t('Pipe capacity'), t('litres per second a pipe can carry')],
+            [t('District → sink'), t('capacity = the district’s demand, so a full edge means the demand is met')],
           ],
-          story: 'Water flows from the reservoir through two pumping stations and a storage tank to three districts that need 20, 18 and 15 litres per second. '
-            + 'The same model plans power grids, with line capacities instead of pipes.',
-          key: [['Res', 'reservoir (source)'], ['P1, P2', 'pumping stations'], ['Tnk', 'storage tank'], ['DA, DB, DC', 'districts'], ['Use', 'all consumers (super sink)']],
-          tryThis: 'Raise the pipe P2→DC to 15 and run again: does every district get its water now?',
+          story: t('Water flows from the reservoir through two pumping stations and a storage tank to three districts that need 20, 18 and 15 litres per second. The same model plans power grids, with line capacities instead of pipes.'),
+          key: [['Res', t('reservoir (source)')], ['P1, P2', t('pumping stations')], ['Tnk', t('storage tank')], ['DA, DB, DC', t('districts')], ['Use', t('all consumers (super sink)')]],
+          tryThis: t('Raise the pipe P2→DC to 15 and run again: does every district get its water now?'),
           look: { nodes: { Res: 'reservoir', P1: 'pump', P2: 'pump', Tnk: 'watertower', DA: 'houses', DB: 'houses', DC: 'houses', Use: 'beacon' }, edges: 'pipe', tokens: 'drop' },
           graph: {
             directed: true, source: 0, target: 7,
@@ -398,29 +398,28 @@
           explain(o) {
             const districts = intoSink(o);
             const demand = sum(districts, 'capacity');
-            const lines = districts.map(e => `<li><b>${esc(e.from)}</b>: ${e.flow} of ${e.capacity} L/s${e.flow < e.capacity ? ` <span class="short">short by ${Math.round((e.capacity - e.flow) * 100) / 100}</span>` : ''}</li>`).join('');
+            const lines = districts.map(e => `<li><b>${esc(e.from)}</b>: ${t('{flow} of {capacity} L/s', { flow: e.flow, capacity: e.capacity })}${e.flow < e.capacity ? ` <span class="short">${t('short by {amount}', { amount: Math.round((e.capacity - e.flow) * 100) / 100 })}</span>` : ''}</li>`).join('');
             const pipes = o.edges.filter(e => e.cut && e.v !== o.target).map(e => `${e.from}→${e.to}`);
-            return `<p>The network delivers <b>${o.maxFlow} of the ${demand} L/s</b> the city needs.</p><ul>${lines}</ul>`
+            return t('<p>The network delivers <b>{flow} of the {demand} L/s</b> the city needs.</p>', { flow: o.maxFlow, demand }) + `<ul>${lines}</ul>`
               + (o.maxFlow < demand
-                ? `<p>Pipes that limit the supply (in the minimum cut): <b>${list(pipes)}</b>.</p>`
-                : '<p>Every district gets all the water it needs.</p>');
+                ? t('<p>Pipes that limit the supply (in the minimum cut): <b>{pipes}</b>.</p>', { pipes: list(pipes) })
+                : t('<p>Every district gets all the water it needs.</p>'));
           },
         },
         {
           id: 'elimination',
-          field: 'Sports analytics',
-          title: 'Is a team mathematically eliminated?',
-          summary: 'Philadelphia can reach at most 83 wins. Can the remaining games still end with nobody above them?',
+          field: t('Sports analytics'),
+          title: t('Is a team mathematically eliminated?'),
+          summary: t('Philadelphia can reach at most 83 wins. Can the remaining games still end with nobody above them?'),
           mapping: [
-            ['Source → game', 'capacity = games left between two other teams'],
-            ['Game → team', 'unlimited (99): either team can win those games'],
-            ['Team → sink', 'capacity = wins the team may still add without passing Philadelphia (83 − its wins)'],
-            ['Max flow', 'if every remaining game fits (flow = games left), Philadelphia can still finish first'],
+            [t('Source → game'), t('capacity = games left between two other teams')],
+            [t('Game → team'), t('unlimited (99): either team can win those games')],
+            [t('Team → sink'), t('capacity = wins the team may still add without passing Philadelphia (83 − its wins)')],
+            [t('Max flow'), t('if every remaining game fits (flow = games left), Philadelphia can still finish first')],
           ],
-          story: 'Atlanta has 83 wins, New York 78 and Montreal 77. Philadelphia has 80 wins and 3 games left, so at best 83. '
-            + 'Atlanta and New York still play each other 6 times, and Atlanta and Montreal once. Someone has to win those games.',
-          key: [['A-N, A-M', 'remaining games: Atlanta–New York (6), Atlanta–Montreal (1)'], ['ATL, NY, MTL', 'the other teams'], ['S / T', 'added source and sink']],
-          tryThis: 'Lower the Atlanta–New York games (S→A-N) from 6 to 5 and run again: Philadelphia is alive again.',
+          story: t('Atlanta has 83 wins, New York 78 and Montreal 77. Philadelphia has 80 wins and 3 games left, so at best 83. Atlanta and New York still play each other 6 times, and Atlanta and Montreal once. Someone has to win those games.'),
+          key: [['A-N, A-M', t('remaining games: Atlanta–New York (6), Atlanta–Montreal (1)')], ['ATL, NY, MTL', t('the other teams')], ['S / T', t('added source and sink')]],
+          tryThis: t('Lower the Atlanta–New York games (S→A-N) from 6 to 5 and run again: Philadelphia is alive again.'),
           look: { nodes: { ...BEACONS(['S', 'T']), 'A-N': 'scoreboard', 'A-M': 'scoreboard', ATL: { kind: 'pennant', colour: 'red' }, NY: { kind: 'pennant', colour: 'blue' }, MTL: { kind: 'pennant', colour: 'c3' } }, edges: 'link', tokens: 'spark' },
           graph: {
             directed: true, source: 0, target: 6,
@@ -431,39 +430,37 @@
           explain(o) {
             const games = sum(fromSource(o), 'capacity');
             if (o.maxFlow >= games) {
-              return `<p>All <b>${games} remaining games</b> can be given winners without anyone passing ${PHI_BEST} wins: `
-                + '<b>Philadelphia is not eliminated</b> yet.</p>';
+              return t('<p>All <b>{games} remaining games</b> can be given winners without anyone passing {best} wins: <b>Philadelphia is not eliminated</b> yet.</p>', { games, best: PHI_BEST });
             }
             const teams = intoSink(o).filter(e => o.nodes[e.u].sourceSide).map(e => e.from);
             const among = fromSource(o).filter(g => {
               const sides = o.edges.filter(e => e.u === g.v).map(e => e.to);
-              return sides.length && sides.every(t => teams.includes(t));
+              return sides.length && sides.every(x => teams.includes(x));
             });
-            const wins = teams.reduce((total, t) => total + (WINS[t] || 0), 0) + sum(among, 'capacity');
+            const wins = teams.reduce((total, x) => total + (WINS[x] || 0), 0) + sum(among, 'capacity');
             const proof = teams.length
-              ? `<p>Proof from the minimum cut: ${list(teams)} already have ${teams.reduce((t, x) => t + (WINS[x] || 0), 0)} wins and play each other `
-                + `${sum(among, 'capacity')} more times, so together they finish with ${wins} wins, an average of `
-                + `<b>${Math.round(wins / teams.length * 100) / 100}</b>. At least one of them must end above ${PHI_BEST}.</p>`
+              ? t('<p>Proof from the minimum cut: {teams} already have {wins} wins and play each other {games} more times, so together they finish with {total} wins, an average of <b>{average}</b>. At least one of them must end above {best}.</p>', {
+                teams: list(teams), wins: teams.reduce((total, x) => total + (WINS[x] || 0), 0), games: sum(among, 'capacity'), total: wins,
+                average: Math.round(wins / teams.length * 100) / 100, best: PHI_BEST,
+              })
               : '';
-            return `<p>Only ${o.maxFlow} of the ${games} remaining games can be given a winner without someone passing ${PHI_BEST} wins: `
-              + '<b>Philadelphia is eliminated</b>, even though it is not last in wins.</p>' + proof;
+            return t('<p>Only {flow} of the {games} remaining games can be given a winner without someone passing {best} wins: <b>Philadelphia is eliminated</b>, even though it is not last in wins.</p>', { flow: o.maxFlow, games, best: PHI_BEST }) + proof;
           },
         },
         {
           id: 'crews',
-          field: 'Airline scheduling',
-          title: 'Assigning crews to flights',
-          summary: 'Each crew may fly a limited number of flights a day and only the routes it is certified for. Can every flight be staffed?',
+          field: t('Airline scheduling'),
+          title: t('Assigning crews to flights'),
+          summary: t('Each crew may fly a limited number of flights a day and only the routes it is certified for. Can every flight be staffed?'),
           mapping: [
-            ['Source → crew', 'capacity = flights the crew may fly today'],
-            ['Crew → flight', '"is certified for", capacity 1'],
-            ['Flight → sink', 'capacity 1: each flight needs one crew'],
-            ['Max flow', 'the number of flights that can be staffed; flow edges are the roster'],
+            [t('Source → crew'), t('capacity = flights the crew may fly today')],
+            [t('Crew → flight'), t('“is certified for”, capacity 1')],
+            [t('Flight → sink'), t('capacity 1: each flight needs one crew')],
+            [t('Max flow'), t('the number of flights that can be staffed; flow edges are the roster')],
           ],
-          story: 'Ana and Ben may fly two flights each, Cy only one. Ana is certified for F1 and F2, Ben for F1–F3, and Cy for F4 and F5. '
-            + 'Unlike one-to-one matching, a crew can take several flights, set by its capacity from the source.',
-          key: [['Ana, Ben, Cy', 'crews'], ['F1–F5', 'today\'s flights'], ['S / T', 'added source and sink']],
-          tryThis: 'Certify Ben for F5: add an edge Ben→F5 with capacity 1 and run again.',
+          story: t('Ana and Ben may fly two flights each, Cy only one. Ana is certified for F1 and F2, Ben for F1–F3, and Cy for F4 and F5. Unlike one-to-one matching, a crew can take several flights, set by its capacity from the source.'),
+          key: [['Ana, Ben, Cy', t('crews')], ['F1–F5', t('today’s flights')], ['S / T', t('added source and sink')]],
+          tryThis: t('Certify Ben for F5: add an edge Ben→F5 with capacity 1 and run again.'),
           look: { nodes: { ...BEACONS(['S', 'T']), ...named(['Ana', 'Ben', 'Cy'], 'pilot'), ...named(['F1', 'F2', 'F3', 'F4', 'F5'], 'plane') }, edges: 'link', tokens: 'spark' },
           graph: {
             directed: true, source: 0, target: 9,
@@ -474,36 +471,33 @@
           },
           explain(o) {
             const a = assignment(o);
-            const spare = fromSource(o).filter(e => e.flow < e.capacity).map(e => `${e.to} (${e.capacity - e.flow} spare)`);
-            return `<p><b>${a.pairs.length} of ${intoSink(o).length} flights</b> can be staffed:</p><ul>${a.lines}</ul>`
-              + (a.unserved.length ? `<p>Without a crew: <b>${list(a.unserved)}</b>. ` : '<p>Every flight has a crew. ')
-              + (spare.length ? `Crews with time left but no certified flight free: ${list(spare)}.</p>` : '</p>')
-              + (a.unserved.length ? '<p>Certifying a crew with spare time for an unstaffed route would fix the roster.</p>' : '');
+            const spare = fromSource(o).filter(e => e.flow < e.capacity).map(e => t('{crew} ({n} spare)', { crew: e.to, n: e.capacity - e.flow }));
+            return t('<p><b>{staffed} of {flights} flights</b> can be staffed:</p>', { staffed: a.pairs.length, flights: intoSink(o).length }) + `<ul>${a.lines}</ul>`
+              + (a.unserved.length ? t('<p>Without a crew: <b>{flights}</b>.', { flights: list(a.unserved) }) + ' ' : t('<p>Every flight has a crew.') + ' ')
+              + (spare.length ? t('Crews with time left but no certified flight free: {crews}.</p>', { crews: list(spare) }) : '</p>')
+              + (a.unserved.length ? t('<p>Certifying a crew with spare time for an unstaffed route would fix the roster.</p>') : '');
           },
         },
       ],
     },
 
     astar: {
-      intro: 'A* finds the cheapest route from one place to another, like Dijkstra, but it also estimates how far each place still is from the goal '
-        + '(the heuristic) and looks at the promising places first. As long as the estimate never overestimates, the route is still the best one. '
-        + 'That is why it sits inside navigation apps, games and robots: they need the best route, and they need it fast.',
+      intro: t('A* finds the cheapest route from one place to another, like Dijkstra, but it also estimates how far each place still is from the goal (the heuristic) and looks at the promising places first. As long as the estimate never overestimates, the route is still the best one. That is why it sits inside navigation apps, games and robots: they need the best route, and they need it fast.'),
       uses: [
         {
           id: 'gps',
-          field: 'Navigation apps',
-          title: 'Driving directions across town',
-          summary: 'A navigation app has to find the shortest route through thousands of junctions in a fraction of a second.',
+          field: t('Navigation apps'),
+          title: t('Driving directions across town'),
+          summary: t('A navigation app has to find the shortest route through thousands of junctions in a fraction of a second.'),
           mapping: [
-            ['Vertex', 'a junction or a place'],
-            ['Edge weight', 'road length in km'],
-            ['Heuristic', 'straight-line distance to the destination, which no road can beat'],
-            ['Result', 'the shortest route, found while ignoring the part of town that leads away from the goal'],
+            [t('Vertex'), t('a junction or a place')],
+            [t('Edge weight'), t('road length in km')],
+            [t('Heuristic'), t('straight-line distance to the destination, which no road can beat')],
+            [t('Result'), t('the shortest route, found while ignoring the part of town that leads away from the goal')],
           ],
-          story: 'You drive from home to work. A* scores every junction by the distance driven so far plus the straight-line distance still to go, '
-            + 'so it explores roads heading towards work first and barely looks at the other side of town.',
-          key: [['Home, Work', 'start and destination'], ['Other labels', 'junctions, named after a nearby place (library, station, university, …)'], ['Weights', 'road length in km']],
-          tryThis: 'Change the heuristic to "None" (that is Dijkstra) and run again: same route, but look how much more of the town gets explored.',
+          story: t('You drive from home to work. A* scores every junction by the distance driven so far plus the straight-line distance still to go, so it explores roads heading towards work first and barely looks at the other side of town.'),
+          key: [['Home, Work', t('start and destination')], [t('Other labels'), t('junctions, named after a nearby place (library, station, university, …)')], [t('Weights'), t('road length in km')]],
+          tryThis: t('Change the heuristic to “None” (that is Dijkstra) and run again: same route, but look how much more of the town gets explored.'),
           options: { heuristic: 'euclidean' },
           look: {
             nodes: { Home: 'home', Work: 'office', Fort: { kind: 'building', h: 1.0, w: 1.3, mat: 'stone' }, Lake: 'pond', Gym: { kind: 'building', h: 0.7, w: 1.5 },
@@ -521,78 +515,75 @@
               [0, 7], [0, 8], [3, 9], [7, 9], [7, 10], [8, 10], [8, 11], [9, 10], [9, 13], [13, 15], [10, 15], [11, 12], [12, 15], [10, 12], [6, 14], [14, 8], [14, 11]],
           },
           explain(o) {
-            if (!o.found) return '<p>Work cannot be reached from home on these roads.</p>';
-            return `<p>Shortest route: <b>${route(o)}</b>, <b>${o.cost} km</b>.</p>` + savings(o, 'junction')
+            if (!o.found) return t('<p>Work cannot be reached from home on these roads.</p>');
+            return t('<p>Shortest route: <b>{route}</b>, <b>{cost} km</b>.</p>', { route: route(o), cost: o.cost }) + savings(o, 'junction')
               + guarantee(o, 'route')
-              + '<p>Real apps add tricks on top (precomputed shortcuts, travel times), but the idea is the same.</p>';
+              + t('<p>Real apps add tricks on top (precomputed shortcuts, travel times), but the idea is the same.</p>');
           },
         },
         {
           id: 'game',
-          field: 'Video games',
-          title: 'A game character finding its way',
-          summary: 'When you click on a spot, the character has to walk there around the walls, without wandering off.',
+          field: t('Video games'),
+          title: t('A game character finding its way'),
+          summary: t('When you click on a spot, the character has to walk there around the walls, without wandering off.'),
           mapping: [
-            ['Vertex', 'a floor tile; walls are simply missing tiles'],
-            ['Edge', 'a step to a neighbouring tile, cost 1'],
-            ['Heuristic', 'Manhattan distance: tiles left/right plus tiles up/down to the goal'],
-            ['Result', 'the shortest walk; games repeat this for many characters every second'],
+            [t('Vertex'), t('a floor tile; walls are simply missing tiles')],
+            [t('Edge'), t('a step to a neighbouring tile, cost 1')],
+            [t('Heuristic'), t('Manhattan distance: tiles left/right plus tiles up/down to the goal')],
+            [t('Result'), t('the shortest walk; games repeat this for many characters every second')],
           ],
-          story: 'The hero stands at a3 and the treasure is at h3, behind two walls. The direct way is blocked, so A* has to discover the gaps at the bottom '
-            + 'of the first wall and the top of the second.',
-          key: [['a1 … h5', 'tiles: column letter, row number'], ['Gaps', 'walls fill columns d (rows 1–4) and f (rows 2–5)'], ['Weights', 'one step = 1']],
-          tryThis: 'Delete tile d5 to close the gap in the first wall and run again: the treasure becomes unreachable, and A* has to prove it by searching everything.',
+          story: t('The hero stands at a3 and the treasure is at h3, behind two walls. The direct way is blocked, so A* has to discover the gaps at the bottom of the first wall and the top of the second.'),
+          key: [['a1 … h5', t('tiles: column letter, row number')], [t('Gaps'), t('walls fill columns d (rows 1–4) and f (rows 2–5)')], [t('Weights'), t('one step = 1')]],
+          tryThis: t('Delete tile d5 to close the gap in the first wall and run again: the treasure becomes unreachable, and A* has to prove it by searching everything.'),
           options: { heuristic: 'manhattan', scale: 100 },
           look: { nodes: { '*': 'tile' }, source: 'start', target: 'chest', edges: 'path', traveller: 'hero', scenery: ['d1', 'd2', 'd3', 'd4', 'f2', 'f3', 'f4', 'f5'].map(n => ['wall', ...cell(n), { w: 3.4, d: 3.2, h: 1.5 }]) },
           graph: { directed: false, source: GAME.at('a3'), target: GAME.at('h3'), nodes: GAME.nodes, edges: GAME.edges },
           explain(o) {
-            if (!o.found) return '<p>The treasure cannot be reached: A* explored every tile it could get to before giving up. '
-              + 'Games often check reachability first to avoid this costly search.</p>';
-            return `<p>The hero walks <b>${o.cost} tiles</b>: ${route(o)}.</p>` + savings(o, 'tile')
+            if (!o.found) return t('<p>The treasure cannot be reached: A* explored every tile it could get to before giving up. Games often check reachability first to avoid this costly search.</p>');
+            return t('<p>The hero walks <b>{tiles}</b>: {route}.</p>', { tiles: PLACES.tile(o.cost), route: route(o) }) + savings(o, 'tile')
               + guarantee(o, 'walk');
           },
         },
         {
           id: 'warehouse',
-          field: 'Robotics & warehouses',
-          title: 'A warehouse robot avoiding a busy aisle',
-          summary: 'Robots fetch goods between shelves. The shortest aisle is not the fastest when forklifts are working in it.',
+          field: t('Robotics & warehouses'),
+          title: t('A warehouse robot avoiding a busy aisle'),
+          summary: t('Robots fetch goods between shelves. The shortest aisle is not the fastest when forklifts are working in it.'),
           mapping: [
-            ['Vertex', 'a spot on the warehouse floor; shelves are missing spots'],
-            ['Edge weight', 'seconds to drive one spot: 1, or 4 in the busy aisle'],
-            ['Heuristic', 'Manhattan distance, as if every aisle were free'],
-            ['Result', 'the fastest trip; slow aisles only raise the true cost, so the heuristic stays safe'],
+            [t('Vertex'), t('a spot on the warehouse floor; shelves are missing spots')],
+            [t('Edge weight'), t('seconds to drive one spot: 1, or 4 in the busy aisle')],
+            [t('Heuristic'), t('Manhattan distance, as if every aisle were free')],
+            [t('Result'), t('the fastest trip; slow aisles only raise the true cost, so the heuristic stays safe')],
           ],
-          story: 'The robot at a3 must reach the packing station at h3. The straight middle aisle is shortest, but forklifts slow it down between b3 and d3.',
-          key: [['a1 … h5', 'floor spots: column letter, row number'], ['Missing spots', 'shelves in rows 2 and 4'], ['Weight 4', 'busy aisle b3–c3–d3']],
-          tryThis: 'Set the two busy edges (b3–c3, c3–d3) back to 1 and run again: the robot takes the middle aisle.',
+          story: t('The robot at a3 must reach the packing station at h3. The straight middle aisle is shortest, but forklifts slow it down between b3 and d3.'),
+          key: [['a1 … h5', t('floor spots: column letter, row number')], [t('Missing spots'), t('shelves in rows 2 and 4')], [t('Weight 4'), t('busy aisle b3–c3–d3')]],
+          tryThis: t('Set the two busy edges (b3–c3, c3–d3) back to 1 and run again: the robot takes the middle aisle.'),
           options: { heuristic: 'manhattan', scale: 100 },
           look: { nodes: { '*': 'tile' }, source: 'dock', target: 'station', edges: 'lane', traveller: 'robot', scenery: [...['b2', 'c2', 'd2', 'f2', 'g2', 'b4', 'c4', 'd4', 'f4', 'g4'].map(n => ['shelf', ...cell(n), { w: 4.6 }]), ['forklift', 235, 232, { front: true }]] },
           graph: { directed: false, source: WAREHOUSE.at('a3'), target: WAREHOUSE.at('h3'), nodes: WAREHOUSE.nodes, edges: WAREHOUSE.edges },
           explain(o) {
-            if (!o.found) return '<p>The packing station cannot be reached.</p>';
+            if (!o.found) return t('<p>The packing station cannot be reached.</p>');
             const busy = o.path.includes('c3');
-            return `<p>Fastest trip: <b>${o.cost} seconds</b> along ${route(o)}.</p>`
-              + (busy ? '<p>The robot goes through the busy aisle: the detour would take longer.</p>'
-                : '<p>It drives around the busy aisle: the detour is longer in distance but quicker in time.</p>')
+            return t('<p>Fastest trip: <b>{seconds} seconds</b> along {route}.</p>', { seconds: o.cost, route: route(o) })
+              + (busy ? t('<p>The robot goes through the busy aisle: the detour would take longer.</p>')
+                : t('<p>It drives around the busy aisle: the detour is longer in distance but quicker in time.</p>'))
               + savings(o, 'spot');
           },
         },
         {
           id: 'maze',
-          field: 'Puzzles & mazes',
-          title: 'Getting out of a maze',
-          summary: 'The corridor that points straight at the exit is a dead end. Does A* fall for it?',
+          field: t('Puzzles & mazes'),
+          title: t('Getting out of a maze'),
+          summary: t('The corridor that points straight at the exit is a dead end. Does A* fall for it?'),
           mapping: [
-            ['Vertex', 'a junction or the end of a corridor'],
-            ['Edge weight', 'corridor length'],
-            ['Heuristic', 'straight-line distance to the exit, ignoring walls'],
-            ['Result', 'the shortest way out, even when the heuristic is misleading'],
+            [t('Vertex'), t('a junction or the end of a corridor')],
+            [t('Edge weight'), t('corridor length')],
+            [t('Heuristic'), t('straight-line distance to the exit, ignoring walls')],
+            [t('Result'), t('the shortest way out, even when the heuristic is misleading')],
           ],
-          story: 'From the entrance three corridors branch off. The middle one heads straight for the exit and looks perfect to the heuristic, '
-            + 'but it ends at a wall just before the exit. The real ways out go around the top or the bottom.',
-          key: [['In, Out', 'entrance and exit'], ['A–K', 'junctions'], ['F', 'the dead end next to the exit']],
-          tryThis: 'Knock through the wall: add an edge from F to Out and run again. The tempting corridor becomes the way out.',
+          story: t('From the entrance three corridors branch off. The middle one heads straight for the exit and looks perfect to the heuristic, but it ends at a wall just before the exit. The real ways out go around the top or the bottom.'),
+          key: [['In, Out', t('entrance and exit')], ['A–K', t('junctions')], ['F', t('the dead end next to the exit')]],
+          tryThis: t('Knock through the wall: add an edge from F to Out and run again. The tempting corridor becomes the way out.'),
           options: { heuristic: 'euclidean' },
           look: { nodes: { In: 'door', Out: { kind: 'door', open: true }, '*': 'tile' }, edges: 'corridor', traveller: 'walker', scenery: [['wall', 752, 262, { w: 0.8, d: 3.4, h: 1.7 }]] },
           graph: {
@@ -602,59 +593,55 @@
             edges: [[0, 1], [1, 2], [1, 3], [1, 4], [4, 5], [5, 6], [2, 7], [7, 8], [8, 9], [9, 12], [3, 10], [10, 11], [11, 12]],
           },
           explain(o) {
-            if (!o.found) return '<p>There is no way out of this maze.</p>';
+            if (!o.found) return t('<p>There is no way out of this maze.</p>');
             // Only claim the detour if A* really went down the dead end.
             const fooled = o.explored.includes('F') && !o.path.includes('F');
-            return `<p>Shortest way out: <b>${route(o)}</b>, length ${o.cost}.</p>`
-              + (fooled ? '<p>A* first ran down the corridor towards the exit (D, E, F), because it looked closest. At the dead end its f = g + h values grew, '
-                + 'so it went back and tried the other corridors. Unlike greedy search, it does not stop at the first way out it sees: it stops only when '
-                + 'no other route could be shorter.</p>' : '')
+            return t('<p>Shortest way out: <b>{route}</b>, length {cost}.</p>', { route: route(o), cost: o.cost })
+              + (fooled ? t('<p>A* first ran down the corridor towards the exit (D, E, F), because it looked closest. At the dead end its f = g + h values grew, so it went back and tried the other corridors. Unlike greedy search, it does not stop at the first way out it sees: it stops only when no other route could be shorter.</p>') : '')
               + savings(o, 'junction');
           },
         },
         {
           id: 'taxi',
-          field: 'Ride hailing & delivery',
-          title: 'A taxi in a grid city with roadworks',
-          summary: 'In a city of straight streets, the right heuristic is the number of blocks, not the straight line.',
+          field: t('Ride hailing & delivery'),
+          title: t('A taxi in a grid city with roadworks'),
+          summary: t('In a city of straight streets, the right heuristic is the number of blocks, not the straight line.'),
           mapping: [
-            ['Vertex', 'a street corner'],
-            ['Edge', 'one block, cost 1; streets closed for roadworks are missing'],
-            ['Heuristic', 'Manhattan distance: blocks east/west plus blocks north/south'],
-            ['Result', 'the shortest drive; a heuristic closer to the true distance means less searching'],
+            [t('Vertex'), t('a street corner')],
+            [t('Edge'), t('one block, cost 1; streets closed for roadworks are missing')],
+            [t('Heuristic'), t('Manhattan distance: blocks east/west plus blocks north/south')],
+            [t('Result'), t('the shortest drive; a heuristic closer to the true distance means less searching')],
           ],
-          story: 'The taxi picks up at a5 and drops off at h3. Roadworks close the crossings between columns d and e except at the top, '
-            + 'and two streets near the destination.',
-          key: [['a1 … h5', 'corners: avenue letter, street number'], ['Missing edges', 'streets closed for roadworks'], ['Weights', 'one block = 1']],
-          tryThis: 'Change the heuristic to "Straight line" and run again: the drive is still 13 blocks, but A* expands more corners, because the straight line underestimates more.',
+          story: t('The taxi picks up at a5 and drops off at h3. Roadworks close the crossings between columns d and e except at the top, and two streets near the destination.'),
+          key: [['a1 … h5', t('corners: avenue letter, street number')], [t('Missing edges'), t('streets closed for roadworks')], [t('Weights'), t('one block = 1')]],
+          tryThis: t('Change the heuristic to “Straight line” and run again: the drive is still 13 blocks, but A* expands more corners, because the straight line underestimates more.'),
           options: { heuristic: 'manhattan', scale: 100 },
           look: { nodes: { '*': 'crossing' }, source: 'pickup', target: 'dropoff', edges: 'road', traveller: { kind: 'car', paint: 'amber', taxi: true }, scenery: [...CITY_BLOCKS, ...['d2-e2', 'd3-e3', 'd4-e4', 'd5-e5', 'f1-f2', 'g1-g2'].map(s => ['cone', ...between(...s.split('-')), {}])] },
           graph: { directed: false, source: TAXI.at('a5'), target: TAXI.at('h3'), nodes: TAXI.nodes, edges: TAXI.edges },
           explain(o) {
-            if (!o.found) return '<p>The drop-off cannot be reached with these streets closed.</p>';
-            return `<p>Shortest drive: <b>${o.cost} blocks</b>: ${route(o)}.</p>` + savings(o, 'corner')
+            if (!o.found) return t('<p>The drop-off cannot be reached with these streets closed.</p>');
+            return t('<p>Shortest drive: <b>{blocks}</b>: {route}.</p>', { blocks: tn(o.cost, '{n} block', '{n} blocks'), route: route(o) }) + savings(o, 'corner')
               + (o.heuristic === 'manhattan'
-                ? '<p>Manhattan distance is closer to the true distance on a street grid than the straight line, so A* wastes less time on corners that only look promising.</p>'
+                ? t('<p>Manhattan distance is closer to the true distance on a street grid than the straight line, so A* wastes less time on corners that only look promising.</p>')
                 : o.heuristic === 'euclidean'
-                  ? '<p>The straight line is safe, but on a street grid it underestimates more than Manhattan distance, so A* expands corners it could have skipped.</p>'
+                  ? t('<p>The straight line is safe, but on a street grid it underestimates more than Manhattan distance, so A* expands corners it could have skipped.</p>')
                   : guarantee(o, 'drive'));
           },
         },
         {
           id: 'traveltime',
-          field: 'Route planning pitfalls',
-          title: 'When the heuristic lies: travel time on a motorway',
-          summary: 'Measure cost in minutes but estimate in kilometres, and A* can miss the fastest route.',
+          field: t('Route planning pitfalls'),
+          title: t('When the heuristic lies: travel time on a motorway'),
+          summary: t('Measure cost in minutes but estimate in kilometres, and A* can miss the fastest route.'),
           mapping: [
-            ['Vertex', 'a town or a motorway junction'],
-            ['Edge weight', 'driving time in minutes'],
-            ['Heuristic', 'straight-line distance in km: wrong units once a road is faster than 1 km per minute'],
-            ['Result', 'with an overestimating heuristic, A* is no longer guaranteed the best route'],
+            [t('Vertex'), t('a town or a motorway junction')],
+            [t('Edge weight'), t('driving time in minutes')],
+            [t('Heuristic'), t('straight-line distance in km: wrong units once a road is faster than 1 km per minute')],
+            [t('Result'), t('with an overestimating heuristic, A* is no longer guaranteed the best route')],
           ],
-          story: 'From the farm to the city there is a country road through town (8 + 8 minutes) and a longer motorway that is much faster (5 + 3 + 5 minutes). '
-            + 'The heuristic counts kilometres, and on the motorway you cover more than a kilometre per minute.',
-          key: [['Farm, City', 'start and destination'], ['Town', 'country road through town'], ['On, Off', 'motorway junctions'], ['Weights', 'minutes']],
-          tryThis: 'Change the heuristic to "None" (Dijkstra) and run again: the motorway route is found. A heuristic must never overestimate the real cost.',
+          story: t('From the farm to the city there is a country road through town (8 + 8 minutes) and a longer motorway that is much faster (5 + 3 + 5 minutes). The heuristic counts kilometres, and on the motorway you cover more than a kilometre per minute.'),
+          key: [['Farm, City', t('start and destination')], ['Town', t('country road through town')], ['On, Off', t('motorway junctions')], [t('Weights'), t('minutes')]],
+          tryThis: t('Change the heuristic to “None” (Dijkstra) and run again: the motorway route is found. A heuristic must never overestimate the real cost.'),
           options: { heuristic: 'euclidean' },
           look: { nodes: { Farm: 'barn', Town: 'houses', City: 'city', On: 'sign', Off: 'sign' }, edges: 'road', traveller: { kind: 'car', paint: 'red' } },
           graph: {
@@ -663,18 +650,16 @@
             edges: [[0, 1, 8], [1, 2, 8], [0, 3, 5], [3, 4, 3], [4, 2, 5]],
           },
           explain(o) {
-            if (!o.found) return '<p>The city cannot be reached.</p>';
-            let html = `<p>A* returned <b>${route(o)}</b>, taking <b>${o.cost} minutes</b>.</p>`;
+            if (!o.found) return t('<p>The city cannot be reached.</p>');
+            let html = t('<p>A* returned <b>{route}</b>, taking <b>{minutes} minutes</b>.</p>', { route: route(o), minutes: o.cost });
             if (!o.optimal) {
-              html += `<p>But the fastest route takes <b>${o.optimalCost} minutes</b>. A* never tried it: the motorway junctions are far from the city `
-                + 'in kilometres, so the heuristic made them look worse than they are, and A* reached the city by the country road first.</p>';
+              html += t('<p>But the fastest route takes <b>{minutes} minutes</b>. A* never tried it: the motorway junctions are far from the city in kilometres, so the heuristic made them look worse than they are, and A* reached the city by the country road first.</p>', { minutes: o.optimalCost });
             } else {
-              html += '<p>This is the fastest route.</p>';
+              html += t('<p>This is the fastest route.</p>');
             }
             html += o.admissible
-              ? '<p>The heuristic never overestimates on this map, so the answer is guaranteed to be optimal.</p>'
-              : '<p>The heuristic overestimates the remaining time somewhere on this map (it is not admissible). The fix is to estimate in the same unit as the cost: '
-                + 'distance divided by the top speed gives minutes that can never be too high.</p>';
+              ? t('<p>The heuristic never overestimates on this map, so the answer is guaranteed to be optimal.</p>')
+              : t('<p>The heuristic overestimates the remaining time somewhere on this map (it is not admissible). The fix is to estimate in the same unit as the cost: distance divided by the top speed gives minutes that can never be too high.</p>');
             return html;
           },
         },

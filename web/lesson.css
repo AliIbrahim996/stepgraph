@@ -124,7 +124,7 @@
 }
 .lessonPills::-webkit-scrollbar { display: none; }
 .lessonPills li { flex: none; }
-.learnPage .courseList, .learnPage .courseChapter ol { display: block; padding-left: 0; }
+.learnPage .courseList, .learnPage .courseChapter ol { display: block; padding-inline-start: 0; }
 .lessonPill {
   display: inline-flex;
   align-items: center;
@@ -212,3 +212,8 @@
   .lessonScene, .lessonPill, .lessonPill .pillLabel, .course, .courseBar span { transition: none; }
   .lessonStep:not([hidden]) { animation: none; }
 }
+
+/* Arabic pages: the course drawer opens from the right. */
+html[dir="rtl"] .course { left: auto; right: 0; border-right: 0; border-left: 1px solid var(--border); transform: translateX(100%); }
+html[dir="rtl"] .course.open { transform: none; }
+html[dir="rtl"] .courseChapter a[aria-current="page"] { box-shadow: inset -3px 0 0 var(--accent); }

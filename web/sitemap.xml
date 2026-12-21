@@ -1,22 +1,193 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://aliibrahim996.github.io/stepgraph/</loc></url>
-  <url><loc>https://aliibrahim996.github.io/stepgraph/app.html</loc></url>
-  <url><loc>https://aliibrahim996.github.io/stepgraph/learn/</loc></url>
-  <url><loc>https://aliibrahim996.github.io/stepgraph/learn/breadth-first-search/</loc></url>
-  <url><loc>https://aliibrahim996.github.io/stepgraph/learn/depth-first-search/</loc></url>
-  <url><loc>https://aliibrahim996.github.io/stepgraph/learn/cycle-detection/</loc></url>
-  <url><loc>https://aliibrahim996.github.io/stepgraph/learn/dijkstra/</loc></url>
-  <url><loc>https://aliibrahim996.github.io/stepgraph/learn/a-star-search/</loc></url>
-  <url><loc>https://aliibrahim996.github.io/stepgraph/learn/greedy-best-first-search/</loc></url>
-  <url><loc>https://aliibrahim996.github.io/stepgraph/learn/maximum-flow/</loc></url>
-  <url><loc>https://aliibrahim996.github.io/stepgraph/learn/vertex-disjoint-paths/</loc></url>
-  <url><loc>https://aliibrahim996.github.io/stepgraph/learn/eight-queens-backtracking/</loc></url>
-  <url><loc>https://aliibrahim996.github.io/stepgraph/learn/travelling-salesman-problem/</loc></url>
-  <url><loc>https://aliibrahim996.github.io/stepgraph/learn/caesar-cipher/</loc></url>
-  <url><loc>https://aliibrahim996.github.io/stepgraph/learn/vigenere-cipher/</loc></url>
-  <url><loc>https://aliibrahim996.github.io/stepgraph/learn/xor-cipher-one-time-pad/</loc></url>
-  <url><loc>https://aliibrahim996.github.io/stepgraph/learn/sha-256/</loc></url>
-  <url><loc>https://aliibrahim996.github.io/stepgraph/learn/password-hashing-salt/</loc></url>
-  <url><loc>https://aliibrahim996.github.io/stepgraph/learn/hmac/</loc></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url><loc>https://aliibrahim996.github.io/stepgraph/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://aliibrahim996.github.io/stepgraph/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://aliibrahim996.github.io/stepgraph/ar/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://aliibrahim996.github.io/stepgraph/"/>
+  </url>
+  <url><loc>https://aliibrahim996.github.io/stepgraph/ar/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://aliibrahim996.github.io/stepgraph/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://aliibrahim996.github.io/stepgraph/ar/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://aliibrahim996.github.io/stepgraph/"/>
+  </url>
+  <url><loc>https://aliibrahim996.github.io/stepgraph/app.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://aliibrahim996.github.io/stepgraph/app.html"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://aliibrahim996.github.io/stepgraph/ar/app.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://aliibrahim996.github.io/stepgraph/app.html"/>
+  </url>
+  <url><loc>https://aliibrahim996.github.io/stepgraph/ar/app.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://aliibrahim996.github.io/stepgraph/app.html"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://aliibrahim996.github.io/stepgraph/ar/app.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://aliibrahim996.github.io/stepgraph/app.html"/>
+  </url>
+  <url><loc>https://aliibrahim996.github.io/stepgraph/learn/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://aliibrahim996.github.io/stepgraph/learn/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://aliibrahim996.github.io/stepgraph/ar/learn/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://aliibrahim996.github.io/stepgraph/learn/"/>
+  </url>
+  <url><loc>https://aliibrahim996.github.io/stepgraph/ar/learn/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://aliibrahim996.github.io/stepgraph/learn/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://aliibrahim996.github.io/stepgraph/ar/learn/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://aliibrahim996.github.io/stepgraph/learn/"/>
+  </url>
+  <url><loc>https://aliibrahim996.github.io/stepgraph/learn/breadth-first-search/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://aliibrahim996.github.io/stepgraph/learn/breadth-first-search/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://aliibrahim996.github.io/stepgraph/ar/learn/breadth-first-search/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://aliibrahim996.github.io/stepgraph/learn/breadth-first-search/"/>
+  </url>
+  <url><loc>https://aliibrahim996.github.io/stepgraph/ar/learn/breadth-first-search/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://aliibrahim996.github.io/stepgraph/learn/breadth-first-search/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://aliibrahim996.github.io/stepgraph/ar/learn/breadth-first-search/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://aliibrahim996.github.io/stepgraph/learn/breadth-first-search/"/>
+  </url>
+  <url><loc>https://aliibrahim996.github.io/stepgraph/learn/depth-first-search/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://aliibrahim996.github.io/stepgraph/learn/depth-first-search/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://aliibrahim996.github.io/stepgraph/ar/learn/depth-first-search/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://aliibrahim996.github.io/stepgraph/learn/depth-first-search/"/>
+  </url>
+  <url><loc>https://aliibrahim996.github.io/stepgraph/ar/learn/depth-first-search/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://aliibrahim996.github.io/stepgraph/learn/depth-first-search/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://aliibrahim996.github.io/stepgraph/ar/learn/depth-first-search/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://aliibrahim996.github.io/stepgraph/learn/depth-first-search/"/>
+  </url>
+  <url><loc>https://aliibrahim996.github.io/stepgraph/learn/cycle-detection/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://aliibrahim996.github.io/stepgraph/learn/cycle-detection/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://aliibrahim996.github.io/stepgraph/ar/learn/cycle-detection/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://aliibrahim996.github.io/stepgraph/learn/cycle-detection/"/>
+  </url>
+  <url><loc>https://aliibrahim996.github.io/stepgraph/ar/learn/cycle-detection/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://aliibrahim996.github.io/stepgraph/learn/cycle-detection/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://aliibrahim996.github.io/stepgraph/ar/learn/cycle-detection/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://aliibrahim996.github.io/stepgraph/learn/cycle-detection/"/>
+  </url>
+  <url><loc>https://aliibrahim996.github.io/stepgraph/learn/dijkstra/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://aliibrahim996.github.io/stepgraph/learn/dijkstra/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://aliibrahim996.github.io/stepgraph/ar/learn/dijkstra/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://aliibrahim996.github.io/stepgraph/learn/dijkstra/"/>
+  </url>
+  <url><loc>https://aliibrahim996.github.io/stepgraph/ar/learn/dijkstra/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://aliibrahim996.github.io/stepgraph/learn/dijkstra/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://aliibrahim996.github.io/stepgraph/ar/learn/dijkstra/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://aliibrahim996.github.io/stepgraph/learn/dijkstra/"/>
+  </url>
+  <url><loc>https://aliibrahim996.github.io/stepgraph/learn/a-star-search/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://aliibrahim996.github.io/stepgraph/learn/a-star-search/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://aliibrahim996.github.io/stepgraph/ar/learn/a-star-search/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://aliibrahim996.github.io/stepgraph/learn/a-star-search/"/>
+  </url>
+  <url><loc>https://aliibrahim996.github.io/stepgraph/ar/learn/a-star-search/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://aliibrahim996.github.io/stepgraph/learn/a-star-search/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://aliibrahim996.github.io/stepgraph/ar/learn/a-star-search/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://aliibrahim996.github.io/stepgraph/learn/a-star-search/"/>
+  </url>
+  <url><loc>https://aliibrahim996.github.io/stepgraph/learn/greedy-best-first-search/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://aliibrahim996.github.io/stepgraph/learn/greedy-best-first-search/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://aliibrahim996.github.io/stepgraph/ar/learn/greedy-best-first-search/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://aliibrahim996.github.io/stepgraph/learn/greedy-best-first-search/"/>
+  </url>
+  <url><loc>https://aliibrahim996.github.io/stepgraph/ar/learn/greedy-best-first-search/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://aliibrahim996.github.io/stepgraph/learn/greedy-best-first-search/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://aliibrahim996.github.io/stepgraph/ar/learn/greedy-best-first-search/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://aliibrahim996.github.io/stepgraph/learn/greedy-best-first-search/"/>
+  </url>
+  <url><loc>https://aliibrahim996.github.io/stepgraph/learn/maximum-flow/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://aliibrahim996.github.io/stepgraph/learn/maximum-flow/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://aliibrahim996.github.io/stepgraph/ar/learn/maximum-flow/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://aliibrahim996.github.io/stepgraph/learn/maximum-flow/"/>
+  </url>
+  <url><loc>https://aliibrahim996.github.io/stepgraph/ar/learn/maximum-flow/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://aliibrahim996.github.io/stepgraph/learn/maximum-flow/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://aliibrahim996.github.io/stepgraph/ar/learn/maximum-flow/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://aliibrahim996.github.io/stepgraph/learn/maximum-flow/"/>
+  </url>
+  <url><loc>https://aliibrahim996.github.io/stepgraph/learn/vertex-disjoint-paths/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://aliibrahim996.github.io/stepgraph/learn/vertex-disjoint-paths/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://aliibrahim996.github.io/stepgraph/ar/learn/vertex-disjoint-paths/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://aliibrahim996.github.io/stepgraph/learn/vertex-disjoint-paths/"/>
+  </url>
+  <url><loc>https://aliibrahim996.github.io/stepgraph/ar/learn/vertex-disjoint-paths/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://aliibrahim996.github.io/stepgraph/learn/vertex-disjoint-paths/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://aliibrahim996.github.io/stepgraph/ar/learn/vertex-disjoint-paths/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://aliibrahim996.github.io/stepgraph/learn/vertex-disjoint-paths/"/>
+  </url>
+  <url><loc>https://aliibrahim996.github.io/stepgraph/learn/eight-queens-backtracking/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://aliibrahim996.github.io/stepgraph/learn/eight-queens-backtracking/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://aliibrahim996.github.io/stepgraph/ar/learn/eight-queens-backtracking/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://aliibrahim996.github.io/stepgraph/learn/eight-queens-backtracking/"/>
+  </url>
+  <url><loc>https://aliibrahim996.github.io/stepgraph/ar/learn/eight-queens-backtracking/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://aliibrahim996.github.io/stepgraph/learn/eight-queens-backtracking/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://aliibrahim996.github.io/stepgraph/ar/learn/eight-queens-backtracking/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://aliibrahim996.github.io/stepgraph/learn/eight-queens-backtracking/"/>
+  </url>
+  <url><loc>https://aliibrahim996.github.io/stepgraph/learn/travelling-salesman-problem/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://aliibrahim996.github.io/stepgraph/learn/travelling-salesman-problem/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://aliibrahim996.github.io/stepgraph/ar/learn/travelling-salesman-problem/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://aliibrahim996.github.io/stepgraph/learn/travelling-salesman-problem/"/>
+  </url>
+  <url><loc>https://aliibrahim996.github.io/stepgraph/ar/learn/travelling-salesman-problem/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://aliibrahim996.github.io/stepgraph/learn/travelling-salesman-problem/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://aliibrahim996.github.io/stepgraph/ar/learn/travelling-salesman-problem/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://aliibrahim996.github.io/stepgraph/learn/travelling-salesman-problem/"/>
+  </url>
+  <url><loc>https://aliibrahim996.github.io/stepgraph/learn/caesar-cipher/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://aliibrahim996.github.io/stepgraph/learn/caesar-cipher/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://aliibrahim996.github.io/stepgraph/ar/learn/caesar-cipher/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://aliibrahim996.github.io/stepgraph/learn/caesar-cipher/"/>
+  </url>
+  <url><loc>https://aliibrahim996.github.io/stepgraph/ar/learn/caesar-cipher/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://aliibrahim996.github.io/stepgraph/learn/caesar-cipher/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://aliibrahim996.github.io/stepgraph/ar/learn/caesar-cipher/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://aliibrahim996.github.io/stepgraph/learn/caesar-cipher/"/>
+  </url>
+  <url><loc>https://aliibrahim996.github.io/stepgraph/learn/vigenere-cipher/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://aliibrahim996.github.io/stepgraph/learn/vigenere-cipher/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://aliibrahim996.github.io/stepgraph/ar/learn/vigenere-cipher/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://aliibrahim996.github.io/stepgraph/learn/vigenere-cipher/"/>
+  </url>
+  <url><loc>https://aliibrahim996.github.io/stepgraph/ar/learn/vigenere-cipher/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://aliibrahim996.github.io/stepgraph/learn/vigenere-cipher/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://aliibrahim996.github.io/stepgraph/ar/learn/vigenere-cipher/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://aliibrahim996.github.io/stepgraph/learn/vigenere-cipher/"/>
+  </url>
+  <url><loc>https://aliibrahim996.github.io/stepgraph/learn/xor-cipher-one-time-pad/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://aliibrahim996.github.io/stepgraph/learn/xor-cipher-one-time-pad/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://aliibrahim996.github.io/stepgraph/ar/learn/xor-cipher-one-time-pad/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://aliibrahim996.github.io/stepgraph/learn/xor-cipher-one-time-pad/"/>
+  </url>
+  <url><loc>https://aliibrahim996.github.io/stepgraph/ar/learn/xor-cipher-one-time-pad/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://aliibrahim996.github.io/stepgraph/learn/xor-cipher-one-time-pad/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://aliibrahim996.github.io/stepgraph/ar/learn/xor-cipher-one-time-pad/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://aliibrahim996.github.io/stepgraph/learn/xor-cipher-one-time-pad/"/>
+  </url>
+  <url><loc>https://aliibrahim996.github.io/stepgraph/learn/sha-256/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://aliibrahim996.github.io/stepgraph/learn/sha-256/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://aliibrahim996.github.io/stepgraph/ar/learn/sha-256/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://aliibrahim996.github.io/stepgraph/learn/sha-256/"/>
+  </url>
+  <url><loc>https://aliibrahim996.github.io/stepgraph/ar/learn/sha-256/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://aliibrahim996.github.io/stepgraph/learn/sha-256/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://aliibrahim996.github.io/stepgraph/ar/learn/sha-256/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://aliibrahim996.github.io/stepgraph/learn/sha-256/"/>
+  </url>
+  <url><loc>https://aliibrahim996.github.io/stepgraph/learn/password-hashing-salt/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://aliibrahim996.github.io/stepgraph/learn/password-hashing-salt/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://aliibrahim996.github.io/stepgraph/ar/learn/password-hashing-salt/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://aliibrahim996.github.io/stepgraph/learn/password-hashing-salt/"/>
+  </url>
+  <url><loc>https://aliibrahim996.github.io/stepgraph/ar/learn/password-hashing-salt/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://aliibrahim996.github.io/stepgraph/learn/password-hashing-salt/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://aliibrahim996.github.io/stepgraph/ar/learn/password-hashing-salt/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://aliibrahim996.github.io/stepgraph/learn/password-hashing-salt/"/>
+  </url>
+  <url><loc>https://aliibrahim996.github.io/stepgraph/learn/hmac/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://aliibrahim996.github.io/stepgraph/learn/hmac/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://aliibrahim996.github.io/stepgraph/ar/learn/hmac/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://aliibrahim996.github.io/stepgraph/learn/hmac/"/>
+  </url>
+  <url><loc>https://aliibrahim996.github.io/stepgraph/ar/learn/hmac/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://aliibrahim996.github.io/stepgraph/learn/hmac/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://aliibrahim996.github.io/stepgraph/ar/learn/hmac/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://aliibrahim996.github.io/stepgraph/learn/hmac/"/>
+  </url>
 </urlset>
