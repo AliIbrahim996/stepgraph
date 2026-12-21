@@ -22,6 +22,7 @@ Stepgraph is made by Tech with Ali (@techWithAli). Every algorithm is implemente
 - [SHA-256](https://aliibrahim996.github.io/stepgraph/learn/sha-256/): SHA-256 turns a message into a 256-bit fingerprint.
 - [Password hashing](https://aliibrahim996.github.io/stepgraph/learn/password-hashing-salt/): A password database should store a slow password hash, not a plain password or a fast hash.
 - [HMAC](https://aliibrahim996.github.io/stepgraph/learn/hmac/): HMAC turns a shared secret key and a message into a short tag.
+- [RSA](https://aliibrahim996.github.io/stepgraph/learn/rsa-encryption/): RSA is a public-key cipher: anyone can encrypt with the public key (n, e), but only the private key d can decrypt.
 
 ## Use it
 
@@ -31,7 +32,7 @@ Stepgraph is made by Tech with Ali (@techWithAli). Every algorithm is implemente
 ## Facts
 
 - Free, no sign-up, nothing to install; runs in any modern browser.
-- Algorithms: Breadth-first search (BFS), Depth-first search (DFS), Cycle detection, Dijkstra's algorithm, A* search, Greedy best-first search, Maximum flow, Vertex-disjoint paths, Eight queens (backtracking), Travelling salesman problem (TSP), Caesar cipher, Vigenère cipher, XOR and one-time pad, SHA-256, Password hashing, HMAC.
+- Algorithms: Breadth-first search (BFS), Depth-first search (DFS), Cycle detection, Dijkstra's algorithm, A* search, Greedy best-first search, Maximum flow, Vertex-disjoint paths, Eight queens (backtracking), Travelling salesman problem (TSP), Caesar cipher, Vigenère cipher, XOR and one-time pad, SHA-256, Password hashing, HMAC, RSA.
 
 ## بالعربية
 
@@ -55,3 +56,4 @@ Stepgraph is made by Tech with Ali (@techWithAli). Every algorithm is implemente
 - [SHA-256](https://aliibrahim996.github.io/stepgraph/ar/learn/sha-256/): يحوّل SHA-256 الرسالة إلى بصمة طولها 256 بتًا.
 - [تجزئة كلمات المرور](https://aliibrahim996.github.io/stepgraph/ar/learn/password-hashing-salt/): يجب أن تخزّن قاعدة بيانات كلمات المرور تجزئة بطيئة لكلمة المرور، لا كلمة المرور نفسها ولا تجزئة سريعة.
 - [HMAC](https://aliibrahim996.github.io/stepgraph/ar/learn/hmac/): يحوّل HMAC مفتاحًا سريًا مشتركًا ورسالةً إلى وسم قصير.
+- [RSA](https://aliibrahim996.github.io/stepgraph/ar/learn/rsa-encryption/): RSA شيفرة بمفتاح عام: يستطيع أي شخص التشفير بالمفتاح العام (n, e)، لكن لا يفك التشفير إلا المفتاح الخاص d.

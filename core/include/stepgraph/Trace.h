@@ -124,6 +124,8 @@ namespace stepgraph
 		//! @param[in] title Panel heading; a second call with the same title replaces the list.
 		//! @param[in] items The entries, in display order.
 		void panel(const std::string& title, const std::vector<std::string>& items);
+		//! Remove every panel, so the next steps start with an empty side panel.
+		void clearPanels() { panels_.clear(); }
 
 		//! Take a snapshot of the active view, its labels and the panels.
 		//! Once the step limit is reached, snapshots are dropped unless `force` is set.

@@ -694,6 +694,11 @@ kbd { font: 12px var(--font-mono); border: 1px solid var(--border); border-radiu
 /* A differing byte gets a dashed red border, so the difference is not shown by colour alone. */
 .cell.n-cycle rect { fill: color-mix(in srgb, var(--cycle) 30%, var(--sq-light)); stroke: var(--cycle); stroke-width: 2; stroke-dasharray: 3 2; }
 .cell.n-cycle .piece text { fill: var(--text); }
+.numbers .rowName { fill: var(--accent-ink); font: 700 20px var(--font-mono); dominant-baseline: central; }
+.numbers .rowValue { fill: var(--text); font-family: var(--font-mono); font-weight: 600; dominant-baseline: central; }
+.numbers .cell.n-visited .rowValue, .numbers .cell.n-idle .rowValue { fill: var(--muted); }
+.numbers .rowTag { fill: var(--muted); font: 600 11px var(--font-mono); text-anchor: end; dominant-baseline: central; text-transform: uppercase; }
+.numbers .cell .piece text { text-anchor: start; }
 .frame { fill: none; stroke: var(--border-strong); stroke-width: 1.5; }
 
 .rubber { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 5 5; pointer-events: none; }

@@ -70,6 +70,10 @@ namespace stepgraph
 			{ "4", "4 (default)" }, { "1", "1" }, { "2", "2" }, { "8", "8" } } };
 		const Option hmacModeOption{ "mode", "Mode", {
 			{ "tag", "Compute a tag" }, { "verify", "Verify a received message" } } };
+		const Option rsaModeOption{ "mode", "Mode", {
+			{ "number", "Encrypt and decrypt a number" }, { "word", "Encrypt a word letter by letter" } } };
+		const Option rsaExponentOption{ "exponent", "Public exponent e", {
+			{ "auto", "Automatic (65537 if it fits)" }, { "3", "3" }, { "5", "5" }, { "17", "17" }, { "257", "257" }, { "65537", "65537" } } };
 		const Option shaRoundsOption{ "rounds", "Round detail", {
 			{ "grouped", "Group rounds 4–63 in eights" }, { "every", "Show every round" } } };
 		Option xorCribOffsetOption()
@@ -124,6 +128,14 @@ namespace stepgraph
 			info.usesGraph = false;
 			info.layout = "strip";
 			info.inputs = std::move(inputs);
+			return info;
+		}
+
+		//! A text algorithm drawn with the numbers layout: one row per named value.
+		AlgorithmInfo numberAlgorithm(AlgorithmInfo info, std::vector<TextInput> inputs)
+		{
+			info = textAlgorithm(std::move(info), std::move(inputs));
+			info.layout = "numbers";
 			return info;
 		}
 
@@ -224,7 +236,17 @@ namespace stepgraph
 					{ withInputUnit({ "key", "Shared key (max 80 UTF-8 bytes)", "Jefe", 80, {} }, "bytes"),
 					  withInputUnit({ "message", "Message (max 100 UTF-8 bytes)", "what do ya want for nothing?", 100, {} }, "bytes"),
 					  shownInModes(withInputUnit({ "message2", "Message received (max 100 UTF-8 bytes)", "what do ya want for nothing!", 100, {} }, "bytes"), { "verify" }),
-					  shownInModes(withInputUnit({ "key2", "Receiver's key (max 80 UTF-8 bytes)", "Jefe", 80, {} }, "bytes"), { "verify" }) }) };
+					  shownInModes(withInputUnit({ "key2", "Receiver's key (max 80 UTF-8 bytes)", "Jefe", 80, {} }, "bytes"), { "verify" }) }),
+				numberAlgorithm({ "rsa", "RSA encryption", "Security",
+					"Pick two primes, multiply them into n, find e and d with the extended Euclidean algorithm, then encrypt and decrypt "
+					"by square and multiply. Anyone can encrypt with the public key (n, e); only d undoes it. With tiny primes every number "
+					"fits on screen. A teaching implementation, never a way to protect real data.",
+					"O(log e) multiplications to encrypt, O(log d) to decrypt", Need::No, Need::No, false, "",
+					{ rsaModeOption, rsaExponentOption }, &runRsa },
+					{ { "p", "Prime p (2 to 46340)", "61", 5, {} },
+					  { "q", "Prime q (2 to 46340)", "53", 5, {} },
+					  { "message", "Message: a number below n, or a short word", "65", 10, { { "word", "HELLO" } },
+						{}, {}, {}, "characters", { { "word", "8" } } } }) };
 		}
 
 		const char* needName(Need need)
@@ -389,6 +411,14 @@ namespace stepgraph
 				else if (keyword == "key2") request.key2 = text;
 				else request.crib = text;
 			}
+			else if (keyword == "p" || keyword == "q")
+			{
+				// Kept as typed; validate() explains what is wrong with it.
+				std::string text;
+				std::getline(fields, text);
+				(keyword == "p" ? request.rsaP : request.rsaQ) = text;
+			}
+			else if (keyword == "exponent") ok = static_cast<bool>(fields >> request.exponent);
 			else if (keyword == "pad") ok = static_cast<bool>(fields >> request.pad);
 			else if (keyword == "seed") ok = static_cast<bool>(fields >> request.seed);
 			else if (keyword == "cribAt") ok = static_cast<bool>(fields >> request.cribAt);
@@ -450,6 +480,11 @@ namespace stepgraph
 				if (request.rounds != "grouped" && request.rounds != "every") return "Choose grouped or every-round detail.";
 				if (request.message.size() > 119) return "Use at most 119 UTF-8 bytes so the padded message fits in two blocks.";
 				if (request.mode == "avalanche" && request.message.empty()) return "Type at least one byte to flip in avalanche mode.";
+			}
+			if (info->id == "rsa")
+			{
+				const std::string problem = rsaProblem(request);
+				if (!problem.empty()) return problem;
 			}
 			if (info->id == "hmac")
 			{

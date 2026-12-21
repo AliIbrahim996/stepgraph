@@ -28,10 +28,10 @@
   // In right-to-left text a formula such as "O((V + E) log V)" or "7 + 3 = 10" is reordered by the
   // browser. Wrap each one in Unicode isolates (LRI ... PDI) so it reads left to right. Tags,
   // entities and text already isolated are left alone; a run with unbalanced brackets is too.
-  const FORMULA = /\u2066[^\u2069]*\u2069|<[^>]*>|&[#\w]+;|[A-Za-z0-9][A-Za-z0-9 ()+\-=×·²\/.:^'!∞−*|]*[A-Za-z0-9)²!∞]/g;
+  const FORMULA = /\u2066[^\u2069]*\u2069|<[^>]*>|&[#\w]+;|[A-Za-z0-9φ√][A-Za-z0-9φ√ ()+\-=×·²⁻¹\/.:^'!∞−*|≡≈]*[A-Za-z0-9)²¹!∞φ]/g;
   const balanced = run => run.split('(').length === run.split(')').length;
   const isolate = text => String(text).replace(FORMULA, run =>
-    (/^[<&\u2066]/.test(run) || !/[ ()+=×·\/−*^|-]/.test(run) || !balanced(run) ? run : '\u2066' + run + '\u2069'));
+    (/^[<&\u2066]/.test(run) || !/[ ()+=×·\/−*^|≡≈⁻-]/.test(run) || !balanced(run) ? run : '\u2066' + run + '\u2069'));
 
   // The text in `language` (the page's by default).
   const translate = (en, language = lang, count) => {
