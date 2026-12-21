@@ -12,6 +12,7 @@
   const steps = [...root.querySelectorAll('.lessonStep')];
   const pills = [...root.querySelectorAll('.lessonPill')];
   const total = lesson.steps.length;
+  const { t, tn, rtl } = window.STEPGRAPH_I18N; // the page language (js/i18n.js)
   const STORE = 'stepgraph.lessons.v1';
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const STEP_MS = 420;
@@ -46,9 +47,9 @@
       all += count;
       link.classList.toggle('done', done >= count);
       const counter = link.querySelector('.courseCount');
-      counter.textContent = done >= count ? '✓ done' : done ? `${done} / ${count}` : `${count} steps`;
+      counter.textContent = done >= count ? t('✓ done') : done ? `\u2066${done} / ${count}\u2069` : tn(count, '{n} step', '{n} steps');
     }
-    $('courseCount').textContent = `${seen} / ${all} steps`;
+    $('courseCount').textContent = tn(all, '{seen} / {n} step', '{seen} / {n} steps', { seen });
     $('courseBar').style.width = all ? `${(100 * seen) / all}%` : '0';
     const best = progress[lesson.id] || 0;
     pills.forEach((pill, i) => pill.classList.toggle('seen', i + 1 <= best && i + 1 !== current));
@@ -71,17 +72,19 @@
     });
     // Keep the active pill in view inside its row, without scrolling the page.
     const active = pills[step - 1], row = active && active.closest('.lessonPills');
-    if (row) row.scrollTo({ left: active.parentElement.offsetLeft - (row.clientWidth - active.offsetWidth) / 2, behavior: reducedMotion.matches ? 'auto' : 'smooth' });
+    // Right to left, scrollLeft runs from -(scrollWidth - clientWidth) to 0.
+    const centre = active && active.parentElement.offsetLeft - (row ? row.clientWidth - active.offsetWidth : 0) / 2;
+    if (row) row.scrollTo({ left: rtl ? centre - (row.scrollWidth - row.clientWidth) : centre, behavior: reducedMotion.matches ? 'auto' : 'smooth' });
     $('lessonBack').disabled = step === 1;
     const next = $('lessonNext');
     if (step < total) {
-      next.textContent = 'Next →';
+      next.textContent = t('Next →');
       next.removeAttribute('title');
       next.removeAttribute('aria-label');
       next.hidden = false;
     } else if (lesson.next) {
-      next.textContent = 'Next lesson →';
-      next.title = `Next lesson: ${lesson.next.title}`;
+      next.textContent = t('Next lesson →');
+      next.title = t('Next lesson: {title}', { title: lesson.next.title });
       next.setAttribute('aria-label', next.title);
       next.hidden = false;
     } else {
@@ -107,8 +110,10 @@
   pills.forEach(pill => pill.addEventListener('click', () => go(Number(pill.dataset.step))));
   root.addEventListener('keydown', event => {
     if (event.target.closest('input, textarea, select') || event.altKey || event.ctrlKey || event.metaKey) return;
-    if (event.key === 'ArrowRight' && current < total) { event.preventDefault(); go(current + 1); }
-    if (event.key === 'ArrowLeft' && current > 1) { event.preventDefault(); go(current - 1); }
+    // Forward is to the right in English and to the left in Arabic.
+    const forward = rtl ? 'ArrowLeft' : 'ArrowRight', backward = rtl ? 'ArrowRight' : 'ArrowLeft';
+    if (event.key === forward && current < total) { event.preventDefault(); go(current + 1); }
+    if (event.key === backward && current > 1) { event.preventDefault(); go(current - 1); }
   });
 
   // ---- Scene -------------------------------------------------------------------------------------

@@ -9,6 +9,8 @@
   const RADIUS = 20;
   const REQUEST = window.STEPGRAPH_REQUEST; // request.js: request text and length weights
   const SCENES = window.STEPGRAPH_SCENES;   // scenes.js: scene looks and the scenario file format
+  const I18N = window.STEPGRAPH_I18N;       // i18n.js: the page language; t() gives text in it
+  const { t, tn } = I18N;
   const SAVE_KEY = 'stepgraph-scenario';
   // app.html?embed=lesson: the canvas alone, driven by a Learn page's lesson player (lesson.js).
   const EMBED = new URLSearchParams(location.search).get('embed') === 'lesson';
@@ -286,7 +288,7 @@
     input.step = 'any';
     input.className = 'weightInput';
     input.value = state.graph.edges[edgeIndex].w;
-    input.setAttribute('aria-label', 'Edge ' + (state.algo.weightName || 'weight'));
+    input.setAttribute('aria-label', t('Edge {weight}', { weight: state.algo.weightName || t('weight') }));
     input.style.left = (box.left + box.width / 2 - wrap.left) + 'px';
     input.style.top = (box.top + box.height / 2 - wrap.top) + 'px';
     $('canvasWrap').appendChild(input);
@@ -773,7 +775,7 @@
       scene.rubber.setAttribute('x2', state.pointer.x);
       scene.rubber.setAttribute('y2', state.pointer.y);
     }
-    scene.empty.textContent = nodes.length ? '' : 'The canvas is empty. Choose “Add vertex” and click here, or load an example.';
+    scene.empty.textContent = nodes.length ? '' : t('The canvas is empty. Choose “Add vertex” and click here, or load an example.');
   }
 
   function setPrism(parts, geo) {
@@ -1250,22 +1252,22 @@
   };
 
   const HINTS = {
-    move: 'Drag a vertex to move it.',
-    node: 'Click an empty spot to add a vertex.',
-    edge: 'Click or drag from one vertex to another to connect them.',
-    delete: 'Click a vertex or an edge to remove it.',
-    model: 'Click a vertex to rename it or pick its 3D model. Double-click does the same with every tool but Delete.',
-    object: 'Click the canvas to place the object, or click a vertex to turn it into one. Pick a tool to stop.',
+    move: t('Drag a vertex to move it.'),
+    node: t('Click an empty spot to add a vertex.'),
+    edge: t('Click or drag from one vertex to another to connect them.'),
+    delete: t('Click a vertex or an edge to remove it.'),
+    model: t('Click a vertex to rename it or pick its 3D model. Double-click does the same with every tool but Delete.'),
+    object: t('Click the canvas to place the object, or click a vertex to turn it into one. Pick a tool to stop.'),
   };
 
   const NODE_LEGEND = {
-    frontier: 'Discovered, waiting', current: 'Being processed', visited: 'Finished', path: 'On the path',
-    cycle: 'On the cycle', cutside: 'Source side of the cut',
+    frontier: t('Discovered, waiting'), current: t('Being processed'), visited: t('Finished'), path: t('On the path'),
+    cycle: t('On the cycle'), cutside: t('Source side of the cut'),
   };
   const EDGE_LEGEND = {
-    considering: 'Being examined', tree: 'Search tree', back: 'Back edge', cross: 'Forward / cross edge',
-    path: 'Path', pathreverse: 'Path, walked backwards', flow: 'Carries flow', saturated: 'Full (saturated)',
-    cycle: 'Cycle', cut: 'Minimum cut',
+    considering: t('Being examined'), tree: t('Search tree'), back: t('Back edge'), cross: t('Forward / cross edge'),
+    path: t('Path'), pathreverse: t('Path, walked backwards'), flow: t('Carries flow'), saturated: t('Full (saturated)'),
+    cycle: t('Cycle'), cut: t('Minimum cut'),
   };
 
   function renderLegend() {
@@ -1277,7 +1279,10 @@
       step.ns.forEach(s => nodeStates.add(trace.nodeStates[s]));
       step.es.forEach(s => edgeStates.add(trace.edgeStates[s]));
     }
-    const words = { node: {}, edge: {}, ...trace.legend };
+    // The core may name a state for this algorithm (in English); coreWord gives it in the page language.
+    const own = trace.legend || {};
+    const local = table => Object.fromEntries(Object.entries(table || {}).map(([state, text]) => [state, I18N.coreWord(text)]));
+    const words = { node: local(own.node), edge: local(own.edge) };
     const board = trace.views.some(view => view.layout === 'board');
     const strip = trace.views.some(view => view.layout === 'strip');
     let html = '';
@@ -1296,7 +1301,7 @@
       }
     }
     if ([...edgeStates].some(s => /^path\d$/.test(s))) {
-      html += '<li><svg viewBox="0 0 26 16"><g class="edge e-path0"><path class="line" d="M2,4 L24,4"/></g><g class="edge e-path1"><path class="line" d="M2,12 L24,12"/></g></svg>One colour per path</li>';
+      html += '<li><svg viewBox="0 0 26 16"><g class="edge e-path0"><path class="line" d="M2,4 L24,4"/></g><g class="edge e-path1"><path class="line" d="M2,12 L24,12"/></g></svg>' + escapeHtml(t('One colour per path')) + '</li>';
     }
     $('legend').innerHTML = html;
     $('legendCard').hidden = html === '';
@@ -1311,7 +1316,7 @@
     const code = trace ? trace.pseudocode : pseudocodeFor(algo);
     $('pseudocode').innerHTML = code.length
       ? code.map((line, i) => `<li class="${step && step.line === i ? 'active' : ''}"><span>${escapeHtml(line)}</span></li>`).join('')
-      : '<li>Run the simulation to see the pseudocode.</li>';
+      : `<li>${escapeHtml(t('Run the simulation to see the pseudocode.'))}</li>`;
 
     // Entries that were not in the same panel one step earlier slide in.
     const panels = step ? step.panels : [];
@@ -1323,7 +1328,7 @@
       return `<div class="panel"><h3>${escapeHtml(panel.title)}</h3><div class="chips">`
         + (panel.items.length
           ? panel.items.map(item => `<span class="chip${state.animateNext && !old.has(item) ? ' enter' : ''}">${escapeHtml(item)}</span>`).join('')
-          : '<span class="empty">empty</span>')
+          : `<span class="empty">${escapeHtml(t('empty'))}</span>`)
         + '</div></div>';
     }).join('');
 
@@ -1331,22 +1336,22 @@
     $('resultCard').hidden = !finished || !trace.summary;
     $('result').textContent = finished ? trace.summary : '';
     const meaning = finished ? demoMeaning(trace) : '';
-    $('meaning').innerHTML = meaning ? '<h3>What this means</h3>' + meaning : '';
+    $('meaning').innerHTML = meaning ? `<h3>${escapeHtml(t('What this means'))}</h3>` + meaning : '';
     $('meaning').hidden = !meaning;
 
     const message = $('message');
     message.classList.toggle('idle', !step);
     const text = step ? step.msg
-      : 'Edit the graph or pick an example, then press “Run simulation”. Each step explains what the algorithm just did and why.';
+      : t('Edit the graph or pick an example, then press “Run simulation”. Each step explains what the algorithm just did and why.');
     if (message.textContent !== text) {
       message.textContent = text;
       message.classList.remove('fresh');
       void message.offsetWidth; // restart the entrance animation
       message.classList.add('fresh');
     }
-    $('stepNo').textContent = trace ? `Step ${state.step + 1} of ${trace.steps.length}` : 'Ready';
+    $('stepNo').textContent = trace ? t('Step {step} of {total}', { step: state.step + 1, total: trace.steps.length }) : t('Ready');
     $('stepLine').hidden = !(step && step.line >= 0);
-    $('stepLine').textContent = step && step.line >= 0 ? `line ${step.line + 1}` : '';
+    $('stepLine').textContent = step && step.line >= 0 ? t('line {line}', { line: step.line + 1 }) : '';
 
     const view = step ? trace.views[step.view] : null;
     $('viewTitle').hidden = !(trace && trace.views.length > 1);
@@ -1362,11 +1367,11 @@
       $('next').disabled = $('last').disabled = state.step === last;
     }
     $('counter').textContent = trace ? `${state.step + 1} / ${last + 1}` : '–';
-    $('play').textContent = state.timer ? 'Pause' : (trace && state.step === last ? 'Replay' : 'Play');
+    $('play').textContent = state.timer ? t('Pause') : (trace && state.step === last ? t('Replay') : t('Play'));
     // Before a run, the step card's Next button starts one.
     $('stepBack').disabled = !trace || state.step === 0;
     $('stepNext').disabled = !!trace && state.step === last;
-    $('stepNext').textContent = trace ? 'Next →' : 'Run →';
+    $('stepNext').textContent = trace ? t('Next →') : t('Run →');
     drawRibbon();
   }
 
@@ -1462,7 +1467,7 @@
         demoOption.value = 'demo';
         $('sample').insertBefore(demoOption, $('sample').options[1] || null);
       }
-      demoOption.textContent = 'Demo: ' + state.demo.use.title + (state.edited ? ' (edited)' : '');
+      demoOption.textContent = state.edited ? t('Demo: {title} (edited)', { title: state.demo.use.title }) : t('Demo: {title}', { title: state.demo.use.title });
     } else if (demoOption) {
       demoOption.remove();
     }
@@ -1493,7 +1498,7 @@
     if (state.hasSaved && !savedOption) {
       savedOption = document.createElement('option');
       savedOption.value = 'saved';
-      savedOption.textContent = 'My saved scenario';
+      savedOption.textContent = t('My saved scenario');
       $('sample').insertBefore(savedOption, $('sample').options[1] || null);
     } else if (!state.hasSaved && savedOption) savedOption.remove();
 
@@ -1502,21 +1507,21 @@
       button.disabled = tracing || !algo.usesGraph;
     }
     $('edit').hidden = !tracing;
-    $('hint').textContent = algo.layout === 'strip' ? (tracing ? 'Go back to editing to change the message.' : 'Type a message, pick the options and press “Run simulation”.')
-      : !algo.usesGraph ? (tracing ? 'Go back to choose another board size.' : 'This puzzle has its own board. Choose a size and press “Run simulation”.')
-      : tracing ? 'Simulation running. Go back to editing to change the graph.'
-      : HINTS[state.tool] + (algo.usesWeights ? ` Click an edge to change its ${algo.weightName}.` : '');
+    $('hint').textContent = algo.layout === 'strip' ? (tracing ? t('Go back to editing to change the message.') : t('Type a message, pick the options and press “Run simulation”.'))
+      : !algo.usesGraph ? (tracing ? t('Go back to choose another board size.') : t('This puzzle has its own board. Choose a size and press “Run simulation”.'))
+      : tracing ? t('Simulation running. Go back to editing to change the graph.')
+      : HINTS[state.tool] + (algo.usesWeights ? ' ' + t('Click an edge to change its {weight}.', { weight: algo.weightName }) : '');
 
     // Source / target / option pickers for the chosen algorithm.
     const vertexOptions = (selected, optional) =>
-      (optional ? `<option value="-1"${selected < 0 ? ' selected' : ''}>None (explore everything)</option>` : '')
+      (optional ? `<option value="-1"${selected < 0 ? ' selected' : ''}>${escapeHtml(t('None (explore everything)'))}</option>` : '')
       + g.nodes.map((n, i) => `<option value="${i}"${i === selected ? ' selected' : ''}>${escapeHtml(n.label)}</option>`).join('');
     let html = '';
     if (algo.source !== 'no') {
-      html += `<label class="field"><span>Source</span><select data-field="source">${vertexOptions(state.source, false)}</select></label>`;
+      html += `<label class="field"><span>${escapeHtml(t('Source'))}</span><select data-field="source">${vertexOptions(state.source, false)}</select></label>`;
     }
     if (algo.target !== 'no') {
-      html += `<label class="field"><span>Target</span><select data-field="target">${vertexOptions(state.target, algo.target === 'optional')}</select></label>`;
+      html += `<label class="field"><span>${escapeHtml(t('Target'))}</span><select data-field="target">${vertexOptions(state.target, algo.target === 'optional')}</select></label>`;
     }
     const visibleControl = control => (!control.modes || !control.modes.length || control.modes.includes(state.options.mode))
       && (!control.optionKey || state.options[control.optionKey] === control.optionValue);
@@ -1534,9 +1539,9 @@
       const count = unit === 'bytes' ? new TextEncoder().encode(value).length : Array.from(value).length;
       html += `<label class="field textField"><span>${escapeHtml(input.label)}</span><input type="text" data-input="${input.key}" data-max="${limit}" data-unit="${unit}" maxlength="${limit}"`
         + ` value="${escapeHtml(state.options[input.key] || '')}" spellcheck="false" autocomplete="off"${tracing ? ' disabled' : ''}>`
-        + `<small class="count" data-count-for="${input.key}">${count} / ${limit} ${unit}</small></label>`;
+        + `<small class="count" data-count-for="${input.key}" dir="ltr">${count} / ${limit} ${escapeHtml(I18N.translate(unit))}</small></label>`;
     }
-    if (!html) html = '<p class="complexity">This algorithm inspects the whole graph, so there is nothing to choose.</p>';
+    if (!html) html = `<p class="complexity">${escapeHtml(t('This algorithm inspects the whole graph, so there is nothing to choose.'))}</p>`;
     $('runFields').innerHTML = html;
   }
 
@@ -1603,7 +1608,7 @@
     $('demoStory').textContent = use.story;
     $('demoKey').innerHTML = (use.keyHtml || '')
       + '<dl class="keyList">' + use.key.map(([label, text]) => `<dt>${escapeHtml(label)}</dt><dd>${escapeHtml(text)}</dd>`).join('') + '</dl>';
-    $('demoTry').innerHTML = use.tryThis ? '<b>Try this:</b> ' + escapeHtml(use.tryThis) : '';
+    $('demoTry').innerHTML = use.tryThis ? `<b>${escapeHtml(t('Try this:'))}</b> ` + escapeHtml(use.tryThis) : '';
     $('demoTry').hidden = !use.tryThis;
   }
 
@@ -1614,7 +1619,7 @@
     const nameOf = id => (state.catalog.find(a => a.id === id) || { name: id }).name;
     $('usesPicker').innerHTML = ids.map(id =>
       `<button type="button" data-uses="${id}" class="${id === state.usesAlgo ? 'active' : ''}" aria-pressed="${id === state.usesAlgo}">${escapeHtml(nameOf(id))}</button>`).join('')
-      + (ids.length < state.catalog.length ? '<span class="usesMore">More algorithms coming soon</span>' : '');
+      + (ids.length < state.catalog.length ? `<span class="usesMore">${escapeHtml(t('More algorithms coming soon'))}</span>` : '');
     const group = groups[state.usesAlgo];
     $('usesIntro').textContent = group ? group.intro : '';
     $('usesGrid').innerHTML = group ? group.uses.map((use, i) => `
@@ -1623,7 +1628,7 @@
         <h3>${escapeHtml(use.title)}</h3>
         <p>${escapeHtml(use.summary)}</p>
         <dl class="keyList">${use.mapping.map(([term, text]) => `<dt>${escapeHtml(term)}</dt><dd>${escapeHtml(text)}</dd>`).join('')}</dl>
-        <button type="button" class="primary" data-demo="${use.id}">Run the demo</button>
+        <button type="button" class="primary" data-demo="${use.id}">${escapeHtml(t('Run the demo'))}</button>
       </article>`).join('') : '';
   }
 
@@ -1808,7 +1813,7 @@
   }
 
   function placeObject(spec, point) {
-    if (state.graph.nodes.length >= SCENES.LIMITS.nodes) { showError(`A scenario can have at most ${SCENES.LIMITS.nodes} vertices.`); return; }
+    if (state.graph.nodes.length >= SCENES.LIMITS.nodes) { showError(t('A scenario can have at most {n} vertices.', { n: SCENES.LIMITS.nodes })); return; }
     ensureScene();
     state.graph.nodes.push({
       label: objectLabel(spec), model: { ...spec },
@@ -2006,17 +2011,17 @@
     setTimeout(() => URL.revokeObjectURL(url), 2000);
     renderAll();
     saveScenario();
-    setSceneStatus('Downloaded as stepgraph-scenario.json. Open it here later with "Open file".');
+    setSceneStatus(t('Downloaded as stepgraph-scenario.json. Open it here later with “Open file”.'));
   }
 
   async function openScenarioFile(file) {
     if (!file) return;
     try {
-      if (file.size > 5e6) throw new Error('The file is too large to be a scenario.');
+      if (file.size > 5e6) throw new Error(t('The file is too large to be a scenario.'));
       let data;
-      try { data = JSON.parse(await file.text()); } catch (error) { throw new Error('The file is not valid JSON.'); }
+      try { data = JSON.parse(await file.text()); } catch (error) { throw new Error(t('The file is not valid JSON.')); }
       applyScenario(SCENES.fromFile(data, MODELS.has), false);
-      setSceneStatus(`Opened ${file.name}. It replaces your saved scenario once you change it.`);
+      setSceneStatus(t('Opened {file}. It replaces your saved scenario once you change it.', { file: file.name }));
     } catch (error) {
       setSceneStatus(error.message);
     }
@@ -2029,7 +2034,7 @@
     const link = location.href.split('#')[0] + SCENES.SHARE_PREFIX + SCENES.encodeShare(scenarioFile());
     let copied = false;
     try { await navigator.clipboard.writeText(link); copied = true; } catch (error) { /* no clipboard access */ }
-    setSceneStatus((copied ? 'Link copied. ' : 'Copy this link. ') + 'Whoever opens it gets this scenario; it travels in the link itself, not through a server.', link);
+    setSceneStatus((copied ? t('Link copied.') : t('Copy this link.')) + ' ' + t('Whoever opens it gets this scenario; it travels in the link itself, not through a server.'), link);
   }
 
   // Open the scenario in a share link (#scenario=…), then take it out of the address bar.
@@ -2038,7 +2043,7 @@
     history.replaceState(null, '', location.pathname + location.search);
     try {
       applyScenario(SCENES.fromFile(SCENES.decodeShare(text), MODELS.has), false);
-      setSceneStatus('Opened a shared scenario. It replaces your saved scenario once you change it.');
+      setSceneStatus(t('Opened a shared scenario. It replaces your saved scenario once you change it.'));
     } catch (error) {
       showError(error.message);
     }
@@ -2064,8 +2069,8 @@
     if (!node) return '';
     const label = SCENES.cleanLabel(text);
     if (label === node.label) return '';
-    if (!label) return quiet ? '' : 'A vertex needs a name.';
-    if (state.graph.nodes.some((n, i) => i !== index && n.label === label)) return quiet ? '' : `Another vertex is already called “${label}”.`;
+    if (!label) return quiet ? '' : t('A vertex needs a name.');
+    if (state.graph.nodes.some((n, i) => i !== index && n.label === label)) return quiet ? '' : t('Another vertex is already called “{name}”.', { name: label });
     // A renamed demo is the user's own scenario: its explanation expects the demo's names.
     if (state.demo) forkDemoLook();
     node.label = label;
@@ -2082,10 +2087,11 @@
     return preview;
   }
 
+  const SHIRTS = { red: t('red'), blue: t('blue'), go: t('green'), amber: t('amber') };
   const modelName = spec => (SCENES.MODEL_NAMES[spec.kind] || spec.kind)
-    + (spec.kind === 'door' && spec.open ? ' (open)' : '')
-    + (spec.mat === 'glasstower' ? ' (glass)' : '')
-    + (spec.shirt ? ` (${spec.shirt === 'go' ? 'green' : spec.shirt})` : '');
+    + (spec.kind === 'door' && spec.open ? ' ' + t('(open)') : '')
+    + (spec.mat === 'glasstower' ? ' ' + t('(glass)') : '')
+    + (spec.shirt ? ` (${SHIRTS[spec.shirt] || spec.shirt})` : '');
 
   function openVertexEditor(index) {
     closeVertexEditor();
@@ -2097,10 +2103,10 @@
     const panel = document.createElement('div');
     panel.className = 'vertexEditor';
     panel.setAttribute('role', 'dialog');
-    panel.setAttribute('aria-label', 'Vertex ' + node.label);
-    panel.innerHTML = `<label class="field"><span>Name</span><input type="text" maxlength="${SCENES.LIMITS.label}" autocomplete="off"></label>`
+    panel.setAttribute('aria-label', t('Vertex {name}', { name: node.label }));
+    panel.innerHTML = `<label class="field"><span>${escapeHtml(t('Name'))}</span><input type="text" maxlength="${SCENES.LIMITS.label}" autocomplete="off"></label>`
       + '<p class="vertexError" hidden></p><div class="modelPicker"></div>'
-      + '<div class="buttons"><button type="button" class="primary" data-close>Done</button></div>';
+      + `<div class="buttons"><button type="button" class="primary" data-close>${escapeHtml(t('Done'))}</button></div>`;
     const input = panel.querySelector('input');
     input.value = node.label;
     const error = panel.querySelector('.vertexError');
@@ -2144,7 +2150,7 @@
     picker.textContent = '';
     const active = activeLook();
     if (!active) {
-      picker.innerHTML = '<p class="hint">Choose a look in the <b>Scene</b> card to give your vertices 3D models.</p>';
+      picker.innerHTML = `<p class="hint">${t('Choose a look in the <b>Scene</b> card to give your vertices 3D models.')}</p>`;
       return;
     }
     const node = state.graph.nodes[index];
@@ -2175,12 +2181,12 @@
 
     const title = document.createElement('p');
     title.className = 'modelTitle';
-    title.textContent = '3D model';
+    title.textContent = t('3D model');
     picker.appendChild(title);
     grid(mine || all, picker);
     if (mine) {
       const more = document.createElement('details');
-      more.innerHTML = '<summary>All models</summary>';
+      more.innerHTML = `<summary>${escapeHtml(t('All models'))}</summary>`;
       grid(all, more);
       picker.appendChild(more);
     }
@@ -2188,7 +2194,7 @@
       const reset = document.createElement('button');
       reset.type = 'button';
       reset.className = 'linkButton';
-      reset.textContent = 'Use the scene’s default';
+      reset.textContent = t('Use the scene’s default');
       reset.addEventListener('click', () => setVertexModel(index, null));
       picker.appendChild(reset);
     }
@@ -2209,6 +2215,9 @@
   }
 
   // ---- Wiring --------------------------------------------------------------------------------
+
+  // The language switch (js/i18n.js) opens the other language on the same algorithm.
+  window.STEPGRAPH_LANG_QUERY = () => (state.algo ? '?algo=' + encodeURIComponent(state.algo.id) : '');
 
   function selectAlgorithm(id) {
     if (state.algo) leaveDemo();
@@ -2349,7 +2358,7 @@
       if (box.value !== chars.join('')) box.value = chars.join('');
       state.options[box.dataset.input] = box.value;
       const counter = $('runFields').querySelector(`[data-count-for="${box.dataset.input}"]`);
-      if (counter) counter.textContent = `${measure(box.value)} / ${limit} ${box.dataset.unit}`;
+      if (counter) counter.textContent = `${measure(box.value)} / ${limit} ${I18N.translate(box.dataset.unit)}`;
       if (state.trace) { clearTrace(); renderPlayer(); renderSide(); renderLegend(); }
       showError('');
       renderGraph();
@@ -2402,16 +2411,14 @@
 
   async function start() {
     if (window.STEPGRAPH_MISSING || typeof createStepgraph !== 'function') {
-      fatal('<b>The C++ core has not been built yet.</b> Build it with Emscripten: '
-        + '<code>emcmake cmake -S . -B build/wasm</code> then <code>cmake --build build/wasm</code>. '
-        + 'That creates <code>web/wasm/stepgraph.js</code>; reload this page afterwards.');
+      fatal(t('<b>The C++ core has not been built yet.</b> Build it with Emscripten: <code>emcmake cmake -S . -B build/wasm</code> then <code>cmake --build build/wasm</code>. That creates <code>web/wasm/stepgraph.js</code>; reload this page afterwards.'));
       return;
     }
     try {
       state.core = await createStepgraph();
-      state.catalog = JSON.parse(state.core.ccall('stepgraph_catalog', 'string', [], []));
+      state.catalog = I18N.localizeCatalog(JSON.parse(state.core.ccall('stepgraph_catalog', 'string', [], [])));
     } catch (error) {
-      fatal('<b>The C++ core failed to load.</b> ' + escapeHtml(error && error.message ? error.message : error));
+      fatal(`<b>${escapeHtml(t('The C++ core failed to load.'))}</b> ` + escapeHtml(error && error.message ? error.message : error));
       return;
     }
 
@@ -2420,12 +2427,12 @@
       `<p class="algoGroup">${escapeHtml(category)}</p>`
       + state.catalog.filter(a => a.category === category)
         .map(a => `<button type="button" class="algoItem" data-algo="${a.id}">${escapeHtml(a.name)}</button>`).join('')).join('');
-    $('sample').innerHTML = '<option value="">Custom graph</option>'
+    $('sample').innerHTML = `<option value="">${escapeHtml(t('Custom graph'))}</option>`
       + window.STEPGRAPH_SAMPLES.map(s => `<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('');
 
     $('sceneEdges').innerHTML = SCENES.CONNECTIONS.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
     $('sceneTheme').innerHTML = SCENES.THEMES.map(t => `<option value="${t.id}">${escapeHtml(t.name)}</option>`).join('')
-      + '<option value="custom">Custom</option><option value="demo">From the demo</option>';
+      + `<option value="custom">${escapeHtml(t('Custom'))}</option><option value="demo">${escapeHtml(t('From the demo'))}</option>`;
 
     bind();
     selectAlgorithm(state.catalog[0].id);
@@ -2439,7 +2446,7 @@
     if (location.hash.startsWith(SCENES.SHARE_PREFIX)) importShare();
     else if (savedScenario()) {
       // The simulator opens on a clean example; the saved scenario waits in the Example menu.
-      setSceneStatus('Your saved scenario is in Example → My saved scenario.');
+      setSceneStatus(t('Your saved scenario is in Example → My saved scenario.'));
       renderControls(); // adds that menu entry
     }
     // app.html?algo=bfs opens that algorithm; app.html?demo=astar.gps opens that real-world demo.

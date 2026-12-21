@@ -1,0 +1,60 @@
+# Arabic glossary
+
+The Arabic pages use Modern Standard Arabic and these terms, so the same idea always has the
+same word. Add a term here before using a new one. Digits stay 0-9 everywhere.
+
+| English | Arabic | Notes |
+|---|---|---|
+| algorithm | خوارزمية | |
+| graph | مخطط | not رسم بياني (that reads as a chart) |
+| vertex / vertices | رأس / رؤوس | |
+| edge / edges | حافة / حواف | |
+| weight | وزن | |
+| directed / undirected | موجّه / غير موجّه | |
+| path | مسار | |
+| cycle | دورة | |
+| tree | شجرة | |
+| queue / stack | طابور / مكدس | |
+| breadth-first search (BFS) | البحث بالعرض أولًا (BFS) | keep the English acronym |
+| depth-first search (DFS) | البحث بالعمق أولًا (DFS) | |
+| shortest path | أقصر مسار | |
+| Dijkstra's algorithm | خوارزمية ديكسترا | |
+| A* search | بحث A* | |
+| heuristic | دالة استدلالية، تقدير استدلالي | |
+| admissible | مقبول (لا يبالغ في التقدير) | |
+| greedy best-first search | البحث الجشع الأفضل أولًا | |
+| maximum flow | التدفق الأعظمي | |
+| minimum cut | القطع الأدنى | |
+| capacity | سعة | |
+| source / sink | المنبع / المصب | |
+| residual graph | المخطط المتبقي | |
+| augmenting path | مسار معزِّز | |
+| bottleneck | عنق الزجاجة | |
+| vertex-disjoint paths | مسارات منفصلة الرؤوس | |
+| backtracking | التراجع | |
+| eight queens | الملكات الثماني | |
+| travelling salesman problem (TSP) | مسألة البائع المتجول (TSP) | |
+| branch and bound | التفرع والتقييد | |
+| nearest neighbour | الجار الأقرب | |
+| cipher | شيفرة | |
+| encrypt / decrypt | تشفير / فك التشفير | |
+| key | مفتاح | |
+| Caesar cipher | شيفرة قيصر | |
+| Vigenère cipher | شيفرة فيجنير | |
+| one-time pad | لوحة المرة الواحدة | |
+| hash, hash function | تجزئة، دالة تجزئة | |
+| salt | ملح | |
+| message authentication code (HMAC) | رمز مصادقة الرسالة (HMAC) | |
+| tag | وسم | |
+| pseudocode | الشيفرة الزائفة | |
+| step | خطوة | |
+| complexity | التعقيد | |
+| simulator | المحاكي | |
+| real-world uses | تطبيقات واقعية | |
+| demo | عرض توضيحي | |
+| scenario | سيناريو | |
+
+Kept in English on Arabic pages: vertex labels on the canvas (Port, J1, Ann, ...), the step
+messages, panels and pseudocode the C++ core writes, code, hex and hashes, and the names
+Stepgraph, Tech with Ali and @techWithAli. Arabic text that names something on the canvas quotes
+its English label.

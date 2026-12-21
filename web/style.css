@@ -151,7 +151,7 @@ a { color: var(--accent-ink); }
 }
 .tab:hover { color: var(--text); }
 .tab.active { color: var(--accent-text); background: var(--accent); }
-.topRight { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+.topRight { margin-inline-start: auto; display: flex; align-items: center; gap: 10px; }
 .headerBug { font: 600 12px var(--font-mono); color: var(--muted); text-decoration: none; padding: 5px 9px; border: 1px solid var(--border); border-radius: 6px; }
 .headerBug:hover { color: var(--text); border-color: var(--accent); }
 .credit .bugLink { color: var(--muted); }
@@ -267,7 +267,7 @@ button.big { padding: 10px 14px; font-size: 15px; }
   align-items: center;
   gap: 9px;
   width: 100%;
-  text-align: left;
+  text-align: start;
   padding: 6px 9px;
   border: 1px solid transparent;
   background: transparent;
@@ -546,7 +546,7 @@ kbd { font: 12px var(--font-mono); border: 1px solid var(--border); border-radiu
 .meaning { display: grid; gap: 8px; padding-top: 10px; border-top: 1px solid var(--border); font-size: 14px; }
 .meaning h3 { margin: 0; font-size: 13px; font-weight: 700; color: var(--accent-ink); }
 .meaning p, .meaning ul { margin: 0; }
-.meaning ul { padding-left: 18px; }
+.meaning ul { padding-inline-start: 18px; }
 .meaning .short { color: var(--danger); font-weight: 650; }
 
 .pixels { display: flex; gap: 4px; }
@@ -826,3 +826,21 @@ html.embed .layout { display: block; padding: 0; }
 html.embed .stageCard { padding: 0; border: 0; background: transparent; box-shadow: none; }
 html.embed .canvasWrap { border: 0; border-radius: 0; }
 html.embed #canvas { display: block; width: 100%; height: auto; pointer-events: none; }
+
+/* ---- Arabic pages (web/ar/, <html lang="ar" dir="rtl">) ----
+   Brand fonts have no Arabic letters, so Arabic text uses a system Arabic font. Letter spacing
+   breaks the joins between Arabic letters, so it is off. The canvas, pseudocode, hex and the
+   step player keep left-to-right: the core lays them out that way. */
+html[lang="ar"] {
+  --font-body: "IBM Plex Sans", "IBM Plex Sans Arabic", "Noto Sans Arabic", "Segoe UI", Tahoma, system-ui, sans-serif;
+  --font-head: "Bricolage Grotesque", "IBM Plex Sans Arabic", "Noto Kufi Arabic", "Segoe UI", Tahoma, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "IBM Plex Sans Arabic", "Noto Sans Arabic", "Segoe UI", Tahoma, ui-monospace, monospace;
+}
+html[lang="ar"] body * { letter-spacing: normal !important; }
+html[lang="ar"] .brandName { letter-spacing: -0.03em !important; }
+html[dir="rtl"] .brand, html[dir="rtl"] svg, html[dir="rtl"] .canvasWrap, html[dir="rtl"] .ribbon,
+html[dir="rtl"] .transport, html[dir="rtl"] .pixels, html[dir="rtl"] .code { direction: ltr; }
+html[dir="rtl"] .pseudocode { text-align: left; }
+.langSwitch { font: 600 13px var(--font-body); color: var(--muted); text-decoration: none; padding: 5px 9px; border: 1px solid var(--border); border-radius: 6px; }
+.langSwitch:hover { color: var(--text); border-color: var(--border-strong); }
+.langSwitch[lang="ar"] { font-family: "IBM Plex Sans Arabic", "Noto Sans Arabic", "Segoe UI", Tahoma, sans-serif; font-size: 14px; }

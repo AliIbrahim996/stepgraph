@@ -3,10 +3,11 @@
 // nodes: [label, x, y] on a 900 x 520 canvas      edges: [from, to, weight]
 // "geometric: true" derives each weight from the edge's length on the canvas, which makes the
 // straight-line heuristic of A* admissible.
+// Names go through t() (js/i18n.js) so Arabic pages show them in Arabic.
 window.STEPGRAPH_SAMPLES = [
   {
     id: 'basic',
-    name: 'Small undirected graph',
+    name: window.STEPGRAPH_I18N.t('Small undirected graph'),
     directed: false,
     source: 0, target: 7,
     nodes: [['A', 110, 260], ['B', 270, 120], ['C', 270, 400], ['D', 450, 120], ['E', 450, 260], ['F', 450, 400], ['G', 630, 190], ['H', 790, 280]],
@@ -14,7 +15,7 @@ window.STEPGRAPH_SAMPLES = [
   },
   {
     id: 'cycle',
-    name: 'Directed graph with a cycle',
+    name: window.STEPGRAPH_I18N.t('Directed graph with a cycle'),
     directed: true,
     source: 0, target: -1,
     nodes: [['A', 120, 150], ['B', 320, 100], ['C', 530, 140], ['D', 640, 320], ['E', 440, 410], ['F', 240, 350], ['G', 790, 170]],
@@ -22,7 +23,7 @@ window.STEPGRAPH_SAMPLES = [
   },
   {
     id: 'dag',
-    name: 'Directed acyclic graph',
+    name: window.STEPGRAPH_I18N.t('Directed acyclic graph'),
     directed: true,
     source: 0, target: 6,
     nodes: [['A', 100, 260], ['B', 270, 130], ['C', 270, 390], ['D', 460, 200], ['E', 460, 420], ['F', 650, 300], ['G', 810, 300]],
@@ -30,7 +31,7 @@ window.STEPGRAPH_SAMPLES = [
   },
   {
     id: 'map',
-    name: 'Road map (weights = distances)',
+    name: window.STEPGRAPH_I18N.t('Road map (weights = distances)'),
     directed: false,
     geometric: true,
     source: 0, target: 8,
@@ -39,7 +40,7 @@ window.STEPGRAPH_SAMPLES = [
   },
   {
     id: 'trap',
-    name: 'Greedy trap (tempting but expensive road)',
+    name: window.STEPGRAPH_I18N.t('Greedy trap (tempting but expensive road)'),
     directed: false,
     source: 0, target: 3,
     nodes: [['A', 120, 230], ['B', 320, 230], ['C', 520, 230], ['D', 760, 230], ['E', 300, 400], ['F', 560, 410]],
@@ -47,7 +48,7 @@ window.STEPGRAPH_SAMPLES = [
   },
   {
     id: 'flow',
-    name: 'Flow network (textbook example)',
+    name: window.STEPGRAPH_I18N.t('Flow network (textbook example)'),
     directed: true,
     source: 0, target: 5,
     nodes: [['S', 100, 260], ['A', 310, 120], ['B', 310, 400], ['C', 580, 120], ['D', 580, 400], ['T', 790, 260]],
@@ -55,7 +56,7 @@ window.STEPGRAPH_SAMPLES = [
   },
   {
     id: 'cancel',
-    name: 'Flow that must be rerouted (try DFS)',
+    name: window.STEPGRAPH_I18N.t('Flow that must be rerouted (try DFS)'),
     directed: true,
     source: 0, target: 3,
     nodes: [['S', 140, 260], ['A', 440, 110], ['B', 440, 410], ['T', 740, 260]],
@@ -63,7 +64,7 @@ window.STEPGRAPH_SAMPLES = [
   },
   {
     id: 'hub',
-    name: 'Three roads, one shared junction',
+    name: window.STEPGRAPH_I18N.t('Three roads, one shared junction'),
     directed: false,
     source: 0, target: 9,
     nodes: [['S', 90, 260], ['A', 250, 120], ['B', 250, 260], ['C', 250, 410], ['D', 450, 190], ['E', 450, 410], ['F', 650, 110], ['G', 650, 260], ['H', 650, 410], ['T', 820, 260]],
@@ -71,7 +72,7 @@ window.STEPGRAPH_SAMPLES = [
   },
   {
     id: 'grid',
-    name: '4 x 4 grid',
+    name: window.STEPGRAPH_I18N.t('4 x 4 grid'),
     directed: false,
     geometric: true,
     source: 0, target: 15,
@@ -83,7 +84,7 @@ window.STEPGRAPH_SAMPLES = [
   },
   {
     id: 'cities',
-    name: 'Seven cities, every pair connected',
+    name: window.STEPGRAPH_I18N.t('Seven cities, every pair connected'),
     directed: false,
     geometric: true,
     source: 0, target: -1,
@@ -92,7 +93,7 @@ window.STEPGRAPH_SAMPLES = [
   },
   {
     id: 'roads',
-    name: 'Cities with some roads missing',
+    name: window.STEPGRAPH_I18N.t('Cities with some roads missing'),
     directed: false,
     geometric: true,
     source: 0, target: -1,

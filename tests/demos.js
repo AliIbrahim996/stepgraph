@@ -7,6 +7,7 @@ const path = require('path');
 const root = path.join(__dirname, '..');
 
 global.window = {};
+require(path.join(root, 'web/js/i18n.js'));
 require(path.join(root, 'web/js/request.js'));
 require(path.join(root, 'web/js/applications.js'));
 require(path.join(root, 'web/js/models.js'));
@@ -215,7 +216,37 @@ createStepgraph().then(core => {
   }
 
   checkScenarios(check, core);
+  checkArabic(check, core, demoRequest);
 
   console.log(`${checks - failures} of ${checks} demo checks passed`);
   process.exit(failures ? 1 : 0);
 });
+
+// The Arabic pages load js/ar.js and js/ar-demos.js and pick their words with STEPGRAPH_LANG.
+// Reload the demo modules in Arabic and check every demo reads in Arabic, with every {value}
+// filled in and the same numbers as the English explanation.
+function checkArabic(check, core, demoRequest) {
+  const english = {};
+  for (const [algorithm, group] of Object.entries(window.STEPGRAPH_APPLICATIONS)) english[algorithm] = group.uses;
+  const reload = file => { const full = path.join(root, file); delete require.cache[require.resolve(full)]; require(full); };
+  window.STEPGRAPH_LANG = 'ar';
+  ['web/js/ar.js', 'web/js/ar-demos.js', 'web/js/i18n.js', 'web/js/applications.js'].forEach(reload);
+  const arabic = /[\u0600-\u06FF]/;
+  const plain = html => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  const numbers = text => (text.match(/\d+(\.\d+)?/g) || []).sort().join(' ');
+  for (const [algorithm, group] of Object.entries(window.STEPGRAPH_APPLICATIONS)) {
+    check(arabic.test(group.intro || ''), `ar ${algorithm}: intro is not in Arabic`);
+    group.uses.forEach((use, i) => {
+      const name = `ar ${algorithm}/${use.id}`;
+      for (const field of ['field', 'title', 'summary', 'story']) check(arabic.test(use[field]), `${name}: ${field} is not in Arabic: ${use[field]}`);
+      const request = demoRequest(algorithm, use, {});
+      const run = overrides => JSON.parse(core.ccall('stepgraph_run', 'string', ['string'], [request(overrides).text]));
+      const result = window.STEPGRAPH_OUTCOMES[algorithm](run({}), run, request({}).options);
+      const text = plain(use.explain(result));
+      check(arabic.test(text), `${name}: explanation is not in Arabic: ${text}`);
+      check(!/[{}]/.test(text), `${name}: explanation has an unfilled value: ${text}`);
+      const en = plain(english[algorithm][i].explain(result));
+      check(numbers(text) === numbers(en), `${name}: numbers differ from English:\n  ${numbers(text)}\n  ${numbers(en)}`);
+    });
+  }
+}

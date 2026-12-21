@@ -156,9 +156,9 @@ a.demoChip:hover { border-color: var(--accent); background: var(--surface-2); }
 .learnPage { max-width: 820px; }
 .learnPage h1 { font-size: clamp(32px, 4.4vw, 50px); }
 .learnPage h2 { font-size: clamp(22px, 2.6vw, 28px); margin: 42px 0 12px; max-width: none; }
-.learnPage ul, .learnPage ol { padding-left: 22px; display: grid; gap: 6px; }
+.learnPage ul, .learnPage ol { padding-inline-start: 22px; display: grid; gap: 6px; }
 .learnPage li::marker { color: var(--accent-ink); font-family: var(--font-mono); }
-.answer { font-size: 19px; line-height: 1.6; border-left: 3px solid var(--accent); padding: 4px 0 4px 16px; margin: 0; }
+.answer { font-size: 19px; line-height: 1.6; border-inline-start: 3px solid var(--accent); padding-block: 4px; padding-inline: 16px 0; margin: 0; }
 .learnPage .ctas { margin: 24px 0; }
 .facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0; }
 .facts div { border: 1px solid var(--border); border-radius: 8px; background: var(--surface); padding: 12px 14px; }
@@ -196,3 +196,8 @@ a.demoChip:hover { border-color: var(--accent); background: var(--surface-2); }
   .dropTile { opacity: 1; animation: none; }
   .artRoads path { stroke-dashoffset: 0; animation: none; }
 }
+
+/* Arabic pages: the demo band scrolls the same way, each chip reads right to left. */
+html[dir="rtl"] .marquee { direction: ltr; }
+html[dir="rtl"] .demoChip { direction: rtl; }
+html[dir="rtl"] .heroStage svg { direction: ltr; }

@@ -32,22 +32,26 @@
 
   // ---- The hero town
 
+  const { t, rtl } = window.STEPGRAPH_I18N; // the page language (js/i18n.js)
+  const comma = rtl ? '، ' : ', ';
   const TOWN = {
     nodes: [
-      { label: 'Home', kind: 'home', x: 92, y: 290 },
-      { label: 'Junction', kind: 'junction', x: 230, y: 214 },
-      { label: 'Park', kind: 'park', x: 214, y: 356 },
-      { label: 'Port', kind: 'port', x: 118, y: 120 },
-      { label: 'Library', kind: 'building', x: 360, y: 118 },
-      { label: 'Market', kind: 'junction', x: 372, y: 282 },
-      { label: 'Warehouse', kind: 'warehouse', x: 512, y: 176 },
-      { label: 'Office', kind: 'office', x: 548, y: 318 },
+      { label: t('Home'), kind: 'home', x: 92, y: 290 },
+      { label: t('Junction'), kind: 'junction', x: 230, y: 214 },
+      { label: t('Park'), kind: 'park', x: 214, y: 356 },
+      { label: t('Port'), kind: 'port', x: 118, y: 120 },
+      { label: t('Library'), kind: 'building', x: 360, y: 118 },
+      { label: t('Market'), kind: 'junction', x: 372, y: 282 },
+      { label: t('Warehouse'), kind: 'warehouse', x: 512, y: 176 },
+      { label: t('Office'), kind: 'office', x: 548, y: 318 },
     ],
     edges: [[0, 1], [0, 2], [0, 3], [3, 4], [1, 4], [1, 5], [2, 5], [4, 6], [5, 6], [5, 7], [6, 7]],
     source: 0,
     target: 7,
   };
   const UNIT = 18;
+  // The route as text; in Arabic it reads right to left, so the arrows point that way.
+  const route = run => run.path.map(i => TOWN.nodes[i].label).join(rtl ? ' ← ' : ' → ');
 
   function buildTown(svg) {
     svg.textContent = '';
@@ -144,7 +148,7 @@
     scene.car.setAttribute('transform', `translate(${end.x},${end.y - 4})`);
     scene.car.style.opacity = 1;
     setLine(3);
-    caption('DONE', `Shortest route by roads: ${run.path.map(i => TOWN.nodes[i].label).join(' → ')}`);
+    caption(t('DONE'), t('Shortest route by roads: {route}', { route: route(run) }));
   }
 
   // The loop waits while the hero is off screen or the tab is hidden, and stops when the
@@ -191,26 +195,26 @@
       scene.car.setAttribute('transform', `translate(${start.x},${start.y - 4})`);
       setNode(scene, TOWN.source, 'frontier');
       setLine(0);
-      caption('STEP 0', 'Put Home in the queue');
+      caption(t('STEP {n}', { n: 0 }), t('Put {name} in the queue', { name: TOWN.nodes[TOWN.source].label }));
       await pause(1200);
       let k = 1;
       for (const step of run.steps) {
         const name = TOWN.nodes[step.u].label;
         setNode(scene, step.u, 'current');
         setLine(2);
-        caption(`STEP ${k++}`, `Take ${name} from the queue`);
+        caption(t('STEP {n}', { n: k++ }), t('Take {name} from the queue', { name }));
         await pause(850);
         if (step.found === true) {
           setLine(3);
-          caption(`STEP ${k++}`, `${name} is the target: stop`);
+          caption(t('STEP {n}', { n: k++ }), t('{name} is the target: stop', { name }));
           await pause(900);
           break;
         }
         setLine(5);
         step.found.forEach(v => { setNode(scene, v, 'frontier'); setEdge(scene, step.u, v, 'tree'); });
-        caption(`STEP ${k++}`, step.found.length
-          ? `New roads from ${name}: queue ${step.found.map(v => TOWN.nodes[v].label).join(', ')}`
-          : `Every neighbour of ${name} is already queued`);
+        caption(t('STEP {n}', { n: k++ }), step.found.length
+          ? t('New roads from {name}: queue {queue}', { name, queue: step.found.map(v => TOWN.nodes[v].label).join(comma) })
+          : t('Every neighbour of {name} is already queued', { name }));
         await pause(900);
         setNode(scene, step.u, 'visited');
       }
@@ -220,7 +224,7 @@
         if (i) setEdge(scene, run.path[i - 1], run.path[i], 'path');
         await pause(260);
       }
-      caption('ROUTE', `Shortest by number of roads: ${run.path.map(i => TOWN.nodes[i].label).join(' → ')}`);
+      caption(t('ROUTE'), t('Shortest by number of roads: {route}', { route: route(run) }));
       setLine(-1);
       scene.car.style.opacity = 1;
       await drive(scene, run.path.map(i => TOWN.nodes[i]), 2600);

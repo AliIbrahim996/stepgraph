@@ -2,7 +2,7 @@
 
 > Watch graph algorithms, ciphers and password hashing think, step by step. Draw a graph or a whole town, run searches, max flow, the travelling salesman, classical ciphers, an XOR one-time pad, SHA-256 hashing or password hashing, and follow every decision with its pseudocode line. Free, in the browser, powered by C++ compiled to WebAssembly.
 
-Stepgraph is made by Tech with Ali (@techWithAli). Every algorithm is implemented in C++17, compiled to WebAssembly, and recorded as a trace of steps that the page plays back with the matching pseudocode line and a plain-language explanation. Users can also build real-world scenarios from 3D objects (roads, warehouses, pipes, people) and run any graph algorithm on them.
+Stepgraph is made by Tech with Ali (@techWithAli). Every algorithm is implemented in C++17, compiled to WebAssembly, and recorded as a trace of steps that the page plays back with the matching pseudocode line and a plain-language explanation. Users can also build real-world scenarios from 3D objects (roads, warehouses, pipes, people) and run any graph algorithm on them. Every page is also in Arabic, under https://aliibrahim996.github.io/stepgraph/ar/.
 
 ## Learn: one page per algorithm
 
@@ -32,3 +32,26 @@ Stepgraph is made by Tech with Ali (@techWithAli). Every algorithm is implemente
 
 - Free, no sign-up, nothing to install; runs in any modern browser.
 - Algorithms: Breadth-first search (BFS), Depth-first search (DFS), Cycle detection, Dijkstra's algorithm, A* search, Greedy best-first search, Maximum flow, Vertex-disjoint paths, Eight queens (backtracking), Travelling salesman problem (TSP), Caesar cipher, Vigenère cipher, XOR and one-time pad, SHA-256, Password hashing, HMAC.
+
+## بالعربية
+
+> شاهد خوارزميات المخططات والشيفرات وتجزئة كلمات المرور وهي تفكّر، خطوةً بخطوة. ارسم مخططًا أو مدينة كاملة، وشغّل خوارزميات البحث والتدفق الأعظمي والبائع المتجول والشيفرات الكلاسيكية ولوحة المرة الواحدة بعملية XOR وتجزئة SHA-256 وتجزئة كلمات المرور، وتابع كل قرار مع سطر الشيفرة الزائفة الخاص به. مجاني، في المتصفح، ويعمل بلغة C++ مترجمة إلى WebAssembly.
+
+- [المحاكي](https://aliibrahim996.github.io/stepgraph/ar/app.html)
+- [تعلّم](https://aliibrahim996.github.io/stepgraph/ar/learn/)
+- [البحث بالعرض أولًا (BFS)](https://aliibrahim996.github.io/stepgraph/ar/learn/breadth-first-search/): يستكشف البحث بالعرض أولًا (BFS) المخطط في حلقات حول رأس البداية: أولًا كل رأس يبعد حافة واحدة، ثم كل رأس يبعد حافتين، وهكذا.
+- [البحث بالعمق أولًا (DFS)](https://aliibrahim996.github.io/stepgraph/ar/learn/depth-first-search/): يستكشف البحث بالعمق أولًا (DFS) المخطط باتباع مسار واحد إلى أعمق نقطة ممكنة، ثم يتراجع إلى أحدث رأس لديه حافة لم تُستكشف.
+- [اكتشاف الدورات](https://aliibrahim996.github.io/stepgraph/ar/learn/cycle-detection/): لاكتشاف دورة في مخطط موجّه، شغّل البحث بالعمق أولًا ولوّن كل رأس بالأبيض (لم يُزر) أو الرمادي (على المسار الحالي) أو الأسود (منتهٍ).
+- [خوارزمية ديكسترا](https://aliibrahim996.github.io/stepgraph/ar/learn/dijkstra/): تجد خوارزمية ديكسترا أقصر المسارات من رأس واحد إلى كل الرؤوس الأخرى في مخطط أوزان حوافه غير سالبة.
+- [بحث A*](https://aliibrahim996.github.io/stepgraph/ar/learn/a-star-search/): يجد بحث A* أقصر مسار من البداية إلى الهدف بتوسيع الرأس ذي أصغر قيمة f = g + h، حيث g هي الكلفة حتى الآن وh تقدير للكلفة المتبقية.
+- [البحث الجشع الأفضل أولًا](https://aliibrahim996.github.io/stepgraph/ar/learn/greedy-best-first-search/): يوسّع البحث الجشع الأفضل أولًا دائمًا الرأس الذي يكون تقديره الاستدلالي للمسافة إلى الهدف أصغر، متجاهلًا كم كلّف المسار حتى الآن.
+- [التدفق الأعظمي](https://aliibrahim996.github.io/stepgraph/ar/learn/maximum-flow/): تسأل مسألة التدفق الأعظمي عن أكبر كمية يمكن إرسالها من منبع إلى مصب عبر شبكة لحوافها سعات.
+- [المسارات المنفصلة الرؤوس](https://aliibrahim996.github.io/stepgraph/ar/learn/vertex-disjoint-paths/): المسارات المنفصلة الرؤوس هي طرق بين رأسين لا تشترك في أي رأس سوى طرفيها.
+- [الملكات الثماني (التراجع)](https://aliibrahim996.github.io/stepgraph/ar/learn/eight-queens-backtracking/): يطلب لغز الملكات الثماني وضع ثماني ملكات على رقعة شطرنج بحيث لا تهاجم أي ملكتين إحداهما الأخرى.
+- [مسألة البائع المتجول (TSP)](https://aliibrahim996.github.io/stepgraph/ar/learn/travelling-salesman-problem/): تسأل مسألة البائع المتجول (TSP) عن أقصر جولة تزور كل مدينة مرة واحدة بالضبط وتعود إلى البداية.
+- [شيفرة قيصر](https://aliibrahim996.github.io/stepgraph/ar/learn/caesar-cipher/): تستبدل شيفرة قيصر كل حرف بالحرف الذي يليه بعدد ثابت من المواضع في الأبجدية: مع إزاحة 3 يصبح A حرف D، ويصبح B حرف E، ويلتف Z ليصبح C.
+- [شيفرة فيجنير](https://aliibrahim996.github.io/stepgraph/ar/learn/vigenere-cipher/): تشفّر شيفرة فيجنير كل حرف بإزاحة قيصر خاصة به، مأخوذة من كلمة مفتاح متكررة: مع المفتاح LEMON يتحرك الحرف الأول بمقدار L ‏(11)، والثاني بمقدار E ‏(4)، وهكذا، لتبدأ من جديد بعد N.
+- [XOR ولوحة المرة الواحدة](https://aliibrahim996.github.io/stepgraph/ar/learn/xor-cipher-one-time-pad/): عملية XOR عملية على البتات تلغي نفسها بنفسها: طبّق XOR على رسالة مع مفتاح، ثم طبّق XOR على الناتج مع المفتاح نفسه لتستعيد الرسالة.
+- [SHA-256](https://aliibrahim996.github.io/stepgraph/ar/learn/sha-256/): يحوّل SHA-256 الرسالة إلى بصمة طولها 256 بتًا.
+- [تجزئة كلمات المرور](https://aliibrahim996.github.io/stepgraph/ar/learn/password-hashing-salt/): يجب أن تخزّن قاعدة بيانات كلمات المرور تجزئة بطيئة لكلمة المرور، لا كلمة المرور نفسها ولا تجزئة سريعة.
+- [HMAC](https://aliibrahim996.github.io/stepgraph/ar/learn/hmac/): يحوّل HMAC مفتاحًا سريًا مشتركًا ورسالةً إلى وسم قصير.
