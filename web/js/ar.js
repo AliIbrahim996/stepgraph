@@ -374,6 +374,7 @@
     'Value used in this step': 'قيمة مستخدمة في هذه الخطوة',
     'Value being worked out': 'قيمة قيد الحساب',
     'Known value': 'قيمة معروفة',
+    'Leaks a pattern': 'يسرّب نمطًا',
   };
 
   window.STEPGRAPH_AR = { ui, catalog, legend };

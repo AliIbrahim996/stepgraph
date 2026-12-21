@@ -229,6 +229,7 @@ namespace stepgraph
 		tr.nodeLegend("current", "Value being worked out");
 		tr.nodeLegend("visited", "Known value");
 		tr.nodeLegend("path", "Result");
+		tr.nodeLegend("cycle", "Leaks a pattern");
 		for (int row = 0; row < RowCount; row++) tr.nodeLabel(row, "?");
 
 		// ---- Keys

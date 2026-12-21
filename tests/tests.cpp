@@ -561,6 +561,7 @@ namespace
 		Tracer word;
 		runRsa(request, word);
 		expect("RSA word round trip", word.result("decrypted"), "HELLO");
+		expect("RSA word mode names its leak state", word.toJson("rsa").find("Leaks a pattern") == std::string::npos ? "missing" : "named", "named");
 		expect("RSA word codes", word.result("c"), std::to_string(modPow('H', 17, 3233)) + " " + std::to_string(modPow('E', 17, 3233)) + " "
 			+ std::to_string(modPow('L', 17, 3233)) + " " + std::to_string(modPow('L', 17, 3233)) + " " + std::to_string(modPow('O', 17, 3233)));
 		request.message = "\xD8\xB3\xD9\x84\xD8\xA7\xD9\x85"; // سلام: code points up to 1605, below n = 3233

@@ -1639,7 +1639,13 @@
     if (!pseudocodeCache.has(key)) {
       const probe = `algorithm ${algo.id}\ndirected 0\nsource 0\ntarget 1\n${options}size 1\n`
         + 'node 0 0 A\nnode 100 0 B\nnode 50 80 C\nedge 0 1 1\nedge 1 2 1\nedge 2 0 1\n';
-      const result = JSON.parse(state.core.ccall('stepgraph_run', 'string', ['string'], [probe]));
+      let result = runCore(probe);
+      // An option can clash with the initial text (RSA's e = 3 with p = 61): ask again with the
+      // options at their first choice, keeping the mode.
+      if (result.error) {
+        const first = algo.options.filter(o => o.key !== 'mode').map(o => `${o.key} ${o.choices[0].id}\n`).join('');
+        result = runCore(probe + first);
+      }
       pseudocodeCache.set(key, result.pseudocode || []);
     }
     return pseudocodeCache.get(key);
