@@ -312,5 +312,347 @@
     '<p>The heuristic never overestimates on this map, so the answer is guaranteed to be optimal.</p>': '<p>لا تبالغ الدالة الاستدلالية أبدًا في التقدير على هذه الخريطة، فالإجابة مضمون أنها الأمثل.</p>',
     '<p>The heuristic overestimates the remaining time somewhere on this map (it is not admissible). The fix is to estimate in the same unit as the cost: distance divided by the top speed gives minutes that can never be too high.</p>':
       '<p>تبالغ الدالة الاستدلالية في تقدير الزمن المتبقي في موضع ما على هذه الخريطة (أي أنها غير مقبولة). والحل أن تقدّر بالوحدة نفسها التي تقيس بها الكلفة: المسافة مقسومة على السرعة القصوى تعطي دقائق لا يمكن أن تكون أكبر مما ينبغي.</p>',
+
+    // ---- One demo for each of the other algorithms
+    'Breadth-first search explores in rings: everything one step away, then two steps, then three. So the first time it reaches something, it has used the fewest possible steps. That answers “how far apart are they?” whenever every link counts the same.':
+      'يستكشف البحث بالعرض أولًا على شكل حلقات: كل ما يبعد خطوة واحدة، ثم خطوتين، ثم ثلاثًا. لذلك حين يصل إلى شيء أول مرة يكون قد استخدم أقل عدد ممكن من الخطوات. وهذا يجيب عن سؤال «كم يبعد أحدهما عن الآخر؟» كلما تساوت الروابط في القيمة.',
+    'Social networks': 'الشبكات الاجتماعية',
+    'How are you connected to Zoe?': 'كيف ترتبط بـZoe؟',
+    'A social network wants to show the shortest chain of friends between you and someone you have never met.': 'تريد شبكة اجتماعية أن تعرض أقصر سلسلة أصدقاء بينك وبين شخص لم تلتقِ به قط.',
+    'a person': 'شخص',
+    'two people are friends': 'شخصان صديقان',
+    'the shortest chain of introductions': 'أقصر سلسلة تعارف',
+    'You would like to meet Zoe. BFS asks your friends first, then their friends, then the friends of those. The first chain that reaches her is a shortest one, because every shorter chain has already been checked.':
+      'تودّ أن تتعرف إلى Zoe. يسأل BFS أصدقاءك أولًا، ثم أصدقاءهم، ثم أصدقاء هؤلاء. وأول سلسلة تصل إليها هي من أقصر السلاسل، لأن كل سلسلة أقصر منها فُحصت من قبل.',
+    'the two people to connect': 'الشخصان المطلوب ربطهما',
+    'everyone in between': 'كل من بينهما',
+    'Delete the edge Eli–Zoe and run again: they stop being direct friends, and the chain gets one step longer.':
+      'احذف الحافة Eli–Zoe وشغّل من جديد: لم يعودا صديقين مباشرين، فتطول السلسلة خطوة واحدة.',
+    '<p>No chain of friends leads to Zoe.</p>': '<p>لا توجد سلسلة أصدقاء تصل إلى Zoe.</p>',
+    '<p>The shortest chain is <b>{route}</b>: <b>{links}</b>.</p>': '<p>أقصر سلسلة هي <b>{route}</b>: <b>{links}</b>.</p>',
+    '<p>No shorter chain exists, because BFS had already met everyone who is closer. Social networks use the same idea to suggest “people you may know”: those exactly two links away.</p>':
+      '<p>لا توجد سلسلة أقصر، لأن BFS مرّ قبل ذلك بكل من هو أقرب. وتستخدم الشبكات الاجتماعية الفكرة نفسها لاقتراح «أشخاص قد تعرفهم»: من يبعدون رابطين بالضبط.</p>',
+    'Depth-first search follows one trail as far as it goes, then steps back and tries the next one. It is a simple way to find everything that can be reached from a starting point, and so also everything that cannot.':
+      'يتبع البحث بالعمق أولًا أثرًا واحدًا إلى آخره، ثم يتراجع ويجرّب التالي. إنها طريقة بسيطة لإيجاد كل ما يمكن الوصول إليه من نقطة بداية، ومن ثم كل ما لا يمكن الوصول إليه.',
+    'Programming languages': 'لغات البرمجة',
+    'Finding memory a program no longer needs': 'إيجاد الذاكرة التي لم يعد البرنامج يحتاج إليها',
+    'A running program leaves objects behind that nothing uses any more. The garbage collector has to find them and free their memory.':
+      'يترك البرنامج أثناء عمله كائنات لم يعد أي شيء يستخدمها. وعلى جامع المهملات أن يجدها ويحرّر ذاكرتها.',
+    'an object in memory': 'كائن في الذاكرة',
+    'one object holds a reference to another': 'كائن يحمل مرجعًا إلى كائن آخر',
+    'the root: what the program can use directly': 'الجذر: ما يستطيع البرنامج استخدامه مباشرةً',
+    'objects never reached are garbage': 'الكائنات التي لم يُوصل إليها أبدًا هي مهملات',
+    'Starting from Root, DFS follows every reference and marks what it finds. Old and Tmp still point at each other, but nothing in the program points at them, so DFS never gets there.':
+      'انطلاقًا من Root، يتبع DFS كل مرجع ويعلّم ما يجده. ما زال Old وTmp يشيران أحدهما إلى الآخر، لكن لا شيء في البرنامج يشير إليهما، فلا يصل DFS إليهما أبدًا.',
+    'variables the program can use now': 'متغيرات يستطيع البرنامج استخدامها الآن',
+    'objects in use': 'كائنات قيد الاستخدام',
+    'left over from an earlier page': 'بقايا من صفحة سابقة',
+    'Delete the edge Root→Cart and run again: the cart becomes garbage, but Item1 stays, because Menu still uses it.':
+      'احذف الحافة Root→Cart وشغّل من جديد: تصبح Cart من المهملات، لكن Item1 يبقى لأن Menu ما زالت تستخدمه.',
+    '<p>DFS reached <b>{reached}</b> of the {total} objects. They stay in memory.</p>': '<p>وصل DFS إلى <b>{reached}</b> من أصل {total} كائنات. وتبقى هذه في الذاكرة.</p>',
+    '<p>Never reached, so safe to free: <b>{objects}</b>. Counting references would miss objects that only point at each other; following them from the root does not.</p>':
+      '<p>لم يصل إلى هذه قط، فتحريرها آمن: <b>{objects}</b>. عدّ المراجع وحده يُغفل الكائنات التي لا يشير بعضها إلا إلى بعض؛ أما تتبّعها من الجذر فلا يُغفلها.</p>',
+    '<p>Everything is still in use, so there is nothing to free.</p>': '<p>ما زال كل شيء قيد الاستخدام، فلا شيء لتحريره.</p>',
+    'A cycle is a trail that leads back to where it started. In a map that is harmless, but when the arrows mean “has to wait for”, a cycle means nobody can ever go first.':
+      'الدورة أثر يعود إلى حيث بدأ. على الخريطة لا ضرر من ذلك، لكن حين تعني الأسهم «عليه أن ينتظر»، فالدورة تعني أن لا أحد يستطيع أن يبدأ أبدًا.',
+    'Databases & operating systems': 'قواعد البيانات وأنظمة التشغيل',
+    'Tasks that wait for each other forever': 'مهام ينتظر بعضها بعضًا إلى الأبد',
+    'Six tasks run at once, and some wait for a file that another one has locked. Is anything stuck for good?': 'تعمل ست مهام معًا، وينتظر بعضها ملفًا قفلته مهمة أخرى. هل علق شيء منها نهائيًا؟',
+    'a running task': 'مهمة قيد التشغيل',
+    'A → B: A waits for something B has locked': 'A → B: تنتظر A شيئًا قفلته B',
+    'a deadlock: each task waits for the next, so none can continue': 'جمود: تنتظر كل مهمة التي تليها، فلا تستطيع أي منها المتابعة',
+    'Each arrow says who is waiting for whom. A task can finish once everything it waits for has finished. If the arrows form a loop, that moment never comes: this is a deadlock.':
+      'يقول كل سهم من ينتظر من. وتنتهي المهمة حين ينتهي كل ما تنتظره. فإذا شكّلت الأسهم حلقة لم تأتِ تلك اللحظة أبدًا: هذا هو الجمود.',
+    'running tasks': 'مهام قيد التشغيل',
+    'Arrow': 'السهم',
+    'is waiting for': 'تنتظر',
+    'Delete the edge T4→T2, as if T4 gave up its request, and run again: the deadlock is gone.': 'احذف الحافة T4→T2، كأن T4 تخلّت عن طلبها، وشغّل من جديد: يختفي الجمود.',
+    '<p><b>Deadlock:</b> {cycle}. Each of these tasks waits for the next one, so none of them can ever finish.</p>':
+      '<p><b>جمود:</b> {cycle}. تنتظر كل مهمة من هذه المهام التي تليها، فلا تستطيع أي منها أن تنتهي أبدًا.</p>',
+    '<p>Databases look for such a loop, cancel one of its tasks and let it try again later. Tasks outside the loop that wait for it are stuck too, until that happens.</p>':
+      '<p>تبحث قواعد البيانات عن حلقة كهذه، فتلغي إحدى مهامها وتتركها تحاول لاحقًا. والمهام خارج الحلقة التي تنتظرها عالقة أيضًا إلى أن يحدث ذلك.</p>',
+    '<p><b>No deadlock.</b> The tasks can finish in this order: <b>{order}</b>.</p>': '<p><b>لا جمود.</b> تستطيع المهام أن تنتهي بهذا الترتيب: <b>{order}</b>.</p>',
+    '<p>Each task comes after everything it was waiting for.</p>': '<p>تأتي كل مهمة بعد كل ما كانت تنتظره.</p>',
+    'Dijkstra finds the cheapest way from one place to every other when links have different costs: minutes, kilometres or money. It always settles the closest place next, so once a place is settled its distance is final.':
+      'تجد ديكسترا أرخص طريق من مكان واحد إلى كل مكان آخر حين تختلف كلفة الروابط: دقائق أو كيلومترات أو مال. وهي تثبّت دائمًا أقرب مكان تاليًا، فمتى ثُبّت مكان صارت مسافته نهائية.',
+    'Emergency services': 'خدمات الطوارئ',
+    'The fastest way to the hospital': 'أسرع طريق إلى المستشفى',
+    'An ambulance has a patient on board. Which streets get it to the hospital in the fewest minutes?': 'في سيارة الإسعاف مريض. أي الشوارع يوصلها إلى المستشفى في أقل عدد من الدقائق؟',
+    'a junction': 'تقاطع',
+    'minutes to drive that street now': 'الدقائق اللازمة لعبور ذلك الشارع الآن',
+    'the route with the fewest minutes in total': 'الطريق ذو أقل مجموع من الدقائق',
+    'The ambulance stands at Base. Some streets are long but clear, others short but jammed, so the weights are minutes, not distance. Dijkstra grows outwards from the base, always settling the junction it can reach soonest.':
+      'تقف سيارة الإسعاف عند Base. بعض الشوارع طويل لكنه خالٍ، وبعضها قصير لكنه مزدحم، لذلك فالأوزان دقائق لا مسافات. تتوسع ديكسترا من القاعدة إلى الخارج، وتثبّت دائمًا التقاطع الذي تصل إليه أسرع من غيره.',
+    'where the ambulance is': 'مكان سيارة الإسعاف',
+    'the hospital': 'المستشفى',
+    'Click the label of the street B–E, change 12 to 8, and run again: a jam has cleared, and the route changes.':
+      'انقر تسمية الشارع B–E، وغيّر 12 إلى 8، وشغّل من جديد: انفرج الازدحام، فتغيّر الطريق.',
+    '<p>No open street leads to the hospital.</p>': '<p>لا يوجد شارع مفتوح يؤدي إلى المستشفى.</p>',
+    '<p>Fastest route: <b>{route}</b>, <b>{minutes} minutes</b> over {streets}.</p>': '<p>أسرع طريق: <b>{route}</b>، ويستغرق <b>{minutes} دقيقة</b> عبر {streets}.</p>',
+    '<p>The route with the fewest streets is not always the fastest. Dijkstra compares minutes, and it is guaranteed to find the best total as long as no weight is negative.</p>':
+      '<p>الطريق ذو أقل عدد من الشوارع ليس الأسرع دائمًا. تقارن ديكسترا الدقائق، ومضمون أن تجد أفضل مجموع ما دام لا يوجد وزن سالب.</p>',
+    'Greedy best-first search always runs towards whatever looks closest to the goal and never adds up what the way there has cost. It is quick, and often good enough, but it can walk straight into trouble.':
+      'يركض البحث الجشع الأفضل أولًا دائمًا نحو ما يبدو أقرب إلى الهدف، ولا يجمع أبدًا كلفة الطريق إليه. إنه سريع، وكثيرًا ما يكون كافيًا، لكنه قد يمشي إلى المشكلة مباشرةً.',
+    'A quick path for a crowd of monsters': 'مسار سريع لحشد من الوحوش',
+    'Hundreds of monsters chase the player. The game needs a path for each of them right now, even if it is not the best one.':
+      'مئات الوحوش تطارد اللاعب. وتحتاج اللعبة إلى مسار لكل منها الآن، ولو لم يكن الأفضل.',
+    'a tile of the map': 'بلاطة من الخريطة',
+    'seconds to cross: grass 1, swamp 3': 'ثواني العبور: العشب 1، والمستنقع 3',
+    'Manhattan distance to the player': 'مسافة مانهاتن إلى اللاعب',
+    'a path found with very little work, but not always the fastest': 'مسار وُجد بعمل قليل جدًا، لكنه ليس الأسرع دائمًا',
+    'The monster at a3 wants to reach h3. A swamp lies in the middle of the straight line. Greedy search only looks at how close each tile is to the goal, so it never notices how slow the swamp is.':
+      'يريد الوحش عند a3 الوصول إلى h3. ويقع مستنقع في وسط الخط المستقيم. لا ينظر البحث الجشع إلا إلى قرب كل بلاطة من الهدف، فلا يلاحظ أبدًا كم أن المستنقع بطيء.',
+    'Swamp': 'المستنقع',
+    'tiles c3 to f3: 3 seconds a step': 'البلاطات من c3 إلى f3: ‏3 ثوانٍ للخطوة',
+    'Other steps': 'الخطوات الأخرى',
+    '1 second': 'ثانية واحدة',
+    'Delete tile c3 and run again: pushed off the straight line, greedy search happens to miss the swamp. It got lucky; it did not plan it.':
+      'احذف البلاطة c3 وشغّل من جديد: يُدفع البحث الجشع خارج الخط المستقيم فيتجنب المستنقع مصادفةً. كان محظوظًا؛ ولم يخطط لذلك.',
+    '<p>The monster cannot reach the player.</p>': '<p>لا يستطيع الوحش الوصول إلى اللاعب.</p>',
+    '<p>Greedy search looked at only <b>{expanded}</b> of the {all} and found a path that takes <b>{cost} seconds</b>.</p>':
+      '<p>لم ينظر البحث الجشع إلا إلى <b>{expanded}</b> من أصل {all}، ووجد مسارًا يستغرق <b>{cost} ثانية</b>.</p>',
+    '<p>This time it is also the fastest path, but nothing guarantees that.</p>': '<p>وهو هذه المرة أسرع مسار أيضًا، لكن لا شيء يضمن ذلك.</p>',
+    '<p>The fastest path takes <b>{best} seconds</b>: it walks around the swamp. For a crowd that has to move now, a decent path at once can be better than the best path later.</p>':
+      '<p>أسرع مسار يستغرق <b>{best} ثوانٍ</b>: إنه يلتف حول المستنقع. ولحشد عليه أن يتحرك الآن، قد يكون مسار مقبول فورًا أفضل من أفضل مسار لاحقًا.</p>',
+    'Vertex-disjoint paths share nothing but their two ends. Counting them tells you how many things can break in between before the two ends lose each other.':
+      'لا تشترك المسارات المنفصلة الرؤوس إلا في طرفيها. وعددها يخبرك كم شيئًا بينهما يمكن أن يتعطل قبل أن يفقد الطرفان الاتصال.',
+    'Computer networks': 'شبكات الحاسوب',
+    'How many routers can fail?': 'كم موجّهًا يمكن أن يتعطل؟',
+    'Two data centres must stay connected. How many routers can break before the link between them is lost?': 'يجب أن يبقى مركزا بيانات متصلين. كم موجّهًا يمكن أن يتعطل قبل أن ينقطع الاتصال بينهما؟',
+    'a router': 'موجّه',
+    'a cable between two routers': 'كابل بين موجّهين',
+    'the first data centre': 'مركز البيانات الأول',
+    'the second data centre': 'مركز البيانات الثاني',
+    'routes that share no router: if one route fails, the others still work': 'طرق لا تشترك في أي موجّه: إذا تعطل طريق بقيت الطرق الأخرى تعمل',
+    'Data travels from DC1 to DC2 through six routers. Two routes that use the same router fail together, so only routes with no router in common count as real backups.':
+      'تنتقل البيانات من DC1 إلى DC2 عبر ستة موجّهات. والطريقان اللذان يستخدمان الموجّه نفسه يتعطلان معًا، فلا يُعد بديلًا حقيقيًا إلا الطرق التي لا تشترك في أي موجّه.',
+    'data centres': 'مركزا البيانات',
+    'routers': 'الموجّهات',
+    'Delete router R3 and run again to see how much safety is left.': 'احذف الموجّه R3 وشغّل من جديد لترى كم بقي من الأمان.',
+    '<p>The two data centres are not connected.</p>': '<p>مركزا البيانات غير متصلين.</p>',
+    '<p>There are <b>{routes}</b> with no router in common:</p>': '<p>توجد <b>{routes}</b> من دون أي موجّه مشترك:</p>',
+    '<p>So any {n} of the routers can fail and the data centres still reach each other. If {all} fail, the link can be lost.</p>':
+      '<p>لذلك يمكن أن يتعطل أي {n} من الموجّهات ويبقى مركزا البيانات متصلين. أما إذا تعطل {all} فقد ينقطع الاتصال.</p>',
+    '<p>There is no backup: one failing router can cut the link.</p>': '<p>لا يوجد بديل: تعطل موجّه واحد قد يقطع الاتصال.</p>',
+    'The queens puzzle is a small model of many scheduling problems: place things one at a time, check the rules after each one, and step back when you get stuck. That method is called backtracking.':
+      'لغز الملكات نموذج صغير لكثير من مسائل الجدولة: ضع الأشياء واحدًا تلو الآخر، وتحقق من القواعد بعد كل منها، وتراجع حين تعلق. وتسمى هذه الطريقة التراجع.',
+    'Planning with rules': 'التخطيط بقواعد',
+    'Placing sensors that must not see each other': 'وضع مستشعرات يجب ألا يرى بعضها بعضًا',
+    'Each row of a field needs one laser sensor, and no sensor may stand in another one’s beam.': 'يحتاج كل صف من الحقل إلى مستشعر ليزري واحد، ولا يجوز أن يقف مستشعر في شعاع آخر.',
+    'Square': 'المربع',
+    'a possible place for a sensor': 'مكان ممكن لمستشعر',
+    'Queen': 'الملكة',
+    'a sensor; its beams run along the row, the column and both diagonals': 'مستشعر؛ تمتد أشعته على الصف والعمود والقطرين',
+    'one sensor per row, none in another’s beam': 'مستشعر واحد في كل صف، ولا أحد في شعاع آخر',
+    'The field is a grid of 4 by 4 places. The planner puts one sensor in each row, always in the first place that is out of every beam. When a row has no such place left, it goes back and moves the sensor before it.':
+      'الحقل شبكة من 4 في 4 أماكن. يضع المخطِّط مستشعرًا واحدًا في كل صف، دائمًا في أول مكان خارج كل الأشعة. وحين لا يبقى في صف مكان كهذا، يعود وينقل المستشعر الذي قبله.',
+    'a sensor': 'مستشعر',
+    'Marked squares': 'المربعات المعلّمة',
+    'covered by a beam': 'يغطيها شعاع',
+    'Go back, choose size 3 and run again: some sets of rules have no solution, and backtracking proves it.':
+      'عد إلى الخلف واختر الحجم 3 وشغّل من جديد: بعض مجموعات القواعد لا حل لها، والتراجع يثبت ذلك.',
+    '<p>All <b>{size}</b> sensors have a place where no beam touches another sensor.</p>': '<p>لكل المستشعرات وعددها <b>{size}</b> مكان لا يمس فيه أي شعاع مستشعرًا آخر.</p>',
+    '<p>There is <b>no way</b> to place {size} sensors on this field. The search tried every possibility, so this is a proof.</p>':
+      '<p><b>لا توجد طريقة</b> لوضع {size} مستشعرات في هذا الحقل. جرّب البحث كل الاحتمالات، فهذا برهان.</p>',
+    '<p>The planner tried {placements} places and had to take a sensor back {backtracks} times. Exam timetables, staff rosters and sudoku solvers work the same way, with different rules.</p>':
+      '<p>جرّب المخطِّط {placements} مكانًا واضطر إلى سحب مستشعر {backtracks} مرات. وتعمل جداول الامتحانات وجداول الموظفين وبرامج حل السودوكو بالطريقة نفسها، بقواعد مختلفة.</p>',
+    'The travelling salesman problem asks for the shortest round trip that visits every stop once. With a few stops a computer can prove the best answer; with many, it settles for a very good one.':
+      'تسأل مسألة البائع المتجول عن أقصر جولة تزور كل محطة مرة واحدة وتعود. مع محطات قليلة يستطيع الحاسوب إثبات أفضل إجابة؛ ومع الكثير منها يكتفي بإجابة جيدة جدًا.',
+    'Parcel delivery': 'توصيل الطرود',
+    'A courier’s daily round': 'الجولة اليومية لعامل التوصيل',
+    'A van leaves the depot, visits five customers and comes back. In which order should it drive?': 'تغادر شاحنة صغيرة المستودع، وتزور خمسة زبائن ثم تعود. بأي ترتيب عليها أن تسير؟',
+    'the depot or a customer': 'المستودع أو زبون',
+    'kilometres between two stops': 'الكيلومترات بين محطتين',
+    'the shortest round trip': 'أقصر جولة ذهاب وعودة',
+    'Five parcels are on the van. The number of possible orders grows very fast with every extra stop, so the search drops an order as soon as it can no longer beat the best one found so far.':
+      'في الشاحنة خمسة طرود. وعدد الترتيبات الممكنة يكبر بسرعة هائلة مع كل محطة إضافية، لذلك يتخلى البحث عن أي ترتيب فور عجزه عن التفوق على أفضل ترتيب وُجد حتى الآن.',
+    'start and end of the round': 'بداية الجولة ونهايتها',
+    'customers': 'الزبائن',
+    'kilometres': 'كيلومترات',
+    'Change the method to nearest neighbour and run again: always driving to the closest stop is easy, but look at the total.':
+      'غيّر الطريقة إلى الجار الأقرب وشغّل من جديد: السير دائمًا إلى أقرب محطة سهل، لكن انظر إلى المجموع.',
+    '<p>These roads do not allow a round trip through every stop.</p>': '<p>لا تسمح هذه الطرق بجولة تمر بكل المحطات.</p>',
+    '<p>Round trip: <b>{tour}</b>, <b>{cost} km</b>.</p>': '<p>الجولة: <b>{tour}</b>، وطولها <b>{cost} كم</b>.</p>',
+    '<p>This is the shortest round possible.</p>': '<p>هذه أقصر جولة ممكنة.</p>',
+    '<p>The shortest round is {best} km, so this one is {extra} km longer than it has to be.</p>': '<p>أقصر جولة طولها {best} كم، فهذه أطول مما يلزم بمقدار {extra} كم.</p>',
+    '<p>Real delivery companies have hundreds of stops and time windows, so they start from a quick round and keep improving it, as the 2-opt method does.</p>':
+      '<p>لدى شركات التوصيل الحقيقية مئات المحطات ومواعيد محددة، لذلك تبدأ بجولة سريعة وتواصل تحسينها، كما تفعل طريقة 2-opt.</p>',
+    'The Caesar cipher moves every letter a fixed number of places along the alphabet. It protects nothing today, but it is still handy for text that should not be readable at first glance.':
+      'تزيح شيفرة قيصر كل حرف عددًا ثابتًا من المواضع في الأبجدية. وهي لا تحمي شيئًا اليوم، لكنها ما زالت مفيدة لنص ينبغي ألا يُقرأ من أول نظرة.',
+    'Online forums': 'المنتديات',
+    'Hiding a spoiler with ROT13': 'إخفاء حرق الأحداث بـROT13',
+    'You want to discuss the end of a film without spoiling it for people who only scroll past.': 'تريد أن تناقش نهاية فيلم من دون أن تفسدها على من يمرّ بالصفحة فقط.',
+    'the spoiler': 'نص يكشف النهاية',
+    '13 places, half the alphabet, known to everyone': '13 موضعًا، نصف الأبجدية، ومعروفة للجميع',
+    'text nobody reads by accident': 'نص لا يقرؤه أحد مصادفةً',
+    'Forums have used a shift of 13, called ROT13, since the 1980s. The alphabet has 26 letters, so shifting by 13 twice brings every letter home: the same step hides and reveals.':
+      'تستخدم المنتديات إزاحة مقدارها 13، تسمى ROT13، منذ ثمانينيات القرن الماضي. في الأبجدية الإنجليزية 26 حرفًا، فالإزاحة بمقدار 13 مرتين تعيد كل حرف إلى مكانه: الخطوة نفسها تُخفي وتكشف.',
+    'Top row': 'الصف العلوي',
+    'Bottom row': 'الصف السفلي',
+    'what you post': 'ما تنشره',
+    'Copy the hidden text into the message box, change the mode to crack and run again: the computer finds the shift by itself, so never use this for a real secret.':
+      'انسخ النص المخفي إلى مربع الرسالة، وغيّر الوضع إلى الكسر، وشغّل من جديد: يجد الحاسوب الإزاحة بنفسه، فلا تستخدم هذا أبدًا لسر حقيقي.',
+    '<p>The computer guessed a shift of <b>{shift}</b> and read: <b>{text}</b>. It only had to try 26 shifts.</p>':
+      '<p>خمّن الحاسوب إزاحة مقدارها <b>{shift}</b> وقرأ: <b>{text}</b>. ولم يحتج إلا إلى تجربة 26 إزاحة.</p>',
+    '<p>The text becomes <b>{text}</b>.</p>': '<p>يصبح النص <b>{text}</b>.</p>',
+    '<p>Readers who want to know shift it by 13 again. This hides text from the eye, not from anyone who tries.</p>':
+      '<p>من يريد أن يعرف يُزِحه 13 مرة أخرى. هذا يخفي النص عن العين، لا عمّن يحاول.</p>',
+    '<p>To read it, shift back by {shift}. There are only 25 real shifts to try, so this hides text from the eye, not from anyone who tries.</p>':
+      '<p>لقراءته أعِد الإزاحة بمقدار {shift}. لا توجد إلا 25 إزاحة حقيقية لتجربتها، فهذا يخفي النص عن العين، لا عمّن يحاول.</p>',
+    'Vigenère uses a different shift for each letter, taken from a keyword. The same letter no longer always turns into the same code letter, which kept simple letter counting from working for centuries.':
+      'تستخدم شيفرة فيجنير إزاحة مختلفة لكل حرف، تأخذها من كلمة مفتاحية. فلم يعد الحرف نفسه يتحول دائمًا إلى حرف الشيفرة نفسه، وهذا ما أفشل عدّ الحروف البسيط قرونًا.',
+    'History': 'التاريخ',
+    'A field telegram in the 1860s': 'برقية ميدانية في ستينيات القرن 19',
+    'Telegraph wires can be tapped. Two camps share a key phrase and send their orders in code.': 'يمكن التنصّت على أسلاك البرق. يتشارك معسكران عبارة مفتاحية ويرسلان أوامرهما مشفّرة.',
+    'the order to send': 'الأمر المطلوب إرساله',
+    'a phrase both camps know': 'عبارة يعرفها المعسكران',
+    'what anyone tapping the wire reads': 'ما يقرؤه من يتنصّت على السلك',
+    'In the American Civil War the Confederate side sent messages in Vigenère, and one of its key phrases was “Manchester Bluff”. Each letter of the order is shifted by the key letter written below it.':
+      'في الحرب الأهلية الأمريكية أرسل الطرف الكونفدرالي رسائل بشيفرة فيجنير، وكانت إحدى عباراته المفتاحية “Manchester Bluff”. يُزاح كل حرف من الأمر بحرف المفتاح المكتوب تحته.',
+    'Key row': 'صف المفتاح',
+    'the key phrase, repeated under the message': 'العبارة المفتاحية مكررة تحت الرسالة',
+    'what goes over the wire': 'ما يمر عبر السلك',
+    'Shorten the key to one letter and run again: every letter now moves by the same amount, and you are back at the Caesar cipher.':
+      'اختصر المفتاح إلى حرف واحد وشغّل من جديد: يُزاح كل حرف الآن بالمقدار نفسه، فتعود إلى شيفرة قيصر.',
+    '<p>The letter “{letter}” turned into {codes}: counting letters no longer gives it away at once.</p>': '<p>تحوّل الحرف «{letter}» إلى {codes}: لم يعد عدّ الحروف يكشفه فورًا.</p>',
+    '<p>It was still broken: a key that repeats leaves a rhythm in the code, and the Union side read many of these messages.</p>':
+      '<p>ومع ذلك كُسرت: فالمفتاح الذي يتكرر يترك إيقاعًا في الشيفرة، وقرأ طرف الاتحاد كثيرًا من هذه الرسائل.</p>',
+    'XOR compares two bits and gives 1 when they differ. Doing it twice with the same value brings the original back. Ciphers use that, and so do disks that survive a crash.':
+      'تقارن عملية XOR بتين وتعطي 1 حين يختلفان. وتطبيقها مرتين بالقيمة نفسها يعيد الأصل. تستفيد الشيفرات من ذلك، وكذلك الأقراص التي تنجو من العطل.',
+    'Data storage': 'تخزين البيانات',
+    'Rebuilding a broken disk': 'استعادة قرص معطّل',
+    'A server keeps three disks: two with data and one with their XOR. When a disk dies, nothing is lost.':
+      'يحتفظ خادم بثلاثة أقراص: اثنان للبيانات وواحد لناتج XOR بينهما. وحين يتعطل قرص لا يضيع شيء.',
+    'the data on disk A': 'البيانات على القرص A',
+    'the data on disk B': 'البيانات على القرص B',
+    'the parity, stored on disk C': 'التكافؤ، ويُخزَّن على القرص C',
+    'Disk C stores A XOR B, called the parity. If disk A breaks, C XOR B gives A back, and if disk B breaks, C XOR A gives B back. This is the idea behind RAID 5.':
+      'يخزّن القرص C ناتج A XOR B، ويسمى التكافؤ. فإذا تعطل القرص A أعاده C XOR B، وإذا تعطل القرص B أعاده C XOR A. هذه هي الفكرة وراء RAID 5.',
+    'Message row': 'صف الرسالة',
+    'disk A': 'القرص A',
+    'disk B': 'القرص B',
+    'Result row': 'صف النتيجة',
+    'disk C, the parity': 'القرص C، أي التكافؤ',
+    'Change one letter of disk A and run again: only the parity at that place changes, so updating it is cheap.':
+      'غيّر حرفًا واحدًا من القرص A وشغّل من جديد: لا يتغير التكافؤ إلا في ذلك الموضع، فتحديثه رخيص.',
+    '<p>Disk C stores <b>{hex}</b>. It takes the space of one disk, yet it protects both.</p>': '<p>يخزّن القرص C القيمة <b>{hex}</b>. وهو يشغل مساحة قرص واحد، ومع ذلك يحمي القرصين.</p>',
+    '<p>XOR those bytes with disk B and disk A comes back exactly. With one parity disk, one broken disk is fine; two broken at once are not.</p>':
+      '<p>طبّق XOR بين هذه البايتات والقرص B فيعود القرص A كما كان تمامًا. ومع قرص تكافؤ واحد لا يضر تعطل قرص واحد؛ أما تعطل قرصين معًا فيضر.</p>',
+    'SHA-256 turns any data into a fingerprint of 256 bits. The same data always gives the same fingerprint, and the smallest change gives a completely different one.':
+      'يحوّل SHA-256 أي بيانات إلى بصمة من 256 بتًا. البيانات نفسها تعطي البصمة نفسها دائمًا، وأصغر تغيير يعطي بصمة مختلفة تمامًا.',
+    'Software downloads': 'تنزيل البرامج',
+    'Is this file the real one?': 'هل هذا هو الملف الحقيقي؟',
+    'A project publishes the SHA-256 of its installer. You compare it with the hash of the file you downloaded.': 'ينشر مشروع قيمة SHA-256 لملف التثبيت. وتقارنها أنت بتجزئة الملف الذي نزّلته.',
+    'the contents of the file': 'محتوى الملف',
+    'Digest': 'البصمة',
+    'the fingerprint shown on the download page': 'البصمة المعروضة في صفحة التنزيل',
+    'same fingerprint, same file': 'البصمة نفسها تعني الملف نفسه',
+    'The short text here stands for a whole file. The demo hashes it, then flips a single bit, as a damaged download would, and hashes it again.':
+      'يمثّل النص القصير هنا ملفًا كاملًا. يجزّئه العرض، ثم يقلب بتًا واحدًا كما قد يحدث في تنزيل تالف، ثم يجزّئه من جديد.',
+    'Original digest': 'البصمة الأصلية',
+    'what the project published': 'ما نشره المشروع',
+    'Changed digest': 'البصمة المتغيرة',
+    'what your damaged copy gives': 'ما تعطيه نسختك التالفة',
+    'Change the mode to hash and type any text: however long the text is, the digest stays the same length.': 'غيّر الوضع إلى التجزئة واكتب أي نص: مهما طال النص يبقى طول البصمة نفسه.',
+    '<p>The fingerprint is <b>{digest}</b>. If your copy gives the same 64 characters, it is the same file.</p>':
+      '<p>البصمة هي <b>{digest}</b>. إذا أعطت نسختك الرموز الـ64 نفسها فهي الملف نفسه.</p>',
+    '<p>The published fingerprint starts with <b>{first}</b>, the damaged file’s with <b>{second}</b>.</p>': '<p>تبدأ البصمة المنشورة بـ<b>{first}</b>، وبصمة الملف التالف بـ<b>{second}</b>.</p>',
+    '<p>One changed bit in the file changed <b>{bits} of the 256 bits</b> of the fingerprint, so nobody could overlook it. The hash must come from a place you trust: whoever swaps the file could swap a hash beside it too.</p>':
+      '<p>بت واحد تغيّر في الملف غيّر <b>{bits} من أصل 256 بتًا</b> في البصمة، فلا يمكن أن يغفل عنه أحد. ويجب أن تأتي البصمة من مكان تثق به: فمن يبدّل الملف قد يبدّل البصمة المكتوبة بجانبه أيضًا.</p>',
+    'Websites should never store your password, only a slow, salted hash of it. Then a stolen database does not hand over the passwords, and every guess costs the thief real work.':
+      'ينبغي ألا تخزّن المواقع كلمة مرورك أبدًا، بل تجزئة بطيئة مملّحة لها فقط. عندها لا تسلّم قاعدة البيانات المسروقة كلمات المرور، ويكلّف كل تخمين السارق عملًا حقيقيًا.',
+    'Website security': 'أمن المواقع',
+    'A thief with a stolen user database': 'سارق ومعه قاعدة بيانات مستخدمين مسروقة',
+    'Someone has copied a shop’s user table and tries common passwords against one account.': 'نسخ شخص جدول مستخدمي متجر، وهو يجرّب كلمات مرور شائعة على حساب واحد.',
+    'the password Bob chose': 'كلمة المرور التي اختارها بوب',
+    'Login attempt': 'محاولة الدخول',
+    'the thief’s guess': 'تخمين السارق',
+    'Salt': 'الملح',
+    'random bytes, different for each user': 'بايتات عشوائية تختلف لكل مستخدم',
+    'Iterations': 'التكرارات',
+    'how much work each guess costs': 'كم من العمل يكلّف كل تخمين',
+    'Alice and Bob chose the same password, but their salts differ, so their stored hashes do too. The thief guesses “letmein” for Bob’s account and has to repeat the whole slow hash to check it.':
+      'اختار Alice وBob كلمة المرور نفسها، لكن الملح مختلف، فتختلف التجزئتان المخزنتان أيضًا. يخمّن السارق “letmein” لحساب Bob، وعليه أن يعيد التجزئة البطيئة كلها ليتحقق.',
+    'users in the stolen table': 'المستخدمون في الجدول المسروق',
+    'the slow, salted hash': 'التجزئة البطيئة المملّحة',
+    'Change the guess to “sunshine”, which is Bob’s password, and run again. A strong hash cannot save a password that is easy to guess.':
+      'غيّر التخمين إلى “sunshine”، وهي كلمة مرور Bob، وشغّل من جديد. لا تستطيع تجزئة قوية أن تنقذ كلمة مرور سهلة التخمين.',
+    '<p><b>The guess was right.</b> The hash did its job, but this password is on every list of common passwords.</p>':
+      '<p><b>كان التخمين صحيحًا.</b> أدّت التجزئة عملها، لكن كلمة المرور هذه موجودة في كل قائمة لكلمات المرور الشائعة.</p>',
+    '<p><b>The guess was wrong,</b> and checking it still cost the full work.</p>': '<p><b>كان التخمين خاطئًا،</b> ومع ذلك كلّف التحقق منه العمل كله.</p>',
+    '<p>Here one guess costs {work}. Real sites use hundreds of thousands, and the salt forces the thief to start again for every user.</p>':
+      '<p>يكلّف التخمين الواحد هنا {work}. وتستخدم المواقع الحقيقية مئات الآلاف، ويجبر الملح السارق على البدء من جديد مع كل مستخدم.</p>',
+    'HMAC adds a tag to a message that only someone with the shared key could have made. It does not hide the message; it proves who sent it and that nobody changed it.':
+      'يضيف HMAC إلى الرسالة وسمًا لا يستطيع صنعه إلا من يملك المفتاح المشترك. وهو لا يخفي الرسالة؛ بل يثبت من أرسلها وأن أحدًا لم يغيّرها.',
+    'Online payments': 'المدفوعات عبر الإنترنت',
+    'Is this payment message real?': 'هل رسالة الدفع هذه حقيقية؟',
+    'A payment service tells a shop “order 42 is paid”. How does the shop know the message is real?': 'تخبر خدمة دفع متجرًا بأن «الطلب 42 مدفوع». كيف يعرف المتجر أن الرسالة حقيقية؟',
+    'Shared key': 'المفتاح المشترك',
+    'known only to the shop and the payment service': 'لا يعرفه إلا المتجر وخدمة الدفع',
+    'what the payment service sent': 'ما أرسلته خدمة الدفع',
+    'Message received': 'الرسالة المستلمة',
+    'what arrived at the shop': 'ما وصل إلى المتجر',
+    'accept only when both tags match': 'اقبل فقط حين يتطابق الوسمان',
+    'The payment service sends the amount together with its HMAC tag. On the way someone changes the amount from 10 to 99. The shop works out the tag again from what it received.':
+      'ترسل خدمة الدفع المبلغ مع وسم HMAC الخاص به. وفي الطريق يغيّر أحدهم المبلغ من 10 إلى 99. فيحسب المتجر الوسم من جديد مما استلمه.',
+    'Sent tag': 'الوسم المرسل',
+    'made by the payment service': 'صنعته خدمة الدفع',
+    'New tag': 'الوسم الجديد',
+    'worked out by the shop': 'حسبه المتجر',
+    'Change the received message back to amount=10 and run again: the tags match, and the shop accepts it.': 'أعد الرسالة المستلمة إلى amount=10 وشغّل من جديد: يتطابق الوسمان، فيقبلها المتجر.',
+    '<p>The tag is <b>{tag}</b>. The payment service sends it along with the message.</p>': '<p>الوسم هو <b>{tag}</b>. وترسله خدمة الدفع مع الرسالة.</p>',
+    '<p><b>The shop accepts the message.</b> All 32 bytes of the tag match, so it came from someone with the key and was not changed.</p>':
+      '<p><b>يقبل المتجر الرسالة.</b> تتطابق بايتات الوسم الـ32 كلها، فقد جاءت ممن يملك المفتاح ولم تتغير.</p>',
+    '<p><b>The shop rejects the message.</b> {n} of the 32 bytes of the tag differ. Whoever changed it did not have the key, so they could not make a matching tag.</p>':
+      '<p><b>يرفض المتجر الرسالة.</b> يختلف {n} من بايتات الوسم الـ32. من غيّرها لا يملك المفتاح، فلم يستطع صنع وسم مطابق.</p>',
+    'RSA has two keys: a public one that locks and a private one that opens. So a stranger can send you a secret without ever meeting you first.':
+      'لدى RSA مفتاحان: عام يقفل وخاص يفتح. فيستطيع شخص غريب أن يرسل إليك سرًا من دون أن يلتقيك أولًا.',
+    'Online banking': 'الخدمات المصرفية عبر الإنترنت',
+    'Sending a code only the bank can read': 'إرسال رمز لا يقرؤه إلا المصرف',
+    'You need to send a secret number to your bank over a network other people can watch.': 'تحتاج إلى إرسال عدد سري إلى مصرفك عبر شبكة يستطيع آخرون مراقبتها.',
+    'Public key': 'المفتاح العام',
+    '(n, e): on the bank’s website, for everyone': '(n, e): على موقع المصرف، للجميع',
+    'Private key': 'المفتاح الخاص',
+    'd: never leaves the bank': 'd: لا يغادر المصرف أبدًا',
+    'your secret number': 'عددك السري',
+    'The bank picks two primes and publishes (n, e). You lock the number 1234 with it. Everyone can see the locked number, but only the bank has d, so only the bank can open it.':
+      'يختار المصرف عددين أوليين وينشر (n, e). تقفل العدد 1234 بهما. يستطيع الجميع رؤية العدد المقفل، لكن d عند المصرف وحده، فلا يفتحه غيره.',
+    'the bank’s secrets': 'أسرار المصرف',
+    'public': 'عام',
+    'your number': 'عددك',
+    'what the network sees': 'ما تراه الشبكة',
+    'Change the primes to 101 and 113 and run again: a bigger n is harder to split. Real keys use primes hundreds of digits long.':
+      'غيّر العددين الأوليين إلى 101 و113 وشغّل من جديد: كلما كبر n صعب تحليله. وتستخدم المفاتيح الحقيقية أعدادًا أولية طولها مئات الأرقام.',
+    '<p>The network sees only <b>{c}</b>. The bank opens it with its private key and reads <b>{m}</b>.</p>': '<p>لا ترى الشبكة إلا <b>{c}</b>. ويفتحه المصرف بمفتاحه الخاص فيقرأ <b>{m}</b>.</p>',
+    '<p>To open it too, a spy would have to split n = {n} into its two primes. That is easy here and hopeless at real sizes. In practice RSA carries a key or a signature, with random padding, and a faster cipher does the rest.</p>':
+      '<p>ولكي يفتحه متجسس أيضًا عليه أن يحلّل n = {n} إلى عدديه الأوليين. هذا سهل هنا وميؤوس منه بالأحجام الحقيقية. وعمليًا يحمل RSA مفتاحًا أو توقيعًا مع حشو عشوائي، وتتولى شيفرة أسرع الباقي.</p>',
+    'Diffie-Hellman lets two people agree on a secret key while everyone is listening. Chat apps and web browsers do something like it every time they open a secure connection.':
+      'تتيح طريقة ديفي-هيلمان لشخصين الاتفاق على مفتاح سري بينما يستمع الجميع. وتفعل تطبيقات المحادثة والمتصفحات شيئًا مشابهًا كلما فتحت اتصالًا آمنًا.',
+    'Private messaging': 'المراسلة الخاصة',
+    'Starting a private chat': 'بدء محادثة خاصة',
+    'Two phones that have never met need the same key, and the only way to talk is over the internet.': 'يحتاج هاتفان لم يلتقيا قط إلى المفتاح نفسه، والطريقة الوحيدة للتواصل هي الإنترنت.',
+    'Public numbers': 'الأعداد العامة',
+    'p and g, built into the app': 'p وg، مدمجان في التطبيق',
+    'Secret numbers': 'الأعداد السرية',
+    'one on each phone, never sent': 'عدد على كل هاتف، لا يُرسل أبدًا',
+    'locks every message of the chat': 'يقفل كل رسائل المحادثة',
+    'Alice opens a chat with Bob. Each phone picks a secret number and sends one value made from it. The company running the servers sees both values, but not the key that the phones reach.':
+      'تفتح Alice محادثة مع Bob. يختار كل هاتف عددًا سريًا ويرسل قيمة واحدة محسوبة منه. ترى الشركة التي تشغّل الخوادم القيمتين، لكنها لا ترى المفتاح الذي يصل إليه الهاتفان.',
+    'the two phones': 'الهاتفان',
+    'anyone on the way, even the chat company': 'أي شخص على الطريق، حتى شركة المحادثة',
+    'Change the mode to man in the middle: this is why chat apps let you compare a security code with your friend.':
+      'غيّر الوضع إلى الرجل في المنتصف: لهذا تتيح لك تطبيقات المحادثة مقارنة رمز أمان مع صديقك.',
+    '<p>Alice’s phone has the key {a} and Bob’s has {b}: Eve sits between them and reads everything.</p>':
+      '<p>لدى هاتف Alice المفتاح {a} ولدى هاتف Bob المفتاح {b}: تجلس Eve بينهما وتقرأ كل شيء.</p>',
+    '<p>If the two compare a code made from their keys, in person or on a call, they notice at once.</p>':
+      '<p>إذا قارن الاثنان رمزًا محسوبًا من مفتاحيهما، وجهًا لوجه أو في مكالمة، لاحظا ذلك فورًا.</p>',
+    '<p>The network saw <b>{A}</b> and <b>{B}</b>. Both phones reached the key <b>{key}</b>, which was never sent.</p>':
+      '<p>رأت الشبكة <b>{A}</b> و<b>{B}</b>. ووصل الهاتفان إلى المفتاح <b>{key}</b> الذي لم يُرسل قط.</p>',
+    '<p>Many chat apps repeat this often, so a key stolen today does not open the messages of yesterday.</p>':
+      '<p>تكرر تطبيقات محادثة كثيرة هذا مرارًا، فالمفتاح الذي يُسرق اليوم لا يفتح رسائل الأمس.</p>',
+    '{n} links': many('رابط واحد', 'رابطان', '{n} روابط', '{n} رابطًا'),
+    '{n} streets': many('شارع واحد', 'شارعان', '{n} شوارع', '{n} شارعًا'),
+    '{n} routes': many('طريق واحد', 'طريقان', '{n} طرق', '{n} طريقًا'),
+    '{n} rounds of HMAC': many('جولة HMAC واحدة', 'جولتا HMAC', '{n} جولات HMAC', '{n} جولة HMAC'),
   });
 })();

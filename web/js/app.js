@@ -1833,10 +1833,16 @@
     state.options = defaultOptions(algo);
     Object.assign(state.options, use.options || {});
     state.demo = { algo: algoId, use };
-    state.ownScenario = false;
-    state.scenario = null;
-    state.scenarioVersion++;
-    loadGraph(use.graph);
+    if (use.graph) {
+      state.ownScenario = false;
+      state.scenario = null;
+      state.scenarioVersion++;
+      loadGraph(use.graph);
+    } else {
+      // An algorithm with its own canvas: the user's graph stays as it is.
+      clearTrace();
+      showError('');
+    }
     if (location.hash === '#uses') history.pushState(null, '', location.pathname + location.search);
     showView('simulator');
     runSimulation();

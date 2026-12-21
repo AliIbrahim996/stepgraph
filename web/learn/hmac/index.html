@@ -253,7 +253,7 @@
       <script src="../../js/lesson.js?v=cf07d48230" defer></script>
       <div class="ctas">
         <a class="button primary" href="../../app.html?algo=hmac">Run HMAC in the simulator →</a>
-
+        <a class="button" href="../../app.html#uses">See it solve real problems</a>
       </div>
       <dl class="facts">
         <div><dt>Complexity</dt><dd>O(n) time: two SHA-256 passes</dd></div>
@@ -291,7 +291,10 @@ tag ← SHA-256((K ⊕ opad) || inner)</code></pre>
           <li>Checking messages inside TLS and VPN protocols.</li>
           <li>Building other tools, such as PBKDF2 for password hashing and HKDF for deriving keys.</li>
       </ul>
-
+      <p>Interactive demos in Stepgraph:</p>
+      <ul>
+          <li><a href="../../app.html?demo=hmac.payment">Is this payment message real?</a>: A payment service tells a shop “order 42 is paid”. How does the shop know the message is real?</li>
+      </ul>
 
       <h2>Frequently asked questions</h2>
       <div class="faq">
