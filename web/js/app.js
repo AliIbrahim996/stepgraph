@@ -578,6 +578,19 @@
         target: -1,
       };
     }
+    if (!state.trace && state.algo.layout === 'numbers') {
+      // The rows the core will fill in, with the numbers typed so far.
+      const typed = { p: state.options.p, q: state.options.q, m: state.options.message };
+      return {
+        key: 'numbers-preview',
+        editable: false,
+        layout: 'numbers',
+        nodes: NUMBER_ROWS.map((name, i) => ({ label: name, x: 0, y: i, state: 'idle', sub: typed[name] ? `${name} = ${typed[name]}` : '?' })),
+        edges: [],
+        source: -1,
+        target: -1,
+      };
+    }
     if (!state.trace && !state.algo.usesGraph) {
       // An empty board of the chosen size until the puzzle is run.
       const n = Number(state.options.size) || 8;
@@ -1245,7 +1258,64 @@
     });
   }
 
+  // ---- Numbers scene (RSA): one row per named value, its equation or value beside the name
+
+  const NUMBER_ROWS = ['p', 'q', 'n', 'φ(n)', 'e', 'd', 'm', 'c', 'decrypted']; // as in core/src/algorithms/Rsa.cpp
+  // Words beside a row, so its state is never shown by colour alone.
+  const NUMBER_TAGS = { frontier: t('used here'), current: t('working'), path: t('result'), cycle: t('leak') };
+
+  function buildNumbers(picture) {
+    svg.textContent = '';
+    const rows = Math.max(1, ...picture.nodes.map(n => n.y + 1));
+    const height = Math.min(52, Math.floor((HEIGHT - 32) / rows));
+    const left = 28, nameWidth = 128, width = WIDTH - left * 2;
+    const top = (HEIGHT - height * rows) / 2;
+    const layer = svgEl('g', { class: 'numbers' }, svg);
+    scene.layers = { numbers: layer };
+    scene.squares = picture.nodes.map(node => {
+      const y = top + node.y * height;
+      const g = svgEl('g', {}, layer);
+      const title = svgEl('title', {}, g);
+      svgEl('rect', { x: left, y: y + 3, width, height: height - 6, rx: 8 }, g);
+      svgEl('text', { class: 'rowName', x: left + 16, y: y + height / 2 }, g).textContent = node.label;
+      const piece = svgEl('g', { class: 'piece' }, g);
+      const text = svgEl('text', { class: 'rowValue', x: left + nameWidth, y: y + height / 2 }, piece);
+      const tag = svgEl('text', { class: 'rowTag', x: left + width - 14, y: y + height / 2 }, g);
+      return { g, title, piece, text, tag, size: Math.round(Math.min(24, height * 0.46)), room: width - nameWidth - 90 };
+    });
+  }
+
+  function updateNumbers(picture) {
+    picture.nodes.forEach((node, i) => {
+      const row = scene.squares[i];
+      if (!row) return;
+      const value = node.sub || '';
+      row.g.setAttribute('class', `cell n-${node.state}`);
+      row.title.textContent = `${node.label}: ${value}`;
+      if (row.text.textContent !== value) {
+        row.text.textContent = value;
+        // Long values (a word's codes, a big equation) shrink to fit the row.
+        row.text.setAttribute('font-size', Math.max(10, Math.min(row.size, Math.floor(row.room / (0.62 * Math.max(1, value.length))))));
+      }
+      row.tag.textContent = NUMBER_TAGS[node.state] || '';
+    });
+  }
+
+  function animateNumbers(before, after) {
+    const time = motionTime();
+    after.nodes.forEach((node, i) => {
+      const was = before.nodes[i];
+      const row = scene.squares[i];
+      if (!was || !row || was.sub === node.sub) return;
+      row.piece.animate([
+        { transform: 'translateX(-12px)', opacity: 0 },
+        { transform: 'none', opacity: 1 },
+      ], { duration: Math.max(220, time * 0.7), easing: 'cubic-bezier(.3,.9,.4,1)' });
+    });
+  }
+
   const LAYOUTS = {
+    numbers: { build: buildNumbers, update: updateNumbers, animate: animateNumbers },
     graph: { build: buildGraph, update: updateGraph, animate: animateGraph },
     board: { build: buildBoard, update: updateBoard, animate: animateBoard },
     strip: { build: buildStrip, update: updateStrip, animate: animateStrip },
@@ -1284,7 +1354,7 @@
     const local = table => Object.fromEntries(Object.entries(table || {}).map(([state, text]) => [state, I18N.coreWord(text)]));
     const words = { node: local(own.node), edge: local(own.edge) };
     const board = trace.views.some(view => view.layout === 'board');
-    const strip = trace.views.some(view => view.layout === 'strip');
+    const strip = trace.views.some(view => view.layout === 'strip' || view.layout === 'numbers');
     let html = '';
     for (const [name, text] of Object.entries(NODE_LEGEND)) {
       if (!nodeStates.has(name)) continue;
@@ -1507,7 +1577,8 @@
       button.disabled = tracing || !algo.usesGraph;
     }
     $('edit').hidden = !tracing;
-    $('hint').textContent = algo.layout === 'strip' ? (tracing ? t('Go back to editing to change the message.') : t('Type a message, pick the options and press “Run simulation”.'))
+    $('hint').textContent = algo.layout === 'numbers' ? (tracing ? t('Go back to editing to change the numbers.') : t('Type the primes and the message, pick the options and press “Run simulation”.'))
+      : algo.layout === 'strip' ? (tracing ? t('Go back to editing to change the message.') : t('Type a message, pick the options and press “Run simulation”.'))
       : !algo.usesGraph ? (tracing ? t('Go back to choose another board size.') : t('This puzzle has its own board. Choose a size and press “Run simulation”.'))
       : tracing ? t('Simulation running. Go back to editing to change the graph.')
       : HINTS[state.tool] + (algo.usesWeights ? ' ' + t('Click an edge to change its {weight}.', { weight: algo.weightName }) : '');

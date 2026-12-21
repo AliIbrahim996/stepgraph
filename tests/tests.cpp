@@ -13,6 +13,7 @@
 #include <vector>
 
 #include "stepgraph/Algorithms.h"
+#include "stepgraph/NumberTheory.h"
 
 using namespace stepgraph;
 
@@ -487,6 +488,120 @@ namespace
 		expect("password hashing preserves UTF-8 input", validate(request), "");
 	}
 
+	void testRsa()
+	{
+		// The shared helpers.
+		expect("modPow exponent 0 is 1", std::to_string(modPow(7, 0, 13)), "1");
+		expect("modPow mod 1 is 0", std::to_string(modPow(7, 5, 1)), "0");
+		expect("modPow textbook", std::to_string(modPow(65, 17, 3233)), "2790");
+		const ExtendedGcd euclid = extendedGcd(17, 3120);
+		expect("extended gcd", std::to_string(euclid.gcd) + " " + std::to_string(17 * euclid.x + 3120 * euclid.y), "1 1");
+		expect("negative inverse is normalised", std::to_string(modInverse(17, 3120)), "2753");
+		expect("no inverse when gcd is not 1", std::to_string(modInverse(6, 3120)), "-1");
+		expect("primes", std::string(isPrime(2) ? "y" : "n") + (isPrime(61) ? "y" : "n") + (isPrime(1) ? "y" : "n") + (isPrime(91) ? "y" : "n")
+			+ (isPrime(46337) ? "y" : "n"), "yynny");
+
+		// The textbook example: p = 61, q = 53, e = 17, m = 65.
+		Request request;
+		request.algorithm = "rsa";
+		request.mode = "number";
+		request.rsaP = "61";
+		request.rsaQ = "53";
+		request.exponent = "17";
+		request.message = "65";
+		expect("RSA textbook validates", validate(request), "");
+		Tracer textbook;
+		runRsa(request, textbook);
+		expect("RSA n", textbook.result("n"), "3233");
+		expect("RSA phi", textbook.result("phi"), "3120");
+		expect("RSA d", textbook.result("d"), "2753");
+		expect("RSA c", textbook.result("c"), "2790");
+		expect("RSA decrypts", textbook.result("decrypted"), "65");
+		checks++;
+		if (textbook.stepCount() < 15 || textbook.stepCount() > 80)
+		{
+			failures++;
+			std::printf("FAIL  RSA textbook run has %zu steps, expected 15-80\n", textbook.stepCount());
+		}
+		const std::string json = textbook.toJson("rsa");
+		checks++;
+		if (json.find("\"layout\":\"numbers\"") == std::string::npos || json.find("teaching implementation") == std::string::npos)
+		{
+			failures++;
+			std::printf("FAIL  RSA run misses the numbers layout or the teaching note\n");
+		}
+
+		// Automatic e: 65537 is too big for phi = 3120, so the first small one that fits (3 shares a factor, 5 too, 17 works).
+		request.exponent = "auto";
+		Tracer automatic;
+		runRsa(request, automatic);
+		expect("RSA automatic e", automatic.result("e"), "17");
+		request.rsaP = "46337";
+		request.rsaQ = "46327";
+		request.message = "2146654000";
+		expect("RSA largest primes validate", validate(request), "");
+		Tracer big;
+		runRsa(request, big);
+		expect("RSA big e is 65537", big.result("e"), "65537");
+		expect("RSA big round trip", big.result("decrypted"), "2146654000");
+		checks++;
+		if (big.stepCount() > 300)
+		{
+			failures++;
+			std::printf("FAIL  RSA largest run has %zu steps, expected at most 300\n", big.stepCount());
+		}
+
+		// A word, letter by letter: the two Ls give the same ciphertext.
+		request.rsaP = "61";
+		request.rsaQ = "53";
+		request.exponent = "17";
+		request.mode = "word";
+		request.message = "HELLO";
+		expect("RSA word validates", validate(request), "");
+		Tracer word;
+		runRsa(request, word);
+		expect("RSA word round trip", word.result("decrypted"), "HELLO");
+		expect("RSA word codes", word.result("c"), std::to_string(modPow('H', 17, 3233)) + " " + std::to_string(modPow('E', 17, 3233)) + " "
+			+ std::to_string(modPow('L', 17, 3233)) + " " + std::to_string(modPow('L', 17, 3233)) + " " + std::to_string(modPow('O', 17, 3233)));
+		request.message = "\xD8\xB3\xD9\x84\xD8\xA7\xD9\x85"; // سلام: code points up to 1605, below n = 3233
+		expect("RSA Arabic word validates", validate(request), "");
+		Tracer arabic;
+		runRsa(request, arabic);
+		expect("RSA Arabic word round trip", arabic.result("decrypted"), request.message);
+
+		// Every problem gets a friendly message.
+		const auto problem = [&](const std::string& p, const std::string& q, const std::string& e, const std::string& mode, const std::string& m)
+		{
+			Request r;
+			r.algorithm = "rsa";
+			r.rsaP = p; r.rsaQ = q; r.exponent = e; r.mode = mode; r.message = m;
+			return validate(r);
+		};
+		const auto fails = [&](const std::string& name, const std::string& message, const std::string& part)
+		{
+			checks++;
+			if (message.find(part) == std::string::npos)
+			{
+				failures++;
+				std::printf("FAIL  RSA %s: got \"%s\"\n", name.c_str(), message.c_str());
+			}
+		};
+		fails("p not prime", problem("51", "53", "auto", "number", "65"), "not prime");
+		fails("p = q", problem("61", "61", "auto", "number", "65"), "different");
+		fails("p not a number", problem("6x", "53", "auto", "number", "65"), "whole number");
+		fails("p empty", problem("", "53", "auto", "number", "65"), "whole number");
+		fails("p too big", problem("46349", "53", "auto", "number", "65"), "46340");
+		fails("m too big", problem("61", "53", "auto", "number", "3233"), "smaller than n");
+		fails("m not a number", problem("61", "53", "auto", "number", "abc"), "whole number");
+		fails("e not coprime", problem("61", "53", "3", "number", "65"), "factor");
+		fails("e too big", problem("61", "53", "65537", "number", "65"), "smaller than");
+		fails("tiny primes", problem("2", "3", "auto", "number", "1"), "too small");
+		fails("word too long", problem("61", "53", "17", "word", "ABCDEFGHI"), "at most 8");
+		fails("word empty", problem("61", "53", "17", "word", ""), "word");
+		fails("letter code too big", problem("5", "7", "auto", "word", "A"), "bigger primes");
+		fails("bad mode", problem("61", "53", "17", "other", "65"), "number or a word");
+	}
+
 	void testHmac()
 	{
 		Request request;
@@ -695,7 +810,7 @@ namespace
 			const std::string extra = algorithm == "maxflow" || algorithm == "vdp" ? "strategy dfs\n" : "";
 			expect("200-vertex chain (" + algorithm + ")", isError(runFromText("algorithm " + algorithm + "\n" + extra + chain)), "ok");
 		}
-		expect("catalog size", std::to_string(catalog().size()), "16");
+		expect("catalog size", std::to_string(catalog().size()), "17");
 		Request emptyHash;
 		emptyHash.algorithm = "sha256";
 		emptyHash.mode = "hash";
@@ -752,6 +867,7 @@ int main()
 	testSha256();
 	testPasswordHashing();
 	testHmac();
+	testRsa();
 	testTravellingSalesman();
 	testRequests();
 	std::printf("%d checks, %d failed\n", checks, failures);

@@ -95,6 +95,12 @@
     'Custom': 'مخصص',
     'From the demo': 'من العرض',
     'Your saved scenario is in Example → My saved scenario.': 'السيناريو المحفوظ لديك موجود في: مثال ← السيناريو المحفوظ لدي.',
+    'used here': 'مستخدَم',
+    'working': 'قيد الحساب',
+    'result': 'النتيجة',
+    'leak': 'تسريب',
+    'Go back to editing to change the numbers.': 'عد إلى التحرير لتغيير الأعداد.',
+    'Type the primes and the message, pick the options and press “Run simulation”.': 'اكتب العددين الأوليين والرسالة، واختر الخيارات، ثم اضغط «شغّل المحاكاة».',
 
     // ---- Landing page animation (landing.js)
     'Home': 'منزل',
@@ -279,6 +285,13 @@
     'Message (max 100 UTF-8 bytes)': 'الرسالة (100 بايت UTF-8 كحد أقصى)',
     'Message received (max 100 UTF-8 bytes)': 'الرسالة المستلمة (100 بايت UTF-8 كحد أقصى)',
     'Receiver\'s key (max 80 UTF-8 bytes)': 'مفتاح المستقبِل (80 بايت UTF-8 كحد أقصى)',
+    'Encrypt and decrypt a number': 'شفّر عددًا وفك تشفيره',
+    'Encrypt a word letter by letter': 'شفّر كلمة حرفًا حرفًا',
+    'Public exponent e': 'الأس العام e',
+    'Automatic (65537 if it fits)': 'تلقائي (65537 إن ناسب)',
+    'Prime p (2 to 46340)': 'العدد الأولي p (من 2 إلى 46340)',
+    'Prime q (2 to 46340)': 'العدد الأولي q (من 2 إلى 46340)',
+    'Message: a number below n, or a short word': 'الرسالة: عدد أصغر من n، أو كلمة قصيرة',
   };
 
   const catalog = {
@@ -312,6 +325,8 @@
       description: 'شاهد كيف يحشو SHA-256 الرسالة، ويوسّع كلماتها، ويمزجها في بصمة طولها 256 بتًا. تطبيق تعليمي للتعلّم، لا لحماية بيانات حقيقية.' },
     'password-hashing': { name: 'تجزئة كلمات المرور', complexity: 'عمل تجزئة O(الحسابات × التكرارات)',
       description: 'شاهد لماذا يسهل تخمين تجزئات كلمات المرور البسيطة، وكيف يهزم الملح الفريد جداول البحث، وكيف يجعل PBKDF2-HMAC-SHA-256 كل تخمين يتطلب عملًا أكثر. هذا التطبيق التعليمي ليس لحماية بيانات حقيقية.' },
+    rsa: { name: 'تشفير RSA', complexity: 'O(log e) عملية ضرب للتشفير، وO(log d) لفك التشفير',
+      description: 'اختر عددين أوليين واضربهما لتحصل على n، وجد e وd بخوارزمية إقليدس الموسّعة، ثم شفّر وفك التشفير بالتربيع والضرب. يستطيع أي شخص التشفير بالمفتاح العام (n, e)، ولا يفك التشفير إلا d. ومع أعداد أولية صغيرة يتسع كل عدد على الشاشة. تطبيق تعليمي، وليس أبدًا وسيلة لحماية بيانات حقيقية.' },
     hmac: { name: 'HMAC (مصادقة الرسائل)', complexity: 'زمن O(n): تمريرتان من SHA-256',
       description: 'شاهد كيف يمزج HMAC-SHA-256 مفتاحًا مشتركًا في تجزئتين ليصنع وسمًا، وكيف يتحقق المستقبِل منه. والرسالة المعدّلة أو المفتاح الخاطئ يعطيان وسمًا مختلفًا. تطبيق تعليمي، لا لحماية بيانات حقيقية.' },
   };
@@ -356,6 +371,9 @@
     'No road back to the start': 'لا طريق للعودة إلى البداية',
     'Road being tried / swapped in': 'طريق قيد التجربة / أُدخل في الجولة',
     'Road being tried': 'طريق قيد التجربة',
+    'Value used in this step': 'قيمة مستخدمة في هذه الخطوة',
+    'Value being worked out': 'قيمة قيد الحساب',
+    'Known value': 'قيمة معروفة',
   };
 
   window.STEPGRAPH_AR = { ui, catalog, legend };

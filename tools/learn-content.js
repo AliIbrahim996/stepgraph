@@ -368,6 +368,38 @@ module.exports = {
     ],
     related: ['xor', 'vigenere'],
   },
+  rsa: {
+    slug: 'rsa-encryption',
+    title: 'RSA encryption explained step by step, with small primes',
+    short: 'RSA',
+    meta: 'See RSA with small primes: n and \u03c6(n) from two primes, d from the extended Euclidean algorithm, and encryption and decryption by square and multiply.',
+    answer: 'RSA is a public-key cipher: anyone can encrypt with the public key (n, e), but only the private key d can decrypt. You pick two primes p and q, multiply them into n, compute \u03c6(n) = (p \u2212 1)(q \u2212 1), choose e that shares no factor with \u03c6(n), and find d with e \u00d7 d leaving remainder 1 when divided by \u03c6(n). Encryption is c = m^e mod n and decryption is m = c^d mod n. It is safe only while n is too big to split back into p and q. This Stepgraph page uses tiny primes for learning; it is a teaching implementation, not for protecting real data.',
+    when: [
+      'Learning how a public key can lock something that only a private key can open.',
+      'Seeing the extended Euclidean algorithm and modular inverses do real work.',
+      'Understanding why textbook RSA without padding leaks patterns.',
+    ],
+    steps: [
+      'Pick two different primes p and q and multiply them: n = p \u00d7 q. n is public.',
+      'Compute \u03c6(n) = (p \u2212 1)(q \u2212 1). Only someone who knows p and q can do this quickly.',
+      'Choose a public exponent e that shares no factor with \u03c6(n): 65537 when it fits, otherwise a small one such as 17.',
+      'Find d, the inverse of e mod \u03c6(n), with the extended Euclidean algorithm. The private key is d.',
+      'Encrypt a number m smaller than n: c = m^e mod n, by square and multiply, one bit of e at a time.',
+      'Decrypt: m = c^d mod n, the same way. It works because e \u00d7 d leaves remainder 1 when divided by \u03c6(n).',
+    ],
+    uses: [
+      'Exchanging keys and signing in older TLS (HTTPS) setups and in many certificates.',
+      'Digital signatures on software updates, documents and email (S/MIME, PGP).',
+      'SSH keys and smart cards that hold an RSA key pair.',
+      'Teaching modular arithmetic, primes and modular inverses.',
+    ],
+    faq: [
+      ['Why is RSA hard to break?', 'Finding d needs \u03c6(n), and finding \u03c6(n) needs p and q. With primes hundreds of digits long, no known method can split n back into p and q in any reasonable time. With the small primes on this page you could factor n in your head, which is why it is only for learning.'],
+      ['Why not encrypt a word letter by letter?', 'Then the same letter always gives the same ciphertext, so an eavesdropper sees repeated letters and can guess the text without any key. Real RSA adds random padding (OAEP) before encrypting, so the same message never encrypts the same way twice.'],
+      ['Why is e often 65537?', '65537 is prime and in binary is 1 followed by fifteen 0s and a 1, so square and multiply needs only 17 squarings and 2 multiplications. It is large enough to avoid the weaknesses of very small exponents such as 3.'],
+    ],
+    related: ['xor', 'hmac'],
+  },
   hmac: {
     slug: 'hmac',
     title: 'HMAC: how a shared key authenticates a message, step by step',

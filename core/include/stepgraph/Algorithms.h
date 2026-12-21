@@ -61,6 +61,11 @@ namespace stepgraph
 		std::string pad{ "pad" };
 		int seed{ 42 };
 		int cribAt{ 0 };
+		//! RSA: the primes p and q as typed (checked in validate()), and the public exponent
+		//! ("auto" or a number from the drop-down).
+		std::string rsaP;
+		std::string rsaQ;
+		std::string exponent{ "auto" };
 	};
 
 	//! Whether an algorithm needs a source or target vertex.
@@ -264,6 +269,12 @@ namespace stepgraph
 	void runHmac(const Request& request, Tracer& tracer);
 	//! Plain hashes, salted hashes, PBKDF2 stretching and login verification.
 	void runPasswordHashing(const Request& request, Tracer& tracer);
+	//! RSA with small primes: key generation, d by the extended Euclidean algorithm, and
+	//! encryption and decryption by square and multiply (mode "number"), or a word encrypted
+	//! letter by letter (mode "word"). Results: "n", "phi", "e", "d", "c", "decrypted".
+	void runRsa(const Request& request, Tracer& tracer);
+	//! @returns "" when the RSA inputs can be run, otherwise a message for the user.
+	std::string rsaProblem(const Request& request);
 
 	//! @param[in] text UTF-8 text.
 	//! @returns the number of characters (code points) in it.

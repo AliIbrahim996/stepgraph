@@ -53,6 +53,15 @@ same word. Add a term here before using a new one. Digits stay 0-9 everywhere.
 | real-world uses | تطبيقات واقعية | |
 | demo | عرض توضيحي | |
 | scenario | سيناريو | |
+| public key / private key | المفتاح العام / المفتاح الخاص | |
+| prime (number) | عدد أولي | |
+| exponent | الأس | |
+| modular inverse | المعكوس الضربي بالمقياس | |
+| mod n | بالمقياس n | formulas such as c = m^e mod n stay in Latin letters |
+| extended Euclidean algorithm | خوارزمية إقليدس الموسّعة | |
+| square and multiply | التربيع والضرب | |
+| padding (OAEP) | الحشو (OAEP) | |
+| factor (verb) | يحلّل إلى عوامل | |
 
 Kept in English on Arabic pages: vertex labels on the canvas (Port, J1, Ann, ...), the step
 messages, panels and pseudocode the C++ core writes, code, hex and hashes, and the names

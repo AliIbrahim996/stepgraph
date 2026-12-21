@@ -82,7 +82,7 @@ const UI_EN = {
   pseudocode: 'Pseudocode', pseudocodeNote: name => `This is the exact pseudocode the simulator highlights, line by line, while ${name} runs.`,
   demosIntro: 'Interactive demos in Stepgraph:', faq: 'Frequently asked questions', related: 'Related algorithms',
   learnTitle: 'Learn algorithms visually: BFS, DFS, Dijkstra, A*, max flow, password hashing and more',
-  learnDescription: n => `${n} algorithms explained with step-by-step visualizations, pseudocode, complexity, real-world uses and FAQs: BFS, DFS, cycle detection, Dijkstra, A*, greedy search, max flow, disjoint paths, N-queens, TSP, the Caesar and Vigenère ciphers, and password hashing.`,
+  learnDescription: n => `${n} algorithms explained with step-by-step visualizations, pseudocode, complexity, real-world uses and FAQs: BFS, DFS, cycle detection, Dijkstra, A*, greedy search, max flow, disjoint paths, N-queens, TSP, the Caesar and Vigenère ciphers, RSA, and password hashing.`,
   learnHeading: 'Graph algorithms, <span class="mark">explained</span> and visualized.',
   learnLead: 'Each page answers what the algorithm does, when to use it and how it works step by step, with the pseudocode the simulator runs, its complexity, real-world uses and common questions.',
   runIt: 'Run it →', howItWorks: 'How it works',
@@ -624,7 +624,7 @@ function untranslated(html) {
   }
   const bad = [];
   // Three Latin letters in a row are English, except the names of the algorithms themselves.
-  const NAMES = /\b(?:SHA-256|HMAC|PBKDF2|ipad|opad)\b/g;
+  const NAMES = /\b(?:SHA-256|HMAC|PBKDF2|RSA|OAEP|ipad|opad)\b/g;
   const latin = s => /[A-Za-z]{3,}/.test(s.replace(NAMES, '')) && !/[\u0600-\u06FF]/.test(s);
   for (const m of text.matchAll(/>([^<>]+)</g)) if (latin(m[1].trim())) bad.push(m[1].trim());
   for (const m of text.matchAll(/\s(?:aria-label|title|placeholder|alt)="([^"]*)"/g)) if (latin(m[1])) bad.push(m[1]);

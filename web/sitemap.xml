@@ -190,4 +190,14 @@
     <xhtml:link rel="alternate" hreflang="ar" href="https://aliibrahim996.github.io/stepgraph/ar/learn/hmac/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://aliibrahim996.github.io/stepgraph/learn/hmac/"/>
   </url>
+  <url><loc>https://aliibrahim996.github.io/stepgraph/learn/rsa-encryption/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://aliibrahim996.github.io/stepgraph/learn/rsa-encryption/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://aliibrahim996.github.io/stepgraph/ar/learn/rsa-encryption/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://aliibrahim996.github.io/stepgraph/learn/rsa-encryption/"/>
+  </url>
+  <url><loc>https://aliibrahim996.github.io/stepgraph/ar/learn/rsa-encryption/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://aliibrahim996.github.io/stepgraph/learn/rsa-encryption/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://aliibrahim996.github.io/stepgraph/ar/learn/rsa-encryption/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://aliibrahim996.github.io/stepgraph/learn/rsa-encryption/"/>
+  </url>
 </urlset>

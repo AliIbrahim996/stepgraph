@@ -15,7 +15,7 @@ const course = [
   { chapter: 'Shortest paths', ids: ['dijkstra', 'astar', 'greedy'] },
   { chapter: 'Flow and paths', ids: ['maxflow', 'vdp'] },
   { chapter: 'Puzzles', ids: ['queens', 'tsp'] },
-  { chapter: 'Ciphers', ids: ['caesar', 'vigenere', 'xor'] },
+  { chapter: 'Ciphers', ids: ['caesar', 'vigenere', 'xor', 'rsa'] },
   { chapter: 'Hashing', ids: ['sha256', 'hmac', 'password-hashing'] },
 ];
 
@@ -457,6 +457,46 @@ const lessons = {
     ],
   },
 
+  rsa: {
+    example: { algo: 'rsa', options: { mode: 'number', exponent: 'auto', p: '61', q: '53', message: '65' } },
+    steps: [
+      {
+        label: 'The idea', tag: 'Concept', from: 0, to: 0, focus: {},
+        title: 'A lock anyone can close',
+        text: 'RSA gives everyone a public key to lock a message, but only the private key opens it. With small primes every number fits on screen.',
+      },
+      {
+        label: 'Primes', tag: 'Watch', from: 0, to: 2, focus: { labels: ['p', 'q', 'n'] },
+        title: 'Two primes make n',
+        text: 'p = 61 and q = 53 are prime. Their product n = 3233 is public. Splitting n back into p and q is what an attacker would need to do.',
+      },
+      {
+        label: '\u03c6(n) and e', tag: 'Watch', from: 3, to: 4, focus: { labels: ['\u03c6(n)', 'e'] },
+        title: 'The secret count and the public exponent',
+        text: '\u03c6(n) = 60 \u00d7 52 = 3120 needs p and q. 65537 is too big here, so e = 17, which shares no factor with 3120. The public key is (3233, 17).',
+      },
+      {
+        label: 'Find d', tag: 'Watch', from: 5, to: 10, focus: { labels: ['e', '\u03c6(n)', 'd'] },
+        title: 'd undoes e',
+        text: 'The extended Euclidean algorithm divides 3120 by 17, then by each remainder, until the remainder is 1. The t it tracks is \u2212367, and adding 3120 gives d = 2753.',
+      },
+      {
+        label: 'Encrypt', tag: 'Watch', from: 11, to: 17, focus: { labels: ['m', 'e', 'c'] },
+        title: 'Square and multiply',
+        text: 'e = 17 is 10001 in binary. For each bit, square the running value; for a 1 bit, also multiply by m. Five rounds turn m = 65 into c = 2790.',
+      },
+      {
+        label: 'Decrypt', tag: 'Watch', from: 18, to: 30, focus: { labels: ['c', 'd', 'decrypted'] },
+        title: 'The private key opens it',
+        text: 'd = 2753 has 12 bits, so decrypting takes 12 rounds of the same squaring and multiplying, this time mod 3233 with c.',
+      },
+      {
+        label: 'Recap', tag: 'Recap', from: 'end', to: 'end', focus: {},
+        title: 'Back to 65',
+        text: 'c^d mod n gives 65 again, because e \u00d7 d leaves remainder 1 mod \u03c6(n). Real RSA uses primes hundreds of digits long and random padding; this is only for learning.',
+      },
+    ],
+  },
   hmac: {
     example: { algo: 'hmac', options: { mode: 'tag', key: 'Jefe', message: 'what do ya want for nothing?' } },
     steps: [
