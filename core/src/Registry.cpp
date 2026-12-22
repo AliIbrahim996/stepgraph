@@ -76,6 +76,8 @@ namespace stepgraph
 			{ "auto", "Automatic (65537 if it fits)" }, { "3", "3" }, { "5", "5" }, { "17", "17" }, { "257", "257" }, { "65537", "65537" } } };
 		const Option dhModeOption{ "mode", "Mode", {
 			{ "exchange", "Key exchange, Eve listens" }, { "mitm", "Man in the middle, Eve swaps messages" } } };
+		const Option signatureModeOption{ "mode", "Mode", {
+			{ "sign", "Sign and verify" }, { "tamper", "Eve changes the message" }, { "forge", "Eve forges a signature" } } };
 		const Option shaRoundsOption{ "rounds", "Round detail", {
 			{ "grouped", "Group rounds 4–63 in eights" }, { "every", "Show every round" } } };
 		Option xorCribOffsetOption()
@@ -259,7 +261,17 @@ namespace stepgraph
 					  { "g", "Public base g (2 to p - 1)", "5", 5, {} },
 					  { "a", "Alice's secret a (2 to p - 2)", "6", 5, {} },
 					  { "b", "Bob's secret b (2 to p - 2)", "15", 5, {} },
-					  shownInModes({ "e", "Eve's secret e (2 to p - 2)", "13", 5, {} }, { "mitm" }) }, "pipeline") };
+					  shownInModes({ "e", "Eve's secret e (2 to p - 2)", "13", 5, {} }, { "mitm" }) }, "pipeline"),
+				numberAlgorithm({ "signatures", "Digital signatures", "Security",
+					"Alice hashes a message and turns the hash into a signature with her private key. Anyone can check it with her public key: if the "
+					"message changes, or someone else signs it, the check fails. A teaching implementation with tiny keys, never a way to protect real data.",
+					"One hash and O(log d) multiplications to sign, O(log e) to verify", Need::No, Need::No, false, "",
+					{ signatureModeOption }, &runSignatures },
+					{ { "message", "Message (max 32 characters)", "Pay Bob 10 euros", 32, { { "forge", "Pay Eve 90 euros" } } },
+					  shownInModes({ "message2", "Message Bob receives (max 32 characters)", "Pay Bob 90 euros", 32, {} }, { "tamper" }),
+					  shownInModes({ "e", "Eve's guess for d", "1234", 10, {} }, { "forge" }),
+					  { "p", "Prime p (2 to 46340)", "61", 5, {} },
+					  { "q", "Prime q (2 to 46340)", "53", 5, {} } }, "pipeline") };
 		}
 
 		const char* needName(Need need)
@@ -507,6 +519,11 @@ namespace stepgraph
 			if (info->id == "diffie-hellman")
 			{
 				const std::string problem = diffieHellmanProblem(request);
+				if (!problem.empty()) return problem;
+			}
+			if (info->id == "signatures")
+			{
+				const std::string problem = signatureProblem(request);
 				if (!problem.empty()) return problem;
 			}
 			if (info->id == "hmac")

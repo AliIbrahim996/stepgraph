@@ -32,6 +32,7 @@ const EXPECTED = {
   'password-hashing': { breach: { verified: false, says: ['The guess was wrong', '4 rounds of HMAC'] } },
   hmac: { payment: { verified: false, says: ['rejects the message', '32 of the 32 bytes'] } },
   rsa: { bank: { says: ['sees only 2183', 'reads 1234', 'n = 3233'] } },
+  signatures: { update: { valid: false, says: ['refuses the update'] } },
   'diffie-hellman': { chat: { says: ['saw 55 and 47', 'reached the key 82'] } },
   astar: {
     gps: { cost: 12, expanded: 5, dijkstraExpanded: 15, says: ['Home → Lib → Univ → Work', '12 km', 'saved 67%', 'straight-line distance never overestimates'] },
@@ -69,6 +70,9 @@ function deleteNode(graph, label, ends) {
 
 // Demos as the user changes them, following a "Try this" or poking at the explanation.
 const VARIANTS = [
+  { algorithm: 'signatures', use: 'update', options: { mode: 'sign' }, expect: { valid: true }, says: ['installs the update'] },
+  { algorithm: 'signatures', use: 'update', options: { message2: 'Update 5.2 from Alice' }, expect: { valid: true }, says: ['installs the update'], lacks: ['fooled'] },
+  { algorithm: 'signatures', use: 'update', options: { mode: 'forge', e: '2753' }, expect: { valid: true }, says: ['The phone is fooled'] },
   { algorithm: 'bfs', use: 'friends', edit: (g, ends) => { ends.target = -1; }, expect: { target: '' }, says: ['11 of the 11 people'], lacks: ['No chain'] },
   { algorithm: 'dfs', use: 'garbage', edit: (g, ends) => { ends.target = 3; }, expect: { target: 'Menu' }, says: ['stops as soon as it finds it'], lacks: ['safe to free'] },
   { algorithm: 'dijkstra', use: 'ambulance', edit: (g, ends) => { ends.target = -1; }, expect: {}, says: ['Choose a target'], lacks: ['No open street'] },

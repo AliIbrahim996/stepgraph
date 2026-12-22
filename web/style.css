@@ -704,6 +704,8 @@ kbd { font: 12px var(--font-mono); border: 1px solid var(--border); border-radiu
 .pipeline .cellName { fill: var(--muted); font: 600 13px var(--font-mono); dominant-baseline: central; }
 .pipeline .cellTag { fill: var(--text); font: 700 12px var(--font-mono); text-anchor: end; dominant-baseline: central; text-transform: uppercase; }
 .pipeline .message { pointer-events: none; }
+.cell.n-cutside rect { fill: color-mix(in srgb, var(--cycle) 30%, var(--sq-light)); stroke: var(--cycle); stroke-width: 2.5; }
+.cell.n-cutside .piece text { fill: var(--text); }
 .pipeline .message rect { fill: var(--current); stroke: var(--text); stroke-width: 1.5; }
 .pipeline .message text { fill: #121317; font: 700 17px var(--font-mono); text-anchor: middle; dominant-baseline: central; }
 .frame { fill: none; stroke: var(--border-strong); stroke-width: 1.5; }

@@ -202,7 +202,7 @@
 
 @media (max-width: 640px) {
   .lessonBar { flex-wrap: wrap; }
-  .lessonBar h2 { order: 3; flex-basis: 100%; }
+  .learnPage .lessonBar h2 { order: 3; flex: 1 0 100%; }
   .lessonNav { flex-wrap: wrap; }
   .learnPage .lessonPills { order: -1; flex-basis: 100%; }
   .lessonNav .button { flex: 1; }

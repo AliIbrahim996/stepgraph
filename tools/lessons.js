@@ -16,7 +16,7 @@ const course = [
   { chapter: 'Flow and paths', ids: ['maxflow', 'vdp'] },
   { chapter: 'Puzzles', ids: ['queens', 'tsp'] },
   { chapter: 'Ciphers', ids: ['caesar', 'vigenere', 'xor'] },
-  { chapter: 'Public keys', ids: ['rsa', 'diffie-hellman'] },
+  { chapter: 'Public keys', ids: ['rsa', 'diffie-hellman', 'signatures'] },
   { chapter: 'Hashing', ids: ['sha256', 'hmac', 'password-hashing'] },
 ];
 
@@ -530,6 +530,41 @@ const lessons = {
         label: 'Recap', tag: 'Recap', from: 'end', to: 'end', focus: {},
         title: 'What Eve is missing',
         text: 'Eve has p, g, A and B, but no secret. With a huge prime she cannot find one. If she can swap messages, though, she can fool both sides: run the man-in-the-middle mode in the simulator to see it.',
+      },
+    ],
+  },
+  signatures: {
+    example: { algo: 'signatures', options: { mode: 'tamper', message: 'Pay Bob 10 euros', message2: 'Pay Bob 90 euros', p: '61', q: '53' } },
+    steps: [
+      {
+        label: 'Two keys', tag: 'Concept', from: 0, to: 2, focus: {},
+        title: 'One key signs, the other checks',
+        text: 'Alice keeps the private key d = 2753 and publishes n = 3233 and e = 17. She wants Bob to be sure that "Pay Bob 10 euros" comes from her.',
+      },
+      {
+        label: 'Hash', tag: 'Watch', from: 3, to: 4, focus: { labels: ['Message', "Alice's hash"] },
+        title: 'A fingerprint of the message',
+        text: 'SHA-256 turns the message into 256 bits. The demo key is tiny, so the fingerprint is shrunk to its remainder mod 3233, which is 280.',
+      },
+      {
+        label: 'Sign', tag: 'Watch', from: 5, to: 17, focus: { labels: ['Signature', "Alice's hash"] },
+        title: 'Lock the hash with the private key',
+        text: 'Alice computes 280^2753 mod 3233 by square and multiply. The result, 2201, is the signature.',
+      },
+      {
+        label: 'Tamper', tag: 'Watch', from: 18, to: 22, focus: { labels: ['Eve changes it', 'Message arrives', 'Signature arrives'] },
+        title: 'Eve changes one digit',
+        text: 'Eve turns 10 euros into 90. She cannot make a new signature without d, so she has to pass on the old one.',
+      },
+      {
+        label: 'Check', tag: 'Watch', from: 23, to: 30, focus: { labels: ["Bob's own hash", 'Hash from signature'] },
+        title: 'Bob compares two hashes',
+        text: 'The message Bob received hashes to 800. Opening the signature with the public key gives 280. They differ.',
+      },
+      {
+        label: 'Recap', tag: 'Recap', from: 'end', to: 'end', focus: {},
+        title: 'Rejected',
+        text: 'The signature fits the message Alice wrote, not the one that arrived. Anyone can make this check, but only Alice can sign. Real signatures use far bigger keys and the whole hash.',
       },
     ],
   },

@@ -9,6 +9,7 @@
 #include <string>
 #include <vector>
 
+#include "PowerSteps.h"
 #include "stepgraph/Algorithms.h"
 #include "stepgraph/NumberTheory.h"
 
@@ -16,19 +17,10 @@ namespace stepgraph
 {
 	namespace
 	{
-		const std::string times = " \xC3\x97 ";   // ×
-		const std::string squared = "\xC2\xB2";   // ²
-
 		const std::uint64_t minPrime = 5;         // leaves room for private numbers 2 .. p - 2
 		const std::uint64_t maxPrime = 46340;     // keeps products small and runs short
 
 		std::string text(std::uint64_t value) { return std::to_string(value); }
-
-		//! "g^x mod p".
-		std::string power(std::uint64_t base, std::uint64_t exponent, std::uint64_t p)
-		{
-			return text(base) + "^" + text(exponent) + " mod " + text(p);
-		}
 
 		//! How many different values g, g^2, g^3, ... mod p takes (p prime, 1 < g < p).
 		std::uint64_t cycleLength(std::uint64_t g, std::uint64_t p)
@@ -88,44 +80,6 @@ namespace stepgraph
 			c.wireB1 = view.addEdge(c.sendB, c.crossB);
 			c.wireB2 = view.addEdge(c.crossB, c.receiveB);
 			return c;
-		}
-
-		//! base^exponent mod p by square and multiply, one step per bit, shown in one cell.
-		std::uint64_t powerSteps(Tracer& tr, int cell, const std::string& who, const std::string& name,
-			std::uint64_t base, std::uint64_t exponent, std::uint64_t p, int line)
-		{
-			const std::string pattern = binaryDigits(exponent);
-			const std::string title = who + ": " + power(base, exponent, p);
-			std::vector<std::string> work{ text(exponent) + " in binary is " + pattern };
-			std::uint64_t result = 1;
-			tr.node(cell, NodeState::Current);
-			for (std::size_t i = 0; i < pattern.size(); i++)
-			{
-				const std::uint64_t before = result;
-				result = result * result % p;
-				std::string sum = text(before) + squared + " mod " + text(p) + " = " + text(result);
-				std::string message = who + " works out " + power(base, exponent, p) + ", bit " + std::to_string(i + 1) + " of "
-					+ std::to_string(pattern.size()) + ". Square: " + sum + ".";
-				if (pattern[i] == '1')
-				{
-					const std::uint64_t square = result;
-					result = result * base % p;
-					const std::string product = text(square) + times + text(base) + " mod " + text(p) + " = " + text(result);
-					sum += ", " + product;
-					message += " The bit is 1, so multiply by " + text(base) + ": " + product + ".";
-				}
-				else
-				{
-					message += " The bit is 0, so do not multiply.";
-				}
-				work.push_back("bit " + std::string(1, pattern[i]) + ": " + sum);
-				tr.clearPanels();
-				tr.panel(title, work);
-				tr.nodeLabel(cell, name + " = " + text(result) + (i + 1 < pattern.size() ? " so far" : ""));
-				tr.step(line, message);
-			}
-			tr.clearPanels();
-			return result;
 		}
 
 		const std::vector<std::string> exchangePseudocode{
@@ -252,18 +206,18 @@ namespace stepgraph
 
 			tr.nodeLabel(c.sendA, tokenA);
 			tr.node(c.sendA, NodeState::Current);
-			tr.step(2, "Alice works out A = " + power(n.g, n.a, n.p) + " = " + text(bigA) + ".");
+			tr.step(2, "Alice works out A = " + powerText(n.g, n.a, n.p) + " = " + text(bigA) + ".");
 			tr.node(c.sendA, NodeState::Visited);
 			send(tr, c.wireA1, c.crossA, tokenA, "keeps " + tokenA, NodeState::Cycle, 2,
 				"Alice sends " + tokenA + " to Bob, but Eve catches it and keeps it.");
 			tr.nodeLabel(c.crossA, text(bigA) + " in, " + text(bigE) + " out");
-			tr.step(2, "Eve works out her own value, E = " + power(n.g, n.e, n.p) + " = " + text(bigE) + ", to send in its place.");
+			tr.step(2, "Eve works out her own value, E = " + powerText(n.g, n.e, n.p) + " = " + text(bigE) + ", to send in its place.");
 			send(tr, c.wireA2, c.receiveA, tokenE, "\"A\" = " + text(bigE), NodeState::Visited, 2,
 				"Bob receives " + text(bigE) + " and believes it is Alice's A. Nothing in the message says who made it.");
 
 			tr.nodeLabel(c.sendB, tokenB);
 			tr.node(c.sendB, NodeState::Current);
-			tr.step(3, "Bob works out B = " + power(n.g, n.b, n.p) + " = " + text(bigB) + ".");
+			tr.step(3, "Bob works out B = " + powerText(n.g, n.b, n.p) + " = " + text(bigB) + ".");
 			tr.node(c.sendB, NodeState::Visited);
 			send(tr, c.wireB1, c.crossB, tokenB, "keeps " + tokenB, NodeState::Cycle, 3,
 				"Bob sends " + tokenB + " to Alice. Eve catches that too.");
@@ -276,21 +230,21 @@ namespace stepgraph
 			tr.node(c.receiveB, NodeState::Frontier);
 			tr.nodeLabel(c.keyA, "key = " + text(keyA));
 			tr.node(c.keyA, NodeState::Current);
-			tr.step(4, "Alice works out her key as usual: " + power(bigE, n.a, n.p) + " = " + text(keyA) + ".");
+			tr.step(4, "Alice works out her key as usual: " + powerText(bigE, n.a, n.p) + " = " + text(keyA) + ".");
 			tr.node(c.receiveB, NodeState::Visited);
 			tr.node(c.keyA, NodeState::Path);
 			tr.nodeLabel(c.keyE, "Alice: " + text(eveA));
 			tr.node(c.keyE, NodeState::Cycle);
-			tr.step(4, "Eve works out the same key from the A she kept: " + power(bigA, n.e, n.p) + " = " + text(eveA)
+			tr.step(4, "Eve works out the same key from the A she kept: " + powerText(bigA, n.e, n.p) + " = " + text(eveA)
 				+ ". Alice shares a key with Eve, not with Bob.");
 			tr.node(c.receiveA, NodeState::Frontier);
 			tr.nodeLabel(c.keyB, "key = " + text(keyB));
 			tr.node(c.keyB, NodeState::Current);
-			tr.step(5, "Bob works out his key: " + power(bigE, n.b, n.p) + " = " + text(keyB) + ".");
+			tr.step(5, "Bob works out his key: " + powerText(bigE, n.b, n.p) + " = " + text(keyB) + ".");
 			tr.node(c.receiveA, NodeState::Visited);
 			tr.node(c.keyB, NodeState::Path);
 			tr.nodeLabel(c.keyE, "Alice: " + text(eveA) + ", Bob: " + text(eveB));
-			tr.step(5, "Eve works out Bob's key from the B she kept: " + power(bigB, n.e, n.p) + " = " + text(eveB) + ".");
+			tr.step(5, "Eve works out Bob's key from the B she kept: " + powerText(bigB, n.e, n.p) + " = " + text(eveB) + ".");
 			tr.step(6, "Eve now opens each message with one key, reads it, locks it with the other key and passes it on. Neither side notices.");
 			tr.step(6, "Eve never broke the numbers. She won because nobody checked who sent them. "
 				"Digital signatures fix this: each side signs what it sends, and Eve cannot sign as Alice or Bob.", true);

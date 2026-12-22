@@ -596,6 +596,22 @@
       const o = state.options;
       const attack = o.mode === 'mitm';
       const cell = (label, x, y, sub = '') => ({ label, x, y, state: 'idle', sub });
+      if (state.algo.id === 'signatures') {
+        const forge = o.mode === 'forge';
+        return {
+          key: 'pipeline-preview-signatures-' + o.mode,
+          editable: false,
+          layout: 'pipeline',
+          nodes: [
+            cell(forge ? 'Alice' : 'Alice signs', 0, 0), cell(o.mode === 'sign' ? 'Public channel' : 'Channel, run by Eve', 1, 0), cell('Bob checks', 2, 0),
+            cell(forge ? "Eve's message" : 'Message', forge ? 1 : 0, 2, o.message || '?'),
+            cell('Verdict', 2, 6),
+          ],
+          edges: [],
+          source: -1,
+          target: -1,
+        };
+      }
       return {
         key: 'pipeline-preview-' + o.mode,
         editable: false,
@@ -1335,11 +1351,12 @@
     });
   }
 
-  // ---- Pipeline scene (Diffie-Hellman): people and the channel between them as columns of cells;
+  // ---- Pipeline scene (Diffie-Hellman, digital signatures): people and the channel between them as columns of cells;
   // messages travel along the edges. Row 0 holds the column headings.
 
-  const PIPELINE_ROWS = 5; // rows under the headings, as in core/src/algorithms/DiffieHellman.cpp
+  const PIPELINE_ROWS = 5; // the fewest rows under the headings, as in core/src/algorithms/DiffieHellman.cpp
   const PIPELINE_TAGS = { ...NUMBER_TAGS, path: t('key'), cycle: t('Eve') };
+  const SIGNATURE_TAGS = { ...PIPELINE_TAGS, path: t('match'), cutside: t('no match') };
 
   function buildPipeline(picture) {
     svg.textContent = '';
@@ -1384,6 +1401,7 @@
   }
 
   function updatePipeline(picture) {
+    const tags = state.algo.id === 'signatures' ? SIGNATURE_TAGS : PIPELINE_TAGS;
     scene.layers.messages.textContent = ''; // a message still on its way belongs to the step before
     picture.nodes.forEach((node, i) => {
       const cell = scene.squares[i];
@@ -1395,7 +1413,7 @@
         cell.text.textContent = value;
         cell.text.setAttribute('font-size', Math.max(11, Math.min(25, Math.floor(cell.room / (0.62 * Math.max(1, value.length))))));
       }
-      cell.tag.textContent = PIPELINE_TAGS[node.state] || '';
+      cell.tag.textContent = tags[node.state] || '';
     });
     picture.edges.forEach((edge, i) => { if (scene.wires[i]) scene.wires[i].g.setAttribute('class', `edge e-${edge.state}`); });
   }
@@ -1689,7 +1707,7 @@
       button.disabled = tracing || !algo.usesGraph;
     }
     $('edit').hidden = !tracing;
-    $('hint').textContent = algo.layout === 'pipeline' ? (tracing ? t('Go back to editing to change the numbers.') : t('Type the public numbers and the secrets, pick a mode and press “Run simulation”.'))
+    $('hint').textContent = algo.layout === 'pipeline' ? (tracing ? t('Go back to editing to change the numbers.') : algo.id === 'signatures' ? t('Type a message, pick the options and press “Run simulation”.') : t('Type the public numbers and the secrets, pick a mode and press “Run simulation”.'))
       : algo.layout === 'numbers' ? (tracing ? t('Go back to editing to change the numbers.') : t('Type the primes and the message, pick the options and press “Run simulation”.'))
       : algo.layout === 'strip' ? (tracing ? t('Go back to editing to change the message.') : t('Type a message, pick the options and press “Run simulation”.'))
       : !algo.usesGraph ? (tracing ? t('Go back to choose another board size.') : t('This puzzle has its own board. Choose a size and press “Run simulation”.'))
