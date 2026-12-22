@@ -69,6 +69,14 @@ function deleteNode(graph, label, ends) {
 
 // Demos as the user changes them, following a "Try this" or poking at the explanation.
 const VARIANTS = [
+  { algorithm: 'bfs', use: 'friends', edit: (g, ends) => { ends.target = -1; }, expect: { target: '' }, says: ['11 of the 11 people'], lacks: ['No chain'] },
+  { algorithm: 'dfs', use: 'garbage', edit: (g, ends) => { ends.target = 3; }, expect: { target: 'Menu' }, says: ['stops as soon as it finds it'], lacks: ['safe to free'] },
+  { algorithm: 'dijkstra', use: 'ambulance', edit: (g, ends) => { ends.target = -1; }, expect: {}, says: ['Choose a target'], lacks: ['No open street'] },
+  { algorithm: 'cycle', use: 'deadlock', edit: g => { g.directed = false; }, expect: {}, says: ['Waiting has a direction'], lacks: ['Deadlock:', 'No deadlock'] },
+  { algorithm: 'vdp', use: 'backup', edit: g => { g.edges.push({ u: 0, v: 7, w: 1 }); }, expect: { count: 4 }, says: ['direct cable'], lacks: ['the link can be lost'] },
+  { algorithm: 'caesar', use: 'spoiler', options: { mode: 'decrypt', shift: '5' }, expect: {}, says: ['another shift'], lacks: ['shift back by'] },
+  { algorithm: 'xor', use: 'raid', options: { mode: 'reuse', message: 'Meet', message2: 'a map' }, expect: {}, says: ['Reset demo'], lacks: ['undefined'] },
+  { algorithm: 'xor', use: 'raid', options: { pad: 'pad' }, expect: {}, says: ['Reset demo'], lacks: ['Disk C stores'] },
   { algorithm: 'bfs', use: 'friends', edit: g => deleteEdge(g, 'Eli', 'Zoe'), expect: { distance: 4 }, says: ['4 links'] },
   { algorithm: 'dfs', use: 'garbage', edit: g => deleteEdge(g, 'Root', 'Cart'), expect: {}, says: ['5 of the 9 objects', 'Cart, Item2, Old, Tmp'] },
   { algorithm: 'cycle', use: 'deadlock', edit: g => deleteEdge(g, 'T4', 'T2'), expect: { cycle: false }, says: ['No deadlock', 'finish in this order: '], lacks: ['Deadlock:'] },

@@ -32,12 +32,14 @@
   // The core's results by name, with the options of the run.
   function withOptions(trace, run, options) { return { ...trace.result, options }; }
 
-  // A search from one vertex: the path, and which vertices were reached.
+  // A search from one vertex: the target's label ('' for "None"), the path, and which vertices
+  // were reached.
   function search(trace) {
-    const r = trace.result;
-    const nodes = trace.views[0].nodes, last = trace.steps[trace.steps.length - 1];
+    const r = trace.result, view = trace.views[0];
+    const nodes = view.nodes, last = trace.steps[trace.steps.length - 1];
     const reached = nodes.filter((n, i) => trace.nodeStates[last.ns[i]] !== 'idle').map(n => n.label);
     return {
+      target: view.target >= 0 ? nodes[view.target].label : '',
       found: r.found === 'true', path: r.path ? r.path.split(' → ') : [],
       labels: nodes.map(n => n.label), reached, missed: nodes.map(n => n.label).filter(l => !reached.includes(l)),
     };
@@ -106,6 +108,7 @@
     dijkstra: trace => ({ ...search(trace), cost: Number(trace.result.cost) }),
     cycle: trace => ({
       cycle: trace.result.cycle === 'true',
+      directed: trace.views[0].directed,
       vertices: trace.result.vertices || '',
       order: (trace.result.topologicalOrder || '').split(/, | → /).filter(Boolean),
     }),
@@ -755,7 +758,8 @@
             edges: [[0, 1, 1], [0, 2, 1], [0, 3, 1], [1, 4, 1], [1, 5, 1], [2, 6, 1], [3, 7, 1], [4, 8, 1], [5, 10, 1], [6, 9, 1], [7, 9, 1], [8, 10, 1], [9, 10, 1]],
           },
           explain(o) {
-            if (!o.found) return t('<p>No chain of friends leads to Zoe.</p>');
+            if (!o.target) return t('<p>BFS met <b>{reached}</b> of the {total} people. Choose a target to see the chain that leads to one of them.</p>', { reached: o.reached.length, total: o.labels.length });
+            if (!o.found) return t('<p>No chain of friends leads to {person}.</p>', { person: esc(o.target) });
             return t('<p>The shortest chain is <b>{route}</b>: <b>{links}</b>.</p>', { route: route(o), links: tn(o.distance, '{n} link', '{n} links') })
               + t('<p>No shorter chain exists, because BFS had already met everyone who is closer. Social networks use the same idea to suggest “people you may know”: those exactly two links away.</p>');
           },
@@ -787,6 +791,7 @@
             edges: [[0, 1, 1], [0, 2, 1], [1, 3, 1], [3, 6, 1], [3, 4, 1], [2, 4, 1], [2, 5, 1], [7, 8, 1], [8, 7, 1]],
           },
           explain(o) {
+            if (o.target) return t('<p>With a target, DFS stops as soon as it finds it, so it has not marked everything that is in use. Set the target to “None” to collect the garbage safely.</p>');
             return t('<p>DFS reached <b>{reached}</b> of the {total} objects. They stay in memory.</p>', { reached: o.reached.length, total: o.labels.length })
               + (o.missed.length
                 ? t('<p>Never reached, so safe to free: <b>{objects}</b>. Counting references would miss objects that only point at each other; following them from the root does not.</p>', { objects: list(o.missed) })
@@ -819,6 +824,7 @@
             edges: [[0, 1, 1], [1, 2, 1], [2, 3, 1], [3, 1, 1], [4, 0, 1], [2, 5, 1]],
           },
           explain(o) {
+            if (!o.directed) return t('<p>Waiting has a direction, and this graph has none. Turn “Directed edges” back on and run again.</p>');
             if (o.cycle) {
               return t('<p><b>Deadlock:</b> {cycle}. Each of these tasks waits for the next one, so none of them can ever finish.</p>', { cycle: ltr(o.vertices) })
                 + t('<p>Databases look for such a loop, cancel one of its tasks and let it try again later. Tasks outside the loop that wait for it are stuck too, until that happens.</p>');
@@ -853,7 +859,8 @@
             edges: [[0, 1, 4], [0, 2, 2], [2, 1, 1], [1, 3, 5], [2, 3, 8], [1, 4, 9], [3, 4, 2], [3, 5, 3], [2, 5, 12], [4, 6, 6], [5, 6, 2]],
           },
           explain(o) {
-            if (!o.found) return t('<p>No open street leads to the hospital.</p>');
+            if (!o.target) return t('<p>Dijkstra worked out the fastest way to every junction it can reach. Choose a target to see one route.</p>');
+            if (!o.found) return t('<p>No open street leads to {place}.</p>', { place: esc(o.target) });
             return t('<p>Fastest route: <b>{route}</b>, <b>{minutes} minutes</b> over {streets}.</p>', { route: route(o), minutes: o.cost, streets: tn(o.path.length - 1, '{n} street', '{n} streets') })
               + t('<p>The route with the fewest streets is not always the fastest. Dijkstra compares minutes, and it is guaranteed to find the best total as long as no weight is negative.</p>');
           },
@@ -918,9 +925,12 @@
           },
           explain(o) {
             if (!o.count) return t('<p>The two data centres are not connected.</p>');
+            const direct = o.routes.some(r => r.split(' → ').length === 2);
             const items = o.routes.map(r => `<li>${ltr(r)}</li>`).join('');
             return t('<p>There are <b>{routes}</b> with no router in common:</p>', { routes: tn(o.count, '{n} route', '{n} routes') }) + `<ul>${items}</ul>`
-              + (o.count > 1
+              + (direct
+                ? t('<p>One of them is a direct cable that needs no router, so no router failure can cut the link.</p>')
+                : o.count > 1
                 ? t('<p>So any {n} of the routers can fail and the data centres still reach each other. If {all} fail, the link can be lost.</p>', { n: o.count - 1, all: o.count })
                 : t('<p>There is no backup: one failing router can cut the link.</p>'));
           },
@@ -1009,6 +1019,7 @@
           explain(o) {
             if (o.mode === 'crack') return t('<p>The computer guessed a shift of <b>{shift}</b> and read: <b>{text}</b>. It only had to try 26 shifts.</p>', { shift: o.shift, text: ltr(o.output) });
             const text = t('<p>The text becomes <b>{text}</b>.</p>', { text: ltr(o.output) });
+            if (o.mode === 'decrypt') return text + t('<p>If it still looks like nonsense, it was hidden with another shift. There are only 25 to try.</p>');
             return text + (Number(o.options.shift) === 13
               ? t('<p>Readers who want to know shift it by 13 again. This hides text from the eye, not from anyone who tries.</p>')
               : t('<p>To read it, shift back by {shift}. There are only 25 real shifts to try, so this hides text from the eye, not from anyone who tries.</p>', { shift: Number(o.options.shift) }));
@@ -1063,6 +1074,9 @@
           tryThis: t('Change one letter of disk A and run again: only the parity at that place changes, so updating it is cheap.'),
           options: { mode: 'encrypt', pad: 'repeat', message: 'Photo 7.jpg', key: 'Invoice.pdf' },
           explain(o) {
+            if (o.options.mode !== 'encrypt' || o.options.pad !== 'repeat') {
+              return t('<p>With these settings the simulator shows XOR as a cipher, not as a disk array. Press “Reset demo” to go back to the three disks.</p>');
+            }
             return t('<p>Disk C stores <b>{hex}</b>. It takes the space of one disk, yet it protects both.</p>', { hex: ltr(o.hex) })
               + t('<p>XOR those bytes with disk B and disk A comes back exactly. With one parity disk, one broken disk is fine; two broken at once are not.</p>');
           },

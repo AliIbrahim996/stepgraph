@@ -328,7 +328,16 @@
     'everyone in between': 'كل من بينهما',
     'Delete the edge Eli–Zoe and run again: they stop being direct friends, and the chain gets one step longer.':
       'احذف الحافة Eli–Zoe وشغّل من جديد: لم يعودا صديقين مباشرين، فتطول السلسلة خطوة واحدة.',
-    '<p>No chain of friends leads to Zoe.</p>': '<p>لا توجد سلسلة أصدقاء تصل إلى Zoe.</p>',
+    '<p>BFS met <b>{reached}</b> of the {total} people. Choose a target to see the chain that leads to one of them.</p>': '<p>مرّ BFS بـ<b>{reached}</b> من أصل {total} شخصًا. اختر هدفًا لترى السلسلة التي تصل إلى أحدهم.</p>',
+    '<p>No chain of friends leads to {person}.</p>': '<p>لا توجد سلسلة أصدقاء تصل إلى {person}.</p>',
+    '<p>With a target, DFS stops as soon as it finds it, so it has not marked everything that is in use. Set the target to “None” to collect the garbage safely.</p>':
+      '<p>حين يكون هناك هدف، يتوقف DFS فور إيجاده، فلم يعلّم كل ما هو قيد الاستخدام. اجعل الهدف «لا شيء» لجمع المهملات بأمان.</p>',
+    '<p>Waiting has a direction, and this graph has none. Turn “Directed edges” back on and run again.</p>': '<p>للانتظار اتجاه، ولا اتجاه في هذا البيان. أعد تفعيل «حواف موجّهة» وشغّل من جديد.</p>',
+    '<p>Dijkstra worked out the fastest way to every junction it can reach. Choose a target to see one route.</p>': '<p>حسبت ديكسترا أسرع طريق إلى كل تقاطع يمكنها الوصول إليه. اختر هدفًا لترى طريقًا واحدًا.</p>',
+    '<p>One of them is a direct cable that needs no router, so no router failure can cut the link.</p>': '<p>أحدها كابل مباشر لا يحتاج إلى موجّه، فلا يستطيع تعطل أي موجّه أن يقطع الاتصال.</p>',
+    '<p>If it still looks like nonsense, it was hidden with another shift. There are only 25 to try.</p>': '<p>إذا ظل النص بلا معنى فقد أُخفي بإزاحة أخرى. ولا توجد إلا 25 إزاحة لتجربتها.</p>',
+    '<p>With these settings the simulator shows XOR as a cipher, not as a disk array. Press “Reset demo” to go back to the three disks.</p>':
+      '<p>بهذه الإعدادات يعرض المحاكي XOR بوصفها شيفرة، لا مصفوفة أقراص. اضغط «أعد ضبط العرض» للعودة إلى الأقراص الثلاثة.</p>',
     '<p>The shortest chain is <b>{route}</b>: <b>{links}</b>.</p>': '<p>أقصر سلسلة هي <b>{route}</b>: <b>{links}</b>.</p>',
     '<p>No shorter chain exists, because BFS had already met everyone who is closer. Social networks use the same idea to suggest “people you may know”: those exactly two links away.</p>':
       '<p>لا توجد سلسلة أقصر، لأن BFS مرّ قبل ذلك بكل من هو أقرب. وتستخدم الشبكات الاجتماعية الفكرة نفسها لاقتراح «أشخاص قد تعرفهم»: من يبعدون رابطين بالضبط.</p>',
@@ -387,7 +396,7 @@
     'the hospital': 'المستشفى',
     'Click the label of the street B–E, change 12 to 8, and run again: a jam has cleared, and the route changes.':
       'انقر تسمية الشارع B–E، وغيّر 12 إلى 8، وشغّل من جديد: انفرج الازدحام، فتغيّر الطريق.',
-    '<p>No open street leads to the hospital.</p>': '<p>لا يوجد شارع مفتوح يؤدي إلى المستشفى.</p>',
+    '<p>No open street leads to {place}.</p>': '<p>لا يوجد شارع مفتوح يؤدي إلى {place}.</p>',
     '<p>Fastest route: <b>{route}</b>, <b>{minutes} minutes</b> over {streets}.</p>': '<p>أسرع طريق: <b>{route}</b>، ويستغرق <b>{minutes} دقيقة</b> عبر {streets}.</p>',
     '<p>The route with the fewest streets is not always the fastest. Dijkstra compares minutes, and it is guaranteed to find the best total as long as no weight is negative.</p>':
       '<p>الطريق ذو أقل عدد من الشوارع ليس الأسرع دائمًا. تقارن ديكسترا الدقائق، ومضمون أن تجد أفضل مجموع ما دام لا يوجد وزن سالب.</p>',
