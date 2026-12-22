@@ -7,8 +7,9 @@
 //   story                   shown beside the canvas while the demo runs
 //   key                     what the vertex labels stand for: [label, meaning] pairs
 //   tryThis                 an experiment to make after the first run
-//   options                 algorithm options to use (optional)
-//   graph                   same format as samples.js: nodes [label, x, y], edges [from, to, weight]
+//   options                 algorithm options and text inputs to use (optional)
+//   graph                   same format as samples.js: nodes [label, x, y], edges [from, to, weight];
+//                           left out for algorithms without a graph (queens, ciphers, hashes, keys)
 //   explain(outcome)        HTML that reads the finished run in real-world terms
 //
 // `outcome` is what STEPGRAPH_OUTCOMES[algorithm](trace, run, options) reads from the finished trace;
@@ -21,10 +22,28 @@
 //   { found, path: [labels], cost, optimalCost, optimal, admissible, expanded, vertices,
 //     explored: [labels expanded or on the path], heuristic: "euclidean" | "manhattan" | "zero",
 //     dijkstraExpanded (computed on first use) }
+// For the others, see the entry in STEPGRAPH_OUTCOMES: mostly the core's results by name, and the
+// options the run used. Text the user can type (messages, keys) must go through esc() or ltr().
 //
 // tests/demos.js runs every demo through the core and checks its answer; update it with the demos.
 (function () {
   'use strict';
+
+  // The core's results by name, with the options of the run.
+  function withOptions(trace, run, options) { return { ...trace.result, options }; }
+
+  // A search from one vertex: the target's label ('' for "None"), the path, and which vertices
+  // were reached.
+  function search(trace) {
+    const r = trace.result, view = trace.views[0];
+    const nodes = view.nodes, last = trace.steps[trace.steps.length - 1];
+    const reached = nodes.filter((n, i) => trace.nodeStates[last.ns[i]] !== 'idle').map(n => n.label);
+    return {
+      target: view.target >= 0 ? nodes[view.target].label : '',
+      found: r.found === 'true', path: r.path ? r.path.split(' → ') : [],
+      labels: nodes.map(n => n.label), reached, missed: nodes.map(n => n.label).filter(l => !reached.includes(l)),
+    };
+  }
 
   // How to read each algorithm's finished trace into an `outcome`. Add an entry when adding demos
   // for another algorithm.
@@ -83,12 +102,41 @@
         },
       };
     },
+
+    bfs: trace => ({ ...search(trace), distance: Number(trace.result.distance) }),
+    dfs: trace => search(trace),
+    dijkstra: trace => ({ ...search(trace), cost: Number(trace.result.cost) }),
+    cycle: trace => ({
+      cycle: trace.result.cycle === 'true',
+      directed: trace.views[0].directed,
+      vertices: trace.result.vertices || '',
+      order: (trace.result.topologicalOrder || '').split(/, | → /).filter(Boolean),
+    }),
+    vdp: trace => ({ count: Number(trace.result.paths), routes: (trace.result.list || '').split('; ').filter(Boolean) }),
+    queens: (trace, run, options) => ({
+      solved: trace.result.solved === 'true', size: Number(options.size),
+      placements: Number(trace.result.placements), backtracks: Number(trace.result.backtracks),
+    }),
+    tsp(trace) {
+      const r = trace.result, cost = Number(r.cost), optimalCost = Number(r.optimalCost || r.cost);
+      return { found: r.found === 'true', tour: r.tour || '', cost, optimalCost, optimal: r.optimal === 'true', extra: Math.round((cost - optimalCost) * 100) / 100 };
+    },
+    caesar: (trace, run, options) => ({ ...trace.result, options, mode: options.mode }),
+    vigenere: withOptions,
+    xor: withOptions,
+    sha256: (trace, run, options) => ({ ...trace.result, options, changedBits: Number(trace.result.changedBits) }),
+    'password-hashing': (trace, run, options) => ({ verified: trace.result.verified === 'true', iterations: Number(trace.result.iterations), options }),
+    hmac: (trace, run, options) => ({ ...trace.result, options, verified: trace.result.verified === 'true', differentBytes: Number(trace.result.differentBytes) }),
+    rsa: withOptions,
+    'diffie-hellman': withOptions,
   };
+  window.STEPGRAPH_OUTCOMES.greedy = window.STEPGRAPH_OUTCOMES.astar;
 
   // Every text below goes through t() (js/i18n.js), so Arabic pages show it in Arabic. Vertex
   // labels (Port, J1, Ann, ...) stay as they are: the canvas, the looks and the tests use them.
   const { t, tn, rtl } = window.STEPGRAPH_I18N;
   const esc = text => String(text).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const ltr = text => `<bdi dir="ltr">${esc(text)}</bdi>`;
   const list = items => items.length ? items.map(esc).join(rtl ? '، ' : ', ') : t('none');
 
   // Edges that leave the source / enter the sink, and edges between two inner vertices.
@@ -185,6 +233,23 @@
     blocked: ['b2', 'c2', 'd2', 'f2', 'g2', 'b4', 'c4', 'd4', 'f4', 'g4'],
     weight: (a, b) => (CONGESTED.includes(a + '-' + b) ? 4 : 1),
   });
+  const SWAMP_TILES = ['c3', 'd3', 'e3', 'f3'];
+  const SWAMP = grid({
+    columns: 8, rows: 5, left: 100, top: 60, step: 100,
+    weight: (a, b) => (SWAMP_TILES.includes(a) || SWAMP_TILES.includes(b) ? 3 : 1),
+  });
+  // Every pair of n places, for the delivery round.
+  const ALL_PAIRS = n => Array.from({ length: n }, (_, u) => Array.from({ length: n - u - 1 }, (_, k) => [u, u + k + 1])).flat();
+
+  // Vigenere: a letter of the message that turned into more than one code letter, or null.
+  function letterSpread(message, output) {
+    const codes = new Map();
+    const typed = Array.from(message.toUpperCase()), coded = Array.from(output.toUpperCase());
+    typed.forEach((c, i) => { if (/[A-Z]/.test(c)) codes.set(c, new Set([...(codes.get(c) || []), coded[i]])); });
+    const [letter, set] = [...codes].sort((a, b) => b[1].size - a[1].size)[0] || [];
+    return set && set.size > 1 ? { letter, codes: [...set] } : null;
+  }
+
   const TAXI = grid({
     columns: 8, rows: 5, left: 100, top: 60, step: 100,
     closed: ['d2-e2', 'd3-e3', 'd4-e4', 'd5-e5', 'f1-f2', 'g1-g2'],
@@ -661,6 +726,497 @@
               ? t('<p>The heuristic never overestimates on this map, so the answer is guaranteed to be optimal.</p>')
               : t('<p>The heuristic overestimates the remaining time somewhere on this map (it is not admissible). The fix is to estimate in the same unit as the cost: distance divided by the top speed gives minutes that can never be too high.</p>');
             return html;
+          },
+        },
+      ],
+    },
+
+    // ---- One demo for each of the other algorithms. The ones without a graph (queens and the
+    // security algorithms) set `options` only: the simulator shows their own canvas.
+
+    bfs: {
+      intro: t('Breadth-first search explores in rings: everything one step away, then two steps, then three. So the first time it reaches something, it has used the fewest possible steps. That answers “how far apart are they?” whenever every link counts the same.'),
+      uses: [
+        {
+          id: 'friends',
+          field: t('Social networks'),
+          title: t('How are you connected to Zoe?'),
+          summary: t('A social network wants to show the shortest chain of friends between you and someone you have never met.'),
+          mapping: [
+            [t('Vertex'), t('a person')],
+            [t('Edge'), t('two people are friends')],
+            [t('Result'), t('the shortest chain of introductions')],
+          ],
+          story: t('You would like to meet Zoe. BFS asks your friends first, then their friends, then the friends of those. The first chain that reaches her is a shortest one, because every shorter chain has already been checked.'),
+          key: [['You, Zoe', t('the two people to connect')], ['Ann … Ivy', t('everyone in between')]],
+          tryThis: t('Delete the edge Eli–Zoe and run again: they stop being direct friends, and the chain gets one step longer.'),
+          look: { nodes: { '*': 'person', You: { kind: 'person', shirt: 'amber' }, Zoe: { kind: 'person', shirt: 'red' } }, edges: 'link', traveller: 'spark' },
+          graph: {
+            directed: false, source: 0, target: 10,
+            nodes: [['You', 90, 260], ['Ann', 270, 110], ['Bob', 270, 270], ['Cat', 270, 430], ['Dan', 470, 70], ['Eli', 470, 200],
+              ['Fay', 470, 330], ['Gus', 470, 460], ['Hal', 660, 110], ['Ivy', 660, 380], ['Zoe', 820, 240]],
+            edges: [[0, 1, 1], [0, 2, 1], [0, 3, 1], [1, 4, 1], [1, 5, 1], [2, 6, 1], [3, 7, 1], [4, 8, 1], [5, 10, 1], [6, 9, 1], [7, 9, 1], [8, 10, 1], [9, 10, 1]],
+          },
+          explain(o) {
+            if (!o.target) return t('<p>BFS met <b>{reached}</b> of the {total} people. Choose a target to see the chain that leads to one of them.</p>', { reached: o.reached.length, total: o.labels.length });
+            if (!o.found) return t('<p>No chain of friends leads to {person}.</p>', { person: esc(o.target) });
+            return t('<p>The shortest chain is <b>{route}</b>: <b>{links}</b>.</p>', { route: route(o), links: tn(o.distance, '{n} link', '{n} links') })
+              + t('<p>No shorter chain exists, because BFS had already met everyone who is closer. Social networks use the same idea to suggest “people you may know”: those exactly two links away.</p>');
+          },
+        },
+      ],
+    },
+
+    dfs: {
+      intro: t('Depth-first search follows one trail as far as it goes, then steps back and tries the next one. It is a simple way to find everything that can be reached from a starting point, and so also everything that cannot.'),
+      uses: [
+        {
+          id: 'garbage',
+          field: t('Programming languages'),
+          title: t('Finding memory a program no longer needs'),
+          summary: t('A running program leaves objects behind that nothing uses any more. The garbage collector has to find them and free their memory.'),
+          mapping: [
+            [t('Vertex'), t('an object in memory')],
+            [t('Edge'), t('one object holds a reference to another')],
+            [t('Source'), t('the root: what the program can use directly')],
+            [t('Result'), t('objects never reached are garbage')],
+          ],
+          story: t('Starting from Root, DFS follows every reference and marks what it finds. Old and Tmp still point at each other, but nothing in the program points at them, so DFS never gets there.'),
+          key: [['Root', t('variables the program can use now')], ['Page, Cart, Item …', t('objects in use')], ['Old, Tmp', t('left over from an earlier page')]],
+          tryThis: t('Delete the edge Root→Cart and run again: the cart becomes garbage, but Item1 stays, because Menu still uses it.'),
+          graph: {
+            directed: true, source: 0, target: -1,
+            nodes: [['Root', 100, 230], ['Page', 290, 110], ['Cart', 290, 350], ['Menu', 490, 90], ['Item1', 520, 240], ['Item2', 490, 410],
+              ['Logo', 700, 110], ['Old', 700, 310], ['Tmp', 800, 430]],
+            edges: [[0, 1, 1], [0, 2, 1], [1, 3, 1], [3, 6, 1], [3, 4, 1], [2, 4, 1], [2, 5, 1], [7, 8, 1], [8, 7, 1]],
+          },
+          explain(o) {
+            if (o.target) return t('<p>With a target, DFS stops as soon as it finds it, so it has not marked everything that is in use. Set the target to “None” to collect the garbage safely.</p>');
+            return t('<p>DFS reached <b>{reached}</b> of the {total} objects. They stay in memory.</p>', { reached: o.reached.length, total: o.labels.length })
+              + (o.missed.length
+                ? t('<p>Never reached, so safe to free: <b>{objects}</b>. Counting references would miss objects that only point at each other; following them from the root does not.</p>', { objects: list(o.missed) })
+                : t('<p>Everything is still in use, so there is nothing to free.</p>'));
+          },
+        },
+      ],
+    },
+
+    cycle: {
+      intro: t('A cycle is a trail that leads back to where it started. In a map that is harmless, but when the arrows mean “has to wait for”, a cycle means nobody can ever go first.'),
+      uses: [
+        {
+          id: 'deadlock',
+          field: t('Databases & operating systems'),
+          title: t('Tasks that wait for each other forever'),
+          summary: t('Six tasks run at once, and some wait for a file that another one has locked. Is anything stuck for good?'),
+          mapping: [
+            [t('Vertex'), t('a running task')],
+            [t('Edge'), t('A → B: A waits for something B has locked')],
+            [t('Cycle'), t('a deadlock: each task waits for the next, so none can continue')],
+          ],
+          story: t('Each arrow says who is waiting for whom. A task can finish once everything it waits for has finished. If the arrows form a loop, that moment never comes: this is a deadlock.'),
+          key: [['T1 … T6', t('running tasks')], [t('Arrow'), t('is waiting for')]],
+          tryThis: t('Delete the edge T4→T2, as if T4 gave up its request, and run again: the deadlock is gone.'),
+          look: { nodes: { '*': 'server' }, edges: 'link' },
+          graph: {
+            directed: true, source: -1, target: -1,
+            nodes: [['T1', 130, 150], ['T2', 360, 130], ['T3', 600, 130], ['T4', 480, 350], ['T5', 150, 390], ['T6', 780, 330]],
+            edges: [[0, 1, 1], [1, 2, 1], [2, 3, 1], [3, 1, 1], [4, 0, 1], [2, 5, 1]],
+          },
+          explain(o) {
+            if (!o.directed) return t('<p>Waiting has a direction, and this graph has none. Turn “Directed edges” back on and run again.</p>');
+            if (o.cycle) {
+              return t('<p><b>Deadlock:</b> {cycle}. Each of these tasks waits for the next one, so none of them can ever finish.</p>', { cycle: ltr(o.vertices) })
+                + t('<p>Databases look for such a loop, cancel one of its tasks and let it try again later. Tasks outside the loop that wait for it are stuck too, until that happens.</p>');
+            }
+            return t('<p><b>No deadlock.</b> The tasks can finish in this order: <b>{order}</b>.</p>', { order: list(o.order.slice().reverse()) })
+              + t('<p>Each task comes after everything it was waiting for.</p>');
+          },
+        },
+      ],
+    },
+
+    dijkstra: {
+      intro: t('Dijkstra finds the cheapest way from one place to every other when links have different costs: minutes, kilometres or money. It always settles the closest place next, so once a place is settled its distance is final.'),
+      uses: [
+        {
+          id: 'ambulance',
+          field: t('Emergency services'),
+          title: t('The fastest way to the hospital'),
+          summary: t('An ambulance has a patient on board. Which streets get it to the hospital in the fewest minutes?'),
+          mapping: [
+            [t('Vertex'), t('a junction')],
+            [t('Edge weight'), t('minutes to drive that street now')],
+            [t('Result'), t('the route with the fewest minutes in total')],
+          ],
+          story: t('The ambulance stands at Base. Some streets are long but clear, others short but jammed, so the weights are minutes, not distance. Dijkstra grows outwards from the base, always settling the junction it can reach soonest.'),
+          key: [['Base', t('where the ambulance is')], ['A … E', t('junctions')], ['Hosp', t('the hospital')], [t('Weights'), t('minutes')]],
+          tryThis: t('Click the label of the street B–E, change 12 to 8, and run again: a jam has cleared, and the route changes.'),
+          look: { nodes: { Base: 'station', Hosp: { kind: 'building', h: 1.3, mat: 'wall' }, '*': 'junction' }, edges: 'road', traveller: { kind: 'car', paint: 'red' } },
+          graph: {
+            directed: false, source: 0, target: 6,
+            nodes: [['Base', 90, 260], ['A', 270, 110], ['B', 270, 410], ['C', 460, 250], ['D', 640, 110], ['E', 640, 410], ['Hosp', 820, 260]],
+            edges: [[0, 1, 4], [0, 2, 2], [2, 1, 1], [1, 3, 5], [2, 3, 8], [1, 4, 9], [3, 4, 2], [3, 5, 3], [2, 5, 12], [4, 6, 6], [5, 6, 2]],
+          },
+          explain(o) {
+            if (!o.target) return t('<p>Dijkstra worked out the fastest way to every junction it can reach. Choose a target to see one route.</p>');
+            if (!o.found) return t('<p>No open street leads to {place}.</p>', { place: esc(o.target) });
+            return t('<p>Fastest route: <b>{route}</b>, <b>{minutes} minutes</b> over {streets}.</p>', { route: route(o), minutes: o.cost, streets: tn(o.path.length - 1, '{n} street', '{n} streets') })
+              + t('<p>The route with the fewest streets is not always the fastest. Dijkstra compares minutes, and it is guaranteed to find the best total as long as no weight is negative.</p>');
+          },
+        },
+      ],
+    },
+
+    greedy: {
+      intro: t('Greedy best-first search always runs towards whatever looks closest to the goal and never adds up what the way there has cost. It is quick, and often good enough, but it can walk straight into trouble.'),
+      uses: [
+        {
+          id: 'swamp',
+          field: t('Video games'),
+          title: t('A quick path for a crowd of monsters'),
+          summary: t('Hundreds of monsters chase the player. The game needs a path for each of them right now, even if it is not the best one.'),
+          mapping: [
+            [t('Vertex'), t('a tile of the map')],
+            [t('Edge weight'), t('seconds to cross: grass 1, swamp 3')],
+            [t('Heuristic'), t('Manhattan distance to the player')],
+            [t('Result'), t('a path found with very little work, but not always the fastest')],
+          ],
+          story: t('The monster at a3 wants to reach h3. A swamp lies in the middle of the straight line. Greedy search only looks at how close each tile is to the goal, so it never notices how slow the swamp is.'),
+          key: [['a1 … h5', t('tiles: column letter, row number')], [t('Swamp'), t('tiles c3 to f3: 3 seconds a step')], [t('Other steps'), t('1 second')]],
+          tryThis: t('Delete tile c3 and run again: pushed off the straight line, greedy search happens to miss the swamp. It got lucky; it did not plan it.'),
+          options: { heuristic: 'manhattan', scale: 100 },
+          look: { nodes: { '*': 'tile', c3: 'pond', d3: 'pond', e3: 'pond', f3: 'pond' }, source: 'start', target: 'flag', edges: 'path', traveller: 'walker' },
+          graph: { directed: false, source: SWAMP.at('a3'), target: SWAMP.at('h3'), nodes: SWAMP.nodes, edges: SWAMP.edges },
+          explain(o) {
+            if (!o.found) return t('<p>The monster cannot reach the player.</p>');
+            return t('<p>Greedy search looked at only <b>{expanded}</b> of the {all} and found a path that takes <b>{cost} seconds</b>.</p>', { expanded: o.expanded, all: PLACES.tile(o.vertices), cost: o.cost })
+              + (o.optimal
+                ? t('<p>This time it is also the fastest path, but nothing guarantees that.</p>')
+                : t('<p>The fastest path takes <b>{best} seconds</b>: it walks around the swamp. For a crowd that has to move now, a decent path at once can be better than the best path later.</p>', { best: o.optimalCost }));
+          },
+        },
+      ],
+    },
+
+    vdp: {
+      intro: t('Vertex-disjoint paths share nothing but their two ends. Counting them tells you how many things can break in between before the two ends lose each other.'),
+      uses: [
+        {
+          id: 'backup',
+          field: t('Computer networks'),
+          title: t('How many routers can fail?'),
+          summary: t('Two data centres must stay connected. How many routers can break before the link between them is lost?'),
+          mapping: [
+            [t('Vertex'), t('a router')],
+            [t('Edge'), t('a cable between two routers')],
+            [t('Source'), t('the first data centre')],
+            [t('Sink'), t('the second data centre')],
+            [t('Result'), t('routes that share no router: if one route fails, the others still work')],
+          ],
+          story: t('Data travels from DC1 to DC2 through six routers. Two routes that use the same router fail together, so only routes with no router in common count as real backups.'),
+          key: [['DC1, DC2', t('data centres')], ['R1 … R6', t('routers')]],
+          tryThis: t('Delete router R3 and run again to see how much safety is left.'),
+          look: { nodes: { DC1: 'server', DC2: 'server', '*': 'beacon' }, edges: 'link' },
+          graph: {
+            directed: false, source: 0, target: 7,
+            nodes: [['DC1', 90, 260], ['R1', 300, 90], ['R2', 300, 260], ['R3', 300, 430], ['R4', 590, 90], ['R5', 590, 260], ['R6', 590, 430], ['DC2', 810, 260]],
+            edges: [[0, 1, 1], [0, 2, 1], [0, 3, 1], [1, 4, 1], [1, 5, 1], [2, 5, 1], [3, 5, 1], [3, 6, 1], [4, 7, 1], [5, 7, 1], [6, 7, 1]],
+          },
+          explain(o) {
+            if (!o.count) return t('<p>The two data centres are not connected.</p>');
+            const direct = o.routes.some(r => r.split(' → ').length === 2);
+            const items = o.routes.map(r => `<li>${ltr(r)}</li>`).join('');
+            return t('<p>There are <b>{routes}</b> with no router in common:</p>', { routes: tn(o.count, '{n} route', '{n} routes') }) + `<ul>${items}</ul>`
+              + (direct
+                ? t('<p>One of them is a direct cable that needs no router, so no router failure can cut the link.</p>')
+                : o.count > 1
+                ? t('<p>So any {n} of the routers can fail and the data centres still reach each other. If {all} fail, the link can be lost.</p>', { n: o.count - 1, all: o.count })
+                : t('<p>There is no backup: one failing router can cut the link.</p>'));
+          },
+        },
+      ],
+    },
+
+    queens: {
+      intro: t('The queens puzzle is a small model of many scheduling problems: place things one at a time, check the rules after each one, and step back when you get stuck. That method is called backtracking.'),
+      uses: [
+        {
+          id: 'sensors',
+          field: t('Planning with rules'),
+          title: t('Placing sensors that must not see each other'),
+          summary: t('Each row of a field needs one laser sensor, and no sensor may stand in another one’s beam.'),
+          mapping: [
+            [t('Square'), t('a possible place for a sensor')],
+            [t('Queen'), t('a sensor; its beams run along the row, the column and both diagonals')],
+            [t('Result'), t('one sensor per row, none in another’s beam')],
+          ],
+          story: t('The field is a grid of 4 by 4 places. The planner puts one sensor in each row, always in the first place that is out of every beam. When a row has no such place left, it goes back and moves the sensor before it.'),
+          key: [[t('Queen'), t('a sensor')], [t('Marked squares'), t('covered by a beam')]],
+          tryThis: t('Go back, choose size 3 and run again: some sets of rules have no solution, and backtracking proves it.'),
+          options: { size: '4' },
+          explain(o) {
+            return (o.solved
+              ? t('<p>All <b>{size}</b> sensors have a place where no beam touches another sensor.</p>', { size: o.size })
+              : t('<p>There is <b>no way</b> to place {size} sensors on this field. The search tried every possibility, so this is a proof.</p>', { size: o.size }))
+              + t('<p>The planner tried {placements} places and had to take a sensor back {backtracks} times. Exam timetables, staff rosters and sudoku solvers work the same way, with different rules.</p>', { placements: o.placements, backtracks: o.backtracks });
+          },
+        },
+      ],
+    },
+
+    tsp: {
+      intro: t('The travelling salesman problem asks for the shortest round trip that visits every stop once. With a few stops a computer can prove the best answer; with many, it settles for a very good one.'),
+      uses: [
+        {
+          id: 'courier',
+          field: t('Parcel delivery'),
+          title: t('A courier’s daily round'),
+          summary: t('A van leaves the depot, visits five customers and comes back. In which order should it drive?'),
+          mapping: [
+            [t('Vertex'), t('the depot or a customer')],
+            [t('Edge weight'), t('kilometres between two stops')],
+            [t('Result'), t('the shortest round trip')],
+          ],
+          story: t('Five parcels are on the van. The number of possible orders grows very fast with every extra stop, so the search drops an order as soon as it can no longer beat the best one found so far.'),
+          key: [['Depot', t('start and end of the round')], ['C1 … C5', t('customers')], [t('Weights'), t('kilometres')]],
+          tryThis: t('Change the method to nearest neighbour and run again: always driving to the closest stop is easy, but look at the total.'),
+          options: { method: 'exact' },
+          look: { nodes: { Depot: 'warehouse', '*': 'home' }, edges: 'road' },
+          graph: {
+            directed: false, geometric: true, source: 0, target: -1,
+            nodes: [['Depot', 440, 260], ['C1', 330, 130], ['C2', 120, 110], ['C3', 620, 150], ['C4', 800, 380], ['C5', 180, 420]],
+            edges: ALL_PAIRS(6),
+          },
+          explain(o) {
+            if (!o.found) return t('<p>These roads do not allow a round trip through every stop.</p>');
+            let html = t('<p>Round trip: <b>{tour}</b>, <b>{cost} km</b>.</p>', { tour: ltr(o.tour), cost: o.cost });
+            if (o.optimal) html += t('<p>This is the shortest round possible.</p>');
+            else html += t('<p>The shortest round is {best} km, so this one is {extra} km longer than it has to be.</p>', { best: o.optimalCost, extra: o.extra });
+            return html + t('<p>Real delivery companies have hundreds of stops and time windows, so they start from a quick round and keep improving it, as the 2-opt method does.</p>');
+          },
+        },
+      ],
+    },
+
+    caesar: {
+      intro: t('The Caesar cipher moves every letter a fixed number of places along the alphabet. It protects nothing today, but it is still handy for text that should not be readable at first glance.'),
+      uses: [
+        {
+          id: 'spoiler',
+          field: t('Online forums'),
+          title: t('Hiding a spoiler with ROT13'),
+          summary: t('You want to discuss the end of a film without spoiling it for people who only scroll past.'),
+          mapping: [
+            [t('Message'), t('the spoiler')],
+            [t('Shift'), t('13 places, half the alphabet, known to everyone')],
+            [t('Result'), t('text nobody reads by accident')],
+          ],
+          story: t('Forums have used a shift of 13, called ROT13, since the 1980s. The alphabet has 26 letters, so shifting by 13 twice brings every letter home: the same step hides and reveals.'),
+          key: [[t('Top row'), t('the spoiler')], [t('Bottom row'), t('what you post')]],
+          tryThis: t('Copy the hidden text into the message box, change the mode to crack and run again: the computer finds the shift by itself, so never use this for a real secret.'),
+          options: { mode: 'encrypt', shift: '13', message: 'The butler did it!' },
+          explain(o) {
+            if (o.mode === 'crack') return t('<p>The computer guessed a shift of <b>{shift}</b> and read: <b>{text}</b>. It only had to try 26 shifts.</p>', { shift: o.shift, text: ltr(o.output) });
+            const text = t('<p>The text becomes <b>{text}</b>.</p>', { text: ltr(o.output) });
+            if (o.mode === 'decrypt') return text + t('<p>If it still looks like nonsense, it was hidden with another shift. There are only 25 to try.</p>');
+            return text + (Number(o.options.shift) === 13
+              ? t('<p>Readers who want to know shift it by 13 again. This hides text from the eye, not from anyone who tries.</p>')
+              : t('<p>To read it, shift back by {shift}. There are only 25 real shifts to try, so this hides text from the eye, not from anyone who tries.</p>', { shift: Number(o.options.shift) }));
+          },
+        },
+      ],
+    },
+
+    vigenere: {
+      intro: t('Vigenère uses a different shift for each letter, taken from a keyword. The same letter no longer always turns into the same code letter, which kept simple letter counting from working for centuries.'),
+      uses: [
+        {
+          id: 'telegraph',
+          field: t('History'),
+          title: t('A field telegram in the 1860s'),
+          summary: t('Telegraph wires can be tapped. Two camps share a key phrase and send their orders in code.'),
+          mapping: [
+            [t('Message'), t('the order to send')],
+            [t('Key'), t('a phrase both camps know')],
+            [t('Result'), t('what anyone tapping the wire reads')],
+          ],
+          story: t('In the American Civil War the Confederate side sent messages in Vigenère, and one of its key phrases was “Manchester Bluff”. Each letter of the order is shifted by the key letter written below it.'),
+          key: [[t('Key row'), t('the key phrase, repeated under the message')], [t('Bottom row'), t('what goes over the wire')]],
+          tryThis: t('Shorten the key to one letter and run again: every letter now moves by the same amount, and you are back at the Caesar cipher.'),
+          options: { mode: 'encrypt', message: 'Send supplies by river', key: 'MANCHESTERBLUFF' },
+          explain(o) {
+            const shown = t('<p>The text becomes <b>{text}</b>.</p>', { text: ltr(o.output) });
+            const spread = o.options.mode === 'encrypt' ? letterSpread(o.options.message, o.output) : null;
+            return shown
+              + (spread ? t('<p>The letter “{letter}” turned into {codes}: counting letters no longer gives it away at once.</p>', { letter: esc(spread.letter), codes: list(spread.codes) }) : '')
+              + t('<p>It was still broken: a key that repeats leaves a rhythm in the code, and the Union side read many of these messages.</p>');
+          },
+        },
+      ],
+    },
+
+    xor: {
+      intro: t('XOR compares two bits and gives 1 when they differ. Doing it twice with the same value brings the original back. Ciphers use that, and so do disks that survive a crash.'),
+      uses: [
+        {
+          id: 'raid',
+          field: t('Data storage'),
+          title: t('Rebuilding a broken disk'),
+          summary: t('A server keeps three disks: two with data and one with their XOR. When a disk dies, nothing is lost.'),
+          mapping: [
+            [t('Message'), t('the data on disk A')],
+            [t('Key'), t('the data on disk B')],
+            [t('Result'), t('the parity, stored on disk C')],
+          ],
+          story: t('Disk C stores A XOR B, called the parity. If disk A breaks, C XOR B gives A back, and if disk B breaks, C XOR A gives B back. This is the idea behind RAID 5.'),
+          key: [[t('Message row'), t('disk A')], [t('Key row'), t('disk B')], [t('Result row'), t('disk C, the parity')]],
+          tryThis: t('Change one letter of disk A and run again: only the parity at that place changes, so updating it is cheap.'),
+          options: { mode: 'encrypt', pad: 'repeat', message: 'Photo 7.jpg', key: 'Invoice.pdf' },
+          explain(o) {
+            if (o.options.mode !== 'encrypt' || o.options.pad !== 'repeat') {
+              return t('<p>With these settings the simulator shows XOR as a cipher, not as a disk array. Press “Reset demo” to go back to the three disks.</p>');
+            }
+            return t('<p>Disk C stores <b>{hex}</b>. It takes the space of one disk, yet it protects both.</p>', { hex: ltr(o.hex) })
+              + t('<p>XOR those bytes with disk B and disk A comes back exactly. With one parity disk, one broken disk is fine; two broken at once are not.</p>');
+          },
+        },
+      ],
+    },
+
+    sha256: {
+      intro: t('SHA-256 turns any data into a fingerprint of 256 bits. The same data always gives the same fingerprint, and the smallest change gives a completely different one.'),
+      uses: [
+        {
+          id: 'download',
+          field: t('Software downloads'),
+          title: t('Is this file the real one?'),
+          summary: t('A project publishes the SHA-256 of its installer. You compare it with the hash of the file you downloaded.'),
+          mapping: [
+            [t('Message'), t('the contents of the file')],
+            [t('Digest'), t('the fingerprint shown on the download page')],
+            [t('Result'), t('same fingerprint, same file')],
+          ],
+          story: t('The short text here stands for a whole file. The demo hashes it, then flips a single bit, as a damaged download would, and hashes it again.'),
+          key: [[t('Original digest'), t('what the project published')], [t('Changed digest'), t('what your damaged copy gives')]],
+          tryThis: t('Change the mode to hash and type any text: however long the text is, the digest stays the same length.'),
+          options: { mode: 'avalanche', message: 'installer 2.1' },
+          explain(o) {
+            if (o.options.mode !== 'avalanche') {
+              return t('<p>The fingerprint is <b>{digest}</b>. If your copy gives the same 64 characters, it is the same file.</p>', { digest: ltr(o.digest) });
+            }
+            return t('<p>The published fingerprint starts with <b>{first}</b>, the damaged file’s with <b>{second}</b>.</p>', { first: ltr(o.digest.slice(0, 8)), second: ltr(o.changedDigest.slice(0, 8)) })
+              + t('<p>One changed bit in the file changed <b>{bits} of the 256 bits</b> of the fingerprint, so nobody could overlook it. The hash must come from a place you trust: whoever swaps the file could swap a hash beside it too.</p>', { bits: o.changedBits });
+          },
+        },
+      ],
+    },
+
+    'password-hashing': {
+      intro: t('Websites should never store your password, only a slow, salted hash of it. Then a stolen database does not hand over the passwords, and every guess costs the thief real work.'),
+      uses: [
+        {
+          id: 'breach',
+          field: t('Website security'),
+          title: t('A thief with a stolen user database'),
+          summary: t('Someone has copied a shop’s user table and tries common passwords against one account.'),
+          mapping: [
+            [t('Message'), t('the password Bob chose')],
+            [t('Login attempt'), t('the thief’s guess')],
+            [t('Salt'), t('random bytes, different for each user')],
+            [t('Iterations'), t('how much work each guess costs')],
+          ],
+          story: t('Alice and Bob chose the same password, but their salts differ, so their stored hashes do too. The thief guesses “letmein” for Bob’s account and has to repeat the whole slow hash to check it.'),
+          key: [['Alice, Bob, Carol, Dana', t('users in the stolen table')], ['PBKDF2', t('the slow, salted hash')]],
+          tryThis: t('Change the guess to “sunshine”, which is Bob’s password, and run again. A strong hash cannot save a password that is easy to guess.'),
+          options: { account: 'bob', iterations: '4', message: 'sunshine', key: 'letmein' },
+          explain(o) {
+            return (o.verified
+              ? t('<p><b>The guess was right.</b> The hash did its job, but this password is on every list of common passwords.</p>')
+              : t('<p><b>The guess was wrong,</b> and checking it still cost the full work.</p>'))
+              + t('<p>Here one guess costs {work}. Real sites use hundreds of thousands, and the salt forces the thief to start again for every user.</p>', { work: tn(o.iterations, '{n} round of HMAC', '{n} rounds of HMAC') });
+          },
+        },
+      ],
+    },
+
+    hmac: {
+      intro: t('HMAC adds a tag to a message that only someone with the shared key could have made. It does not hide the message; it proves who sent it and that nobody changed it.'),
+      uses: [
+        {
+          id: 'payment',
+          field: t('Online payments'),
+          title: t('Is this payment message real?'),
+          summary: t('A payment service tells a shop “order 42 is paid”. How does the shop know the message is real?'),
+          mapping: [
+            [t('Shared key'), t('known only to the shop and the payment service')],
+            [t('Message'), t('what the payment service sent')],
+            [t('Message received'), t('what arrived at the shop')],
+            [t('Result'), t('accept only when both tags match')],
+          ],
+          story: t('The payment service sends the amount together with its HMAC tag. On the way someone changes the amount from 10 to 99. The shop works out the tag again from what it received.'),
+          key: [[t('Sent tag'), t('made by the payment service')], [t('New tag'), t('worked out by the shop')]],
+          tryThis: t('Change the received message back to amount=10 and run again: the tags match, and the shop accepts it.'),
+          options: { mode: 'verify', key: 'shop and bank key', message: 'order=42 amount=10', message2: 'order=42 amount=99', key2: 'shop and bank key' },
+          explain(o) {
+            if (o.options.mode !== 'verify') return t('<p>The tag is <b>{tag}</b>. The payment service sends it along with the message.</p>', { tag: ltr(o.tag) });
+            return o.verified
+              ? t('<p><b>The shop accepts the message.</b> All 32 bytes of the tag match, so it came from someone with the key and was not changed.</p>')
+              : t('<p><b>The shop rejects the message.</b> {n} of the 32 bytes of the tag differ. Whoever changed it did not have the key, so they could not make a matching tag.</p>', { n: o.differentBytes });
+          },
+        },
+      ],
+    },
+
+    rsa: {
+      intro: t('RSA has two keys: a public one that locks and a private one that opens. So a stranger can send you a secret without ever meeting you first.'),
+      uses: [
+        {
+          id: 'bank',
+          field: t('Online banking'),
+          title: t('Sending a code only the bank can read'),
+          summary: t('You need to send a secret number to your bank over a network other people can watch.'),
+          mapping: [
+            [t('Public key'), t('(n, e): on the bank’s website, for everyone')],
+            [t('Private key'), t('d: never leaves the bank')],
+            [t('Message'), t('your secret number')],
+          ],
+          story: t('The bank picks two primes and publishes (n, e). You lock the number 1234 with it. Everyone can see the locked number, but only the bank has d, so only the bank can open it.'),
+          key: [['p, q, d', t('the bank’s secrets')], ['n, e', t('public')], ['m', t('your number')], ['c', t('what the network sees')]],
+          tryThis: t('Change the primes to 101 and 113 and run again: a bigger n is harder to split. Real keys use primes hundreds of digits long.'),
+          options: { mode: 'number', exponent: 'auto', p: '61', q: '53', message: '1234' },
+          explain(o) {
+            return t('<p>The network sees only <b>{c}</b>. The bank opens it with its private key and reads <b>{m}</b>.</p>', { c: ltr(o.c), m: ltr(o.decrypted) })
+              + t('<p>To open it too, a spy would have to split n = {n} into its two primes. That is easy here and hopeless at real sizes. In practice RSA carries a key or a signature, with random padding, and a faster cipher does the rest.</p>', { n: o.n });
+          },
+        },
+      ],
+    },
+
+    'diffie-hellman': {
+      intro: t('Diffie-Hellman lets two people agree on a secret key while everyone is listening. Chat apps and web browsers do something like it every time they open a secure connection.'),
+      uses: [
+        {
+          id: 'chat',
+          field: t('Private messaging'),
+          title: t('Starting a private chat'),
+          summary: t('Two phones that have never met need the same key, and the only way to talk is over the internet.'),
+          mapping: [
+            [t('Public numbers'), t('p and g, built into the app')],
+            [t('Secret numbers'), t('one on each phone, never sent')],
+            [t('Shared key'), t('locks every message of the chat')],
+          ],
+          story: t('Alice opens a chat with Bob. Each phone picks a secret number and sends one value made from it. The company running the servers sees both values, but not the key that the phones reach.'),
+          key: [['Alice, Bob', t('the two phones')], ['Eve', t('anyone on the way, even the chat company')]],
+          tryThis: t('Change the mode to man in the middle: this is why chat apps let you compare a security code with your friend.'),
+          options: { mode: 'exchange', p: '101', g: '2', a: '37', b: '58' },
+          explain(o) {
+            if (o.options.mode === 'mitm') {
+              return t('<p>Alice’s phone has the key {a} and Bob’s has {b}: Eve sits between them and reads everything.</p>', { a: o.keyAlice, b: o.keyBob })
+                + t('<p>If the two compare a code made from their keys, in person or on a call, they notice at once.</p>');
+            }
+            return t('<p>The network saw <b>{A}</b> and <b>{B}</b>. Both phones reached the key <b>{key}</b>, which was never sent.</p>', { A: o.A, B: o.B, key: o.keyAlice })
+              + t('<p>Many chat apps repeat this often, so a key stolen today does not open the messages of yesterday.</p>');
           },
         },
       ],

@@ -154,6 +154,27 @@ edge that carries flow. In the A* demos, a car, hero or robot drives the route o
 | Ride hailing & delivery | a taxi in a grid city with roadworks | a closer heuristic means less searching |
 | Route planning pitfalls | travel time on a motorway | a heuristic in the wrong unit overestimates and misses the fastest route |
 
+**Every other algorithm** has one demo:
+
+| Algorithm | Demo |
+| --- | --- |
+| Breadth-first search | the shortest chain of friends between two people |
+| Depth-first search | finding memory a program no longer needs (garbage collection) |
+| Cycle detection | tasks that wait for each other forever (deadlock) |
+| Dijkstra | the fastest way to the hospital |
+| Greedy best-first | a quick path for a crowd of monsters, straight through a swamp |
+| Vertex-disjoint paths | how many routers can fail before two data centres lose each other |
+| Eight queens | placing sensors that must not see each other |
+| Travelling salesman | a courier's daily round |
+| Caesar | hiding a spoiler with ROT13 |
+| Vigenère | a field telegram in the 1860s |
+| XOR | rebuilding a broken disk from its parity |
+| SHA-256 | checking that a download is the real file |
+| Password hashing | a thief with a stolen user database |
+| HMAC | is this payment message real? |
+| RSA | sending a code only the bank can read |
+| Diffie-Hellman | starting a private chat |
+
 Each demo explains its result in real-world terms. The explanation is computed from the finished
 run, so it stays right when you edit the graph, as each demo's "Try this" suggests.
 
@@ -255,7 +276,9 @@ text, how the problem maps onto the graph, a graph in the same format as `sample
 `outcome` comes from `STEPGRAPH_OUTCOMES[algorithm](trace, run)`, which reads the trace (and may use `run` to
 run the same graph with another algorithm for comparison); the first demos for a
 new algorithm need an entry there too. Add the expected answer to `tests/demos.js`. Write every
-text in `t('…')` and add its Arabic to `web/js/ar-demos.js`.
+text in `t('…')` and add its Arabic to `web/js/ar-demos.js`. An algorithm without a graph (queens,
+ciphers, hashes, keys) leaves out `graph` and sets its text boxes and drop-downs in `options`.
+The tests fail when an algorithm has no demo.
 
 A demo's `look` says how it is drawn: which model each vertex label gets (`'*'` for the rest, and
 `source` / `target` for the run's endpoints), the edge style (`road`, `pipe`, `corridor`, `lane`,

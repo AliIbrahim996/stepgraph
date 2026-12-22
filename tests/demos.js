@@ -17,6 +17,22 @@ const { graphFromSample, requestText, DEFAULT_SCALE } = window.STEPGRAPH_REQUEST
 
 // For each demo: values the outcome must have, and text the explanation must contain.
 const EXPECTED = {
+  bfs: { friends: { found: true, distance: 3, says: ['You → Ann → Eli → Zoe', '3 links'] } },
+  dfs: { garbage: { says: ['7 of the 9 objects', 'safe to free: Old, Tmp'] } },
+  cycle: { deadlock: { cycle: true, says: ['Deadlock:', 'T2 → T3 → T4'] } },
+  dijkstra: { ambulance: { cost: 13, says: ['Base → B → A → C → E → Hosp', '13 minutes over 5 streets'] } },
+  greedy: { swamp: { cost: 17, optimalCost: 9, optimal: false, expanded: 8, says: ['17 seconds', 'fastest path takes 9 seconds'] } },
+  vdp: { backup: { count: 3, says: ['3 routes', 'any 2 of the routers can fail'] } },
+  queens: { sensors: { solved: true, size: 4, says: ['All 4 sensors'] } },
+  tsp: { courier: { cost: 39, optimal: true, says: ['shortest round possible'] } },
+  caesar: { spoiler: { says: ['Gur ohgyre qvq vg!', 'shift it by 13 again'] } },
+  vigenere: { telegraph: { says: ['Eeaf zyhipzfd vd wuvrt', 'The letter “S” turned into E, Z, D'] } },
+  xor: { raid: { says: ['19 06 19 1B 06 43 52 00 1A 14 01'] } },
+  sha256: { download: { changedBits: 108, says: ['3c3f712a', 'f87f53ee', '108 of the 256 bits'] } },
+  'password-hashing': { breach: { verified: false, says: ['The guess was wrong', '4 rounds of HMAC'] } },
+  hmac: { payment: { verified: false, says: ['rejects the message', '32 of the 32 bytes'] } },
+  rsa: { bank: { says: ['sees only 2183', 'reads 1234', 'n = 3233'] } },
+  'diffie-hellman': { chat: { says: ['saw 55 and 47', 'reached the key 82'] } },
   astar: {
     gps: { cost: 12, expanded: 5, dijkstraExpanded: 15, says: ['Home → Lib → Univ → Work', '12 km', 'saved 67%', 'straight-line distance never overestimates'] },
     game: { cost: 15, optimal: true, says: ['15 tiles', 'd5 → e5', 'saving is small', 'Manhattan distance never overestimates'] },
@@ -53,6 +69,31 @@ function deleteNode(graph, label, ends) {
 
 // Demos as the user changes them, following a "Try this" or poking at the explanation.
 const VARIANTS = [
+  { algorithm: 'bfs', use: 'friends', edit: (g, ends) => { ends.target = -1; }, expect: { target: '' }, says: ['11 of the 11 people'], lacks: ['No chain'] },
+  { algorithm: 'dfs', use: 'garbage', edit: (g, ends) => { ends.target = 3; }, expect: { target: 'Menu' }, says: ['stops as soon as it finds it'], lacks: ['safe to free'] },
+  { algorithm: 'dijkstra', use: 'ambulance', edit: (g, ends) => { ends.target = -1; }, expect: {}, says: ['Choose a target'], lacks: ['No open street'] },
+  { algorithm: 'cycle', use: 'deadlock', edit: g => { g.directed = false; }, expect: {}, says: ['Waiting has a direction'], lacks: ['Deadlock:', 'No deadlock'] },
+  { algorithm: 'vdp', use: 'backup', edit: g => { g.edges.push({ u: 0, v: 7, w: 1 }); }, expect: { count: 4 }, says: ['direct cable'], lacks: ['the link can be lost'] },
+  { algorithm: 'caesar', use: 'spoiler', options: { mode: 'decrypt', shift: '5' }, expect: {}, says: ['another shift'], lacks: ['shift back by'] },
+  { algorithm: 'xor', use: 'raid', options: { mode: 'reuse', message: 'Meet', message2: 'a map' }, expect: {}, says: ['Reset demo'], lacks: ['undefined'] },
+  { algorithm: 'xor', use: 'raid', options: { pad: 'pad' }, expect: {}, says: ['Reset demo'], lacks: ['Disk C stores'] },
+  { algorithm: 'bfs', use: 'friends', edit: g => deleteEdge(g, 'Eli', 'Zoe'), expect: { distance: 4 }, says: ['4 links'] },
+  { algorithm: 'dfs', use: 'garbage', edit: g => deleteEdge(g, 'Root', 'Cart'), expect: {}, says: ['5 of the 9 objects', 'Cart, Item2, Old, Tmp'] },
+  { algorithm: 'cycle', use: 'deadlock', edit: g => deleteEdge(g, 'T4', 'T2'), expect: { cycle: false }, says: ['No deadlock', 'finish in this order: '], lacks: ['Deadlock:'] },
+  { algorithm: 'dijkstra', use: 'ambulance', edit: g => { g.edges.find(e => e.u === 2 && e.v === 5).w = 8; }, expect: { cost: 12 }, says: ['Base → B → E → Hosp', '3 streets'] },
+  { algorithm: 'vdp', use: 'backup', edit: (g, ends) => deleteNode(g, 'R3', ends), expect: { count: 2 }, says: ['any 1 of the routers'] },
+  { algorithm: 'greedy', use: 'swamp', edit: (g, ends) => deleteNode(g, 'c3', ends), expect: { cost: 9, optimal: true }, says: ['also the fastest path'] },
+  { algorithm: 'queens', use: 'sensors', options: { size: '3' }, expect: { solved: false }, says: ['no way to place 3'], lacks: ['All 3'] },
+  { algorithm: 'tsp', use: 'courier', options: { method: 'nearest' }, expect: { cost: 41, extra: 2 }, says: ['shortest round is 39 km', '2 km longer'] },
+  { algorithm: 'caesar', use: 'spoiler', options: { mode: 'crack', message: 'Gur ohgyre qvq vg!' }, expect: {}, says: ['guessed a shift of 13'] },
+  { algorithm: 'caesar', use: 'spoiler', options: { message: '<img src=x onerror=alert(1)>' }, expect: {}, says: ['&lt;'] },
+  { algorithm: 'vigenere', use: 'telegraph', options: { key: 'M' }, expect: {}, says: ['The text becomes'], lacks: ['turned into'] },
+  { algorithm: 'sha256', use: 'download', options: { mode: 'hash' }, expect: {}, says: ['3c3f712ae8d6bd98'], lacks: ['undefined', 'NaN'] },
+  { algorithm: 'password-hashing', use: 'breach', options: { key: 'sunshine' }, expect: { verified: true }, says: ['The guess was right'] },
+  { algorithm: 'hmac', use: 'payment', options: { message2: 'order=42 amount=10' }, expect: { verified: true }, says: ['accepts the message'] },
+  { algorithm: 'hmac', use: 'payment', options: { mode: 'tag' }, expect: {}, says: ['The tag is'], lacks: ['undefined'] },
+  { algorithm: 'rsa', use: 'bank', options: { p: '101', q: '113' }, expect: {}, says: ['reads 1234', 'n = 11413'] },
+  { algorithm: 'diffie-hellman', use: 'chat', options: { mode: 'mitm' }, expect: {}, says: ['Eve sits between them'] },
   { algorithm: 'astar', use: 'gps', options: { heuristic: 'zero' }, expect: { cost: 12 },
     says: ['With no heuristic, A* expanded 15', 'Like Dijkstra, it is still guaranteed'], lacks: ['straight-line distance never', 'saving is small'] },
   { algorithm: 'astar', use: 'taxi', options: { heuristic: 'euclidean' }, expect: { cost: 13 },
@@ -65,8 +106,16 @@ const VARIANTS = [
     says: ['4 jobs', 'Bob → Dev'], lacks: ['Dev →', 'QA →', 'Ops →', 'UX →'] },
 ];
 
+let catalog = []; // the core's algorithms, filled in before the checks run
+
 // The request the page sends for a demo (graph and options as startDemo() sets them up).
 function demoRequest(algorithm, use, { options = {}, edit } = {}) {
+  // An algorithm without a graph starts from its drop-downs' and text boxes' first values, as on the page.
+  if (!use.graph) {
+    const algo = catalog.find(a => a.id === algorithm);
+    const all = { ...Object.fromEntries([...algo.options.map(o => [o.key, o.choices[0].id]), ...algo.inputs.map(i => [i.key, i.default])]), ...(use.options || {}), ...options };
+    return overrides => ({ text: requestText({ algorithm, graph: { directed: false }, source: -1, target: -1, options: { ...all, ...overrides }, usesGraph: false }), options: { ...all, ...overrides } });
+  }
   const merged = { ...(use.options || {}), ...options };
   const graph = graphFromSample(use.graph, Number(merged.scale) || DEFAULT_SCALE);
   const ends = { source: use.graph.source, target: use.graph.target };
@@ -155,6 +204,7 @@ function checkScenarios(check, core) {
 }
 
 createStepgraph().then(core => {
+  catalog = JSON.parse(core.ccall('stepgraph_catalog', 'string', [], []));
   let checks = 0, failures = 0;
   const check = (ok, what) => {
     checks++;
@@ -208,6 +258,12 @@ createStepgraph().then(core => {
       const { says, ...values } = expected;
       runCase(name, algorithm, use, {}, values, says);
     }
+  }
+
+  for (const algo of catalog) {
+    const group = window.STEPGRAPH_APPLICATIONS[algo.id];
+    check(!!group && group.uses.length > 0, `${algo.id}: no real-world demo`);
+    for (const use of (group && group.uses) || []) check(!!use.graph === algo.usesGraph, `${algo.id}/${use.id}: ${algo.usesGraph ? 'needs a graph' : 'must not have a graph'}`);
   }
 
   for (const variant of VARIANTS) {
