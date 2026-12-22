@@ -683,6 +683,84 @@ namespace
 		problem("23", "5", "6", "15", "13", "other", "man-in-the-middle");
 	}
 
+	void testSignatures()
+	{
+		Request request;
+		request.algorithm = "signatures";
+		request.mode = "sign";
+		request.primeP = "61";
+		request.primeQ = "53";
+		request.message = "Pay Bob 10 euros";
+		request.message2 = "Pay Bob 90 euros";
+		request.dhEve = "1234";
+		const auto runOnce = [&]()
+		{
+			expect("signature request validates (" + request.mode + ")", validate(request), "");
+			Tracer tracer;
+			runSignatures(request, tracer);
+			checks++;
+			if (tracer.stepCount() < 15 || tracer.stepCount() > 90)
+			{
+				failures++;
+				std::printf("FAIL  signatures %s has %zu steps, expected 15-90\n", request.mode.c_str(), tracer.stepCount());
+			}
+			return tracer;
+		};
+		const Tracer good = runOnce();
+		expect("signature keys", good.result("n") + " " + good.result("e") + " " + good.result("d"), "3233 17 2753");
+		expect("signature verifies", good.result("valid"), "true");
+		expect("signature is h^d", good.result("signature"), std::to_string(modPow(std::stoull(good.result("h")), 2753, 3233)));
+		expect("signature opens to h", good.result("openedHash"), good.result("h"));
+		const std::string json = good.toJson("signatures");
+		expect("signature layout and note", json.find("\"layout\":\"pipeline\"") != std::string::npos
+			&& json.find("teaching implementation") != std::string::npos ? "ok" : "missing", "ok");
+
+		request.mode = "tamper";
+		const Tracer changed = runOnce();
+		expect("changed message fails", changed.result("valid"), "false");
+		expect("changed message keeps the signature", changed.result("signature"), good.result("signature"));
+		request.message2 = request.message;
+		expect("unchanged message still verifies", runOnce().result("valid"), "true");
+
+		request.mode = "forge";
+		expect("forged signature fails", runOnce().result("valid"), "false");
+		request.dhEve = "2753";
+		const Tracer lucky = runOnce();
+		expect("guessing d itself verifies", lucky.result("valid"), "true");
+		checks++;
+		if (lucky.summary().find("her guess works like d") == std::string::npos)
+		{
+			failures++;
+			std::printf("FAIL  a lucky forgery is not explained: %s\n", lucky.summary().c_str());
+		}
+
+		// The largest keys, and text outside A-Z.
+		request.mode = "sign";
+		request.primeP = "46337";
+		request.primeQ = "46327";
+		request.message = "\xD8\xB3\xD9\x84\xD8\xA7\xD9\x85 \xF0\x9F\x91\x8B";
+		expect("largest keys verify", runOnce().result("valid"), "true");
+
+		const auto problem = [&](const std::string& mode, const std::string& message, const std::string& message2, const std::string& guess,
+			const std::string& p, const std::string& part)
+		{
+			Request r;
+			r.algorithm = "signatures";
+			r.mode = mode; r.message = message; r.message2 = message2; r.dhEve = guess; r.primeP = p; r.primeQ = "53";
+			const std::string found = validate(r);
+			expect("signature error: " + part, found.find(part) == std::string::npos ? found : part, part);
+		};
+		problem("other", "a", "b", "1", "61", "forge a signature");
+		problem("sign", "", "", "", "61", "Type a message");
+		problem("sign", std::string(33, 'a'), "", "", "61", "at most 32");
+		problem("tamper", "a", "", "", "61", "Bob receives");
+		problem("tamper", "a", std::string(33, 'a'), "", "61", "received message of at most 32");
+		problem("forge", "a", "", "", "61", "guess for d");
+		problem("forge", "a", "", "3233", "61", "n - 1 = 3232");
+		problem("sign", "a", "", "", "60", "not prime");
+		problem("sign", "a", "", "", "53", "different");
+	}
+
 	void testHmac()
 	{
 		Request request;
@@ -891,7 +969,7 @@ namespace
 			const std::string extra = algorithm == "maxflow" || algorithm == "vdp" ? "strategy dfs\n" : "";
 			expect("200-vertex chain (" + algorithm + ")", isError(runFromText("algorithm " + algorithm + "\n" + extra + chain)), "ok");
 		}
-		expect("catalog size", std::to_string(catalog().size()), "18");
+		expect("catalog size", std::to_string(catalog().size()), "19");
 		Request emptyHash;
 		emptyHash.algorithm = "sha256";
 		emptyHash.mode = "hash";
@@ -950,6 +1028,7 @@ int main()
 	testHmac();
 	testRsa();
 	testDiffieHellman();
+	testSignatures();
 	testTravellingSalesman();
 	testRequests();
 	std::printf("%d checks, %d failed\n", checks, failures);

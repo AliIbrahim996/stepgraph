@@ -55,12 +55,6 @@ namespace stepgraph
 			return true;
 		}
 
-		//! The numbers a run works with, once the request is known to be valid.
-		struct Keys
-		{
-			std::uint64_t p{ 0 }, q{ 0 }, n{ 0 }, phi{ 0 }, e{ 0 }, d{ 0 };
-		};
-
 		//! The e to use: the chosen one, or the first of 65537, 3, 5, 17, 257 that fits.
 		std::uint64_t pickExponent(const std::string& choice, std::uint64_t phiValue)
 		{
@@ -169,14 +163,21 @@ namespace stepgraph
 		return "";
 	}
 
-	void runRsa(const Request& request, Tracer& tr)
+	RsaKeys rsaKeys(const Request& request)
 	{
-		Keys k;
+		RsaKeys k;
 		parseWhole(request.primeP, 5, k.p);
 		parseWhole(request.primeQ, 5, k.q);
 		k.n = k.p * k.q;
 		k.phi = (k.p - 1) * (k.q - 1);
 		k.e = pickExponent(request.exponent, k.phi);
+		k.d = static_cast<std::uint64_t>(modInverse(static_cast<std::int64_t>(k.e), static_cast<std::int64_t>(k.phi)));
+		return k;
+	}
+
+	void runRsa(const Request& request, Tracer& tr)
+	{
+		RsaKeys k = rsaKeys(request);
 		const bool word = request.mode == "word";
 
 		Graph view;

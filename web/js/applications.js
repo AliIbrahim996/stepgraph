@@ -129,6 +129,7 @@
     hmac: (trace, run, options) => ({ ...trace.result, options, verified: trace.result.verified === 'true', differentBytes: Number(trace.result.differentBytes) }),
     rsa: withOptions,
     'diffie-hellman': withOptions,
+    signatures: (trace, run, options) => ({ ...trace.result, options, valid: trace.result.valid === 'true' }),
   };
   window.STEPGRAPH_OUTCOMES.greedy = window.STEPGRAPH_OUTCOMES.astar;
 
@@ -1217,6 +1218,36 @@
             }
             return t('<p>The network saw <b>{A}</b> and <b>{B}</b>. Both phones reached the key <b>{key}</b>, which was never sent.</p>', { A: o.A, B: o.B, key: o.keyAlice })
               + t('<p>Many chat apps repeat this often, so a key stolen today does not open the messages of yesterday.</p>');
+          },
+        },
+      ],
+    },
+
+    signatures: {
+      intro: t('A digital signature proves who wrote something and that nobody changed it since. Anyone can check it, but only the owner of the private key can make it.'),
+      uses: [
+        {
+          id: 'update',
+          field: t('Software updates'),
+          title: t('Is this update really from the maker?'),
+          summary: t('Your phone downloads an update over a network it cannot trust. How does it know the update is genuine?'),
+          mapping: [
+            [t('Private key'), t('kept safe by the company that makes the phone')],
+            [t('Public key'), t('built into every phone')],
+            [t('Message'), t('the update')],
+            [t('Result'), t('install it only when the signature is valid')],
+          ],
+          story: t('Alice stands for the company, and Bob for your phone. The company signs each update once. On the way someone swaps the update for one of their own, but the signature still belongs to the real one.'),
+          key: [['Alice', t('the company')], ['Bob', t('your phone')], ['Eve', t('someone who controls the network')]],
+          tryThis: t('Change the mode to sign and verify and run again: the untouched update is accepted.'),
+          options: { mode: 'tamper', message: 'Update 5.2 from Alice', message2: 'Update 5.2 with a virus', p: '61', q: '53' },
+          explain(o) {
+            const rest = t('<p>The key on the phone does not have to be secret, because it can only check signatures, not make them. That is why millions of phones can carry the same public key.</p>');
+            if (!o.valid) return t('<p><b>The phone refuses the update.</b> The signature opens to {opened}, but the update that arrived hashes to {own}.</p>', { opened: o.openedHash, own: o.ownHash }) + rest;
+            const same = o.options.mode === 'sign' || (o.options.mode === 'tamper' && o.options.message === o.options.message2);
+            return (same
+              ? t('<p><b>The phone installs the update.</b> The signature and the update both give {own}, so it comes from the maker, unchanged.</p>', { own: o.ownHash })
+              : t('<p><b>The phone is fooled.</b> Both give {own}, but only because the demo key is tiny. Real keys are far too big for this to happen.</p>', { own: o.ownHash })) + rest;
           },
         },
       ],

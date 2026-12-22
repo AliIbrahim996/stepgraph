@@ -663,5 +663,24 @@
     '{n} streets': many('شارع واحد', 'شارعان', '{n} شوارع', '{n} شارعًا'),
     '{n} routes': many('طريق واحد', 'طريقان', '{n} طرق', '{n} طريقًا'),
     '{n} rounds of HMAC': many('جولة HMAC واحدة', 'جولتا HMAC', '{n} جولات HMAC', '{n} جولة HMAC'),
+
+    // ---- Digital signatures
+    'A digital signature proves who wrote something and that nobody changed it since. Anyone can check it, but only the owner of the private key can make it.': 'يثبت التوقيع الرقمي من كتب الشيء وأن أحدًا لم يغيّره بعد ذلك. يستطيع أي شخص التحقق منه، لكن لا يصنعه إلا صاحب المفتاح الخاص.',
+    'Software updates': 'تحديثات البرامج',
+    'Is this update really from the maker?': 'هل هذا التحديث من الصانع حقًا؟',
+    'Your phone downloads an update over a network it cannot trust. How does it know the update is genuine?': 'ينزّل هاتفك تحديثًا عبر شبكة لا يستطيع الوثوق بها. كيف يعرف أن التحديث أصلي؟',
+    'kept safe by the company that makes the phone': 'تحفظه الشركة التي تصنع الهاتف',
+    'built into every phone': 'مدمج في كل هاتف',
+    'the update': 'التحديث',
+    'install it only when the signature is valid': 'ثبّته فقط حين يكون التوقيع صالحًا',
+    'Alice stands for the company, and Bob for your phone. The company signs each update once. On the way someone swaps the update for one of their own, but the signature still belongs to the real one.': 'تمثّل Alice الشركة، ويمثّل Bob هاتفك. توقّع الشركة كل تحديث مرة واحدة. وفي الطريق يبدّل أحدهم التحديث بآخر من عنده، لكن التوقيع ما زال يخص التحديث الحقيقي.',
+    'the company': 'الشركة',
+    'your phone': 'هاتفك',
+    'someone who controls the network': 'شخص يتحكم في الشبكة',
+    'Change the mode to sign and verify and run again: the untouched update is accepted.': 'غيّر الوضع إلى «توقيع وتحقق» وشغّل من جديد: يُقبل التحديث الذي لم يمسّه أحد.',
+    '<p>The key on the phone does not have to be secret, because it can only check signatures, not make them. That is why millions of phones can carry the same public key.</p>': '<p>لا يلزم أن يكون المفتاح الذي في الهاتف سريًا، لأنه لا يستطيع إلا التحقق من التوقيعات، لا صنعها. لذلك تستطيع ملايين الهواتف حمل المفتاح العام نفسه.</p>',
+    '<p><b>The phone refuses the update.</b> The signature opens to {opened}, but the update that arrived hashes to {own}.</p>': '<p><b>يرفض الهاتف التحديث.</b> يعطي فتح التوقيع {opened}، لكن تجزئة التحديث الذي وصل هي {own}.</p>',
+    '<p><b>The phone installs the update.</b> The signature and the update both give {own}, so it comes from the maker, unchanged.</p>': '<p><b>يثبّت الهاتف التحديث.</b> يعطي التوقيع والتحديث كلاهما {own}، فهو من الصانع ولم يتغير.</p>',
+    '<p><b>The phone is fooled.</b> Both give {own}, but only because the demo key is tiny. Real keys are far too big for this to happen.</p>': '<p><b>خُدع الهاتف.</b> يعطي كلاهما {own}، لكن السبب الوحيد أن مفتاح العرض صغير جدًا. أما المفاتيح الحقيقية فأكبر بكثير من أن يحدث هذا معها.</p>',
   });
 })();

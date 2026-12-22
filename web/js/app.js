@@ -596,6 +596,22 @@
       const o = state.options;
       const attack = o.mode === 'mitm';
       const cell = (label, x, y, sub = '') => ({ label, x, y, state: 'idle', sub });
+      if (state.algo.id === 'signatures') {
+        const forge = o.mode === 'forge';
+        return {
+          key: 'pipeline-preview-signatures-' + o.mode,
+          editable: false,
+          layout: 'pipeline',
+          nodes: [
+            cell(forge ? 'Alice' : 'Alice signs', 0, 0), cell(o.mode === 'sign' ? 'Public channel' : 'Channel, run by Eve', 1, 0), cell('Bob checks', 2, 0),
+            cell(forge ? "Eve's message" : 'Message', forge ? 1 : 0, 2, o.message || '?'),
+            cell('Verdict', 2, 6),
+          ],
+          edges: [],
+          source: -1,
+          target: -1,
+        };
+      }
       return {
         key: 'pipeline-preview-' + o.mode,
         editable: false,
@@ -1285,6 +1301,15 @@
   // Words beside a row, so its state is never shown by colour alone.
   const NUMBER_TAGS = { frontier: t('used here'), current: t('working'), path: t('result'), cycle: t('leak') };
 
+  // Set the font size so `value` fits in `room`: from the letter count for the usual monospace
+  // text, then from the drawn width, since Chinese letters and emoji are wider.
+  function fitText(element, value, room, least, most) {
+    const size = Math.max(least, Math.min(most, Math.floor(room / (0.62 * Math.max(1, Array.from(value).length)))));
+    element.setAttribute('font-size', size);
+    const width = element.getComputedTextLength(); // 0 while the canvas is hidden
+    if (width > room) element.setAttribute('font-size', Math.max(6, Math.floor(size * room / width * 10) / 10));
+  }
+
   function buildNumbers(picture) {
     svg.textContent = '';
     const rows = Math.max(1, ...picture.nodes.map(n => n.y + 1));
@@ -1316,7 +1341,7 @@
       if (row.text.textContent !== value) {
         row.text.textContent = value;
         // Long values (a word's codes, a big equation) shrink to fit the row.
-        row.text.setAttribute('font-size', Math.max(10, Math.min(row.size, Math.floor(row.room / (0.62 * Math.max(1, value.length))))));
+        fitText(row.text, value, row.room, 10, row.size);
       }
       row.tag.textContent = NUMBER_TAGS[node.state] || '';
     });
@@ -1335,11 +1360,12 @@
     });
   }
 
-  // ---- Pipeline scene (Diffie-Hellman): people and the channel between them as columns of cells;
+  // ---- Pipeline scene (Diffie-Hellman, digital signatures): people and the channel between them as columns of cells;
   // messages travel along the edges. Row 0 holds the column headings.
 
-  const PIPELINE_ROWS = 5; // rows under the headings, as in core/src/algorithms/DiffieHellman.cpp
+  const PIPELINE_ROWS = 5; // the fewest rows under the headings, as in core/src/algorithms/DiffieHellman.cpp
   const PIPELINE_TAGS = { ...NUMBER_TAGS, path: t('key'), cycle: t('Eve') };
+  const SIGNATURE_TAGS = { ...PIPELINE_TAGS, path: t('match'), cutside: t('no match') };
 
   function buildPipeline(picture) {
     svg.textContent = '';
@@ -1384,6 +1410,7 @@
   }
 
   function updatePipeline(picture) {
+    const tags = state.algo.id === 'signatures' ? SIGNATURE_TAGS : PIPELINE_TAGS;
     scene.layers.messages.textContent = ''; // a message still on its way belongs to the step before
     picture.nodes.forEach((node, i) => {
       const cell = scene.squares[i];
@@ -1393,9 +1420,9 @@
       cell.title.textContent = `${node.label}: ${value}`;
       if (cell.text.textContent !== value) {
         cell.text.textContent = value;
-        cell.text.setAttribute('font-size', Math.max(11, Math.min(25, Math.floor(cell.room / (0.62 * Math.max(1, value.length))))));
+        fitText(cell.text, value, cell.room, 11, 25);
       }
-      cell.tag.textContent = PIPELINE_TAGS[node.state] || '';
+      cell.tag.textContent = tags[node.state] || '';
     });
     picture.edges.forEach((edge, i) => { if (scene.wires[i]) scene.wires[i].g.setAttribute('class', `edge e-${edge.state}`); });
   }
@@ -1689,7 +1716,7 @@
       button.disabled = tracing || !algo.usesGraph;
     }
     $('edit').hidden = !tracing;
-    $('hint').textContent = algo.layout === 'pipeline' ? (tracing ? t('Go back to editing to change the numbers.') : t('Type the public numbers and the secrets, pick a mode and press “Run simulation”.'))
+    $('hint').textContent = algo.layout === 'pipeline' ? (tracing ? t('Go back to editing to change the numbers.') : algo.id === 'signatures' ? t('Type a message, pick the options and press “Run simulation”.') : t('Type the public numbers and the secrets, pick a mode and press “Run simulation”.'))
       : algo.layout === 'numbers' ? (tracing ? t('Go back to editing to change the numbers.') : t('Type the primes and the message, pick the options and press “Run simulation”.'))
       : algo.layout === 'strip' ? (tracing ? t('Go back to editing to change the message.') : t('Type a message, pick the options and press “Run simulation”.'))
       : !algo.usesGraph ? (tracing ? t('Go back to choose another board size.') : t('This puzzle has its own board. Choose a size and press “Run simulation”.'))
