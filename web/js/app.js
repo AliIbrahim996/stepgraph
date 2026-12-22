@@ -1301,6 +1301,15 @@
   // Words beside a row, so its state is never shown by colour alone.
   const NUMBER_TAGS = { frontier: t('used here'), current: t('working'), path: t('result'), cycle: t('leak') };
 
+  // Set the font size so `value` fits in `room`: from the letter count for the usual monospace
+  // text, then from the drawn width, since Chinese letters and emoji are wider.
+  function fitText(element, value, room, least, most) {
+    const size = Math.max(least, Math.min(most, Math.floor(room / (0.62 * Math.max(1, Array.from(value).length)))));
+    element.setAttribute('font-size', size);
+    const width = element.getComputedTextLength(); // 0 while the canvas is hidden
+    if (width > room) element.setAttribute('font-size', Math.max(6, Math.floor(size * room / width * 10) / 10));
+  }
+
   function buildNumbers(picture) {
     svg.textContent = '';
     const rows = Math.max(1, ...picture.nodes.map(n => n.y + 1));
@@ -1332,7 +1341,7 @@
       if (row.text.textContent !== value) {
         row.text.textContent = value;
         // Long values (a word's codes, a big equation) shrink to fit the row.
-        row.text.setAttribute('font-size', Math.max(10, Math.min(row.size, Math.floor(row.room / (0.62 * Math.max(1, value.length))))));
+        fitText(row.text, value, row.room, 10, row.size);
       }
       row.tag.textContent = NUMBER_TAGS[node.state] || '';
     });
@@ -1411,7 +1420,7 @@
       cell.title.textContent = `${node.label}: ${value}`;
       if (cell.text.textContent !== value) {
         cell.text.textContent = value;
-        cell.text.setAttribute('font-size', Math.max(11, Math.min(25, Math.floor(cell.room / (0.62 * Math.max(1, value.length))))));
+        fitText(cell.text, value, cell.room, 11, 25);
       }
       cell.tag.textContent = tags[node.state] || '';
     });
