@@ -18,7 +18,7 @@ const course = [
   { chapter: 'Ciphers', ids: ['caesar', 'vigenere', 'xor', 'aes'] },
   { chapter: 'Public keys', ids: ['rsa', 'diffie-hellman', 'signatures'] },
   { chapter: 'Hashing', ids: ['sha256', 'hmac', 'password-hashing', 'merkle'] },
-  { chapter: 'Games and planning', ids: ['minimax'] },
+  { chapter: 'Games and planning', ids: ['minimax', 'qlearning'] },
   { chapter: 'Machine learning', ids: ['kmeans', 'perceptron', 'network'] },
 ];
 
@@ -762,6 +762,36 @@ const lessons = {
         label: 'Recap', tag: 'Recap', from: 'end', to: 'end', focus: {},
         title: 'It has learned XOR',
         text: 'The network answers all four examples correctly, which a single perceptron never could. Try two hidden units and other seeds in the simulator: some networks get stuck.',
+      },
+    ],
+  },
+  qlearning: {
+    example: { algo: 'qlearning', options: { data: 'room', alpha: '0.5', gamma: '0.9', epsilon: '0.2', seed: '1' } },
+    steps: [
+      {
+        label: 'The world', tag: 'Concept', from: 0, to: 0, focus: {},
+        title: 'An agent without a map',
+        text: 'The agent stands on the start square. The goal gives +10, a trap −10 and every other move −1. It knows none of this; it can only try.',
+      },
+      {
+        label: 'First tries', tag: 'Watch', from: 1, to: 8, focus: {},
+        title: 'Try, see, remember',
+        text: 'After each move the agent updates one number: how good that move was in that square. At the start it mostly learns that moves cost something and traps hurt.',
+      },
+      {
+        label: 'Many episodes', tag: 'Watch', from: 9, to: 16, focus: {},
+        title: 'Good news travels back',
+        text: 'It plays 300 times. The square before the goal learns first that the goal is near, then the one before that, and so on. The arrows show the best move known.',
+      },
+      {
+        label: 'The walk', tag: 'Watch', from: 17, to: 23, focus: {},
+        title: 'Follow the arrows',
+        text: 'Without random moves the agent now follows its best values, and walks around the traps to the goal.',
+      },
+      {
+        label: 'Recap', tag: 'Recap', from: 'end', to: 'end', focus: {},
+        title: 'Learned from rewards alone',
+        text: 'Nobody told the agent where the goal was. In the simulator, click squares to build your own grid, or change how often it explores.',
       },
     ],
   },

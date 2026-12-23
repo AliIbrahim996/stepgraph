@@ -86,6 +86,12 @@ namespace stepgraph
 		//! Minimax: a tic-tac-toe board typed row by row (X, O and . for a free square), and whose turn it is.
 		std::string board;
 		std::string turn{ "X" };
+		//! Q-learning: the typed grid (rows of S, G, T, # and . separated by spaces), the learning rate,
+		//! the discount of later rewards, and how often a random move is tried.
+		std::string map;
+		double alpha{ 0.5 };
+		double gamma{ 0.9 };
+		double epsilon{ 0.2 };
 	};
 
 	//! Whether an algorithm needs a source or target vertex.
@@ -322,6 +328,12 @@ namespace stepgraph
 	void runAes(const Request& request, Tracer& tracer);
 	//! @returns "" when the AES inputs can be run, otherwise a message for the user.
 	std::string aesProblem(const Request& request);
+	//! Q-learning in a grid world: data "room", "cliff", "maze" or "custom" (`map`), with `alpha`,
+	//! `gamma`, `epsilon` and `seed`. Results: "solved", "moves", "shortest", "reward", "route",
+	//! "episodes", "startValue", "goalMove" (the best value of a move into the goal).
+	void runQLearning(const Request& request, Tracer& tracer);
+	//! @returns "" when the agent can be trained, otherwise a message for the user.
+	std::string qLearningProblem(const Request& request);
 	//! A 2-n-1 network learns data "xor", "and" or "or" with `clusters` hidden units (2 to 4), the
 	//! learning rate `rate` and `seed`; example `item` (1 to 4) is shown in detail. Results: "learned",
 	//! "epochs", "right", "outputs", "firstLoss", "secondLoss".

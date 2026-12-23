@@ -103,6 +103,11 @@ namespace stepgraph
 		const Option networkSizeOption{ "k", "Hidden units", { { "3", "3" }, { "2", "2" }, { "4", "4" } } };
 		const Option networkRateOption{ "rate", "Learning rate", { { "2", "2" }, { "1", "1" }, { "0.5", "0.5" } } };
 		const Option networkExampleOption{ "item", "Example shown in detail", { { "3", "1, 0" }, { "1", "0, 0" }, { "2", "0, 1" }, { "4", "1, 1" } } };
+		const Option worldOption{ "data", "Grid", {
+			{ "room", "Room with two traps (4 \xC3\x97 4)" }, { "cliff", "Cliff walk (6 \xC3\x97 4)" }, { "maze", "Small maze (5 \xC3\x97 5)" }, { "custom", "Your own grid" } } };
+		const Option alphaOption{ "alpha", "Learning rate (alpha)", { { "0.5", "0.5" }, { "0.1", "0.1" }, { "0.9", "0.9" } } };
+		const Option gammaOption{ "gamma", "Discount (gamma)", { { "0.9", "0.9" }, { "0.5", "0.5" }, { "0.99", "0.99" } } };
+		const Option epsilonOption{ "epsilon", "Random moves (epsilon)", { { "0.2", "20%" }, { "0.05", "5%" }, { "0.5", "50%" }, { "0", "0%" } } };
 		const Option shaRoundsOption{ "rounds", "Round detail", {
 			{ "grouped", "Group rounds 4–63 in eights" }, { "every", "Show every round" } } };
 		Option xorCribOffsetOption()
@@ -335,7 +340,13 @@ namespace stepgraph
 					"the error flow back to every weight (backpropagation), and the loss fall as it trains.",
 					"O(weights) per example, forward and backward", Need::No, Need::No, false, "",
 					{ networkTaskOption, networkSizeOption, networkRateOption, kMeansSeedOption, networkExampleOption }, &runNeuralNetwork },
-					{}, "network") };
+					{}, "network"),
+				numberAlgorithm({ "qlearning", "Q-learning", "AI",
+					"An agent learns by trial and error. In a small grid it tries moves, gets rewards, and keeps a table of how good each move is in each "
+					"square. Good values spread back from the goal, until the arrows show the way. Nobody ever tells it the map.",
+					"O(1) per move; the table holds squares \xC3\x97 moves", Need::No, Need::No, false, "",
+					{ worldOption, alphaOption, gammaOption, epsilonOption, kMeansSeedOption }, &runQLearning },
+					{ shownForOption({ "map", "Grid rows (S start, G goal, T trap, # wall, . free)", "S... .#.T .... T..G", 48, {} }, "data", "custom") }, "world") };
 		}
 
 		const char* needName(Need need)
@@ -520,6 +531,10 @@ namespace stepgraph
 			else if (keyword == "rate") ok = static_cast<bool>(fields >> request.rate);
 			else if (keyword == "board") std::getline(fields, request.board);
 			else if (keyword == "turn") ok = static_cast<bool>(fields >> request.turn);
+			else if (keyword == "map") std::getline(fields, request.map);
+			else if (keyword == "alpha") ok = static_cast<bool>(fields >> request.alpha);
+			else if (keyword == "gamma") ok = static_cast<bool>(fields >> request.gamma);
+			else if (keyword == "epsilon") ok = static_cast<bool>(fields >> request.epsilon);
 			else if (keyword == "exponent") ok = static_cast<bool>(fields >> request.exponent);
 			else if (keyword == "pad") ok = static_cast<bool>(fields >> request.pad);
 			else if (keyword == "seed") ok = static_cast<bool>(fields >> request.seed);
@@ -626,6 +641,11 @@ namespace stepgraph
 			if (info->id == "network")
 			{
 				const std::string problem = neuralNetworkProblem(request);
+				if (!problem.empty()) return problem;
+			}
+			if (info->id == "qlearning")
+			{
+				const std::string problem = qLearningProblem(request);
 				if (!problem.empty()) return problem;
 			}
 			if (info->id == "hmac")

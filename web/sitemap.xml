@@ -280,4 +280,14 @@
     <xhtml:link rel="alternate" hreflang="ar" href="https://aliibrahim996.github.io/stepgraph/ar/learn/neural-network-backpropagation/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://aliibrahim996.github.io/stepgraph/learn/neural-network-backpropagation/"/>
   </url>
+  <url><loc>https://aliibrahim996.github.io/stepgraph/learn/q-learning/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://aliibrahim996.github.io/stepgraph/learn/q-learning/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://aliibrahim996.github.io/stepgraph/ar/learn/q-learning/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://aliibrahim996.github.io/stepgraph/learn/q-learning/"/>
+  </url>
+  <url><loc>https://aliibrahim996.github.io/stepgraph/ar/learn/q-learning/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://aliibrahim996.github.io/stepgraph/learn/q-learning/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://aliibrahim996.github.io/stepgraph/ar/learn/q-learning/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://aliibrahim996.github.io/stepgraph/learn/q-learning/"/>
+  </url>
 </urlset>

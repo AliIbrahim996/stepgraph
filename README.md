@@ -43,7 +43,7 @@ fails when they are out of date. The same command stamps local CSS and JS links 
 `tools/cards/` holds the pages the social card and touch icon were rendered from.
 
 This repository started as a solver for the vertex-disjoint path problem. That solver is still
-here, now as one of twenty-five simulations.
+here, now as one of twenty-six simulations.
 
 ## Algorithms
 
@@ -74,6 +74,7 @@ here, now as one of twenty-five simulations.
 | Perceptron and gradient descent | a dividing line that moves with every mistake (and crosswise points it can never separate), and steps down a loss curve with three learning rates |
 | Minimax and alpha-beta | the game tree of the last tic-tac-toe moves, scores carried back up, and the branches alpha-beta skips |
 | Tiny neural network | one example forward and backward with every number, the update of the weights, the loss curve of the training, and the four answers |
+| Q-learning | an agent in a grid with traps and walls, its first episode move by move, the arrows after more and more episodes, the reward curve, and the walk it learned |
 
 The ciphers are teaching implementations, not a way to protect real data. Caesar and Vigenère
 shift only letters A–Z; XOR, SHA-256 and HMAC work on UTF-8 bytes. The SHA-256, HMAC, AES, RSA, Diffie-Hellman and signature pages are teaching implementations, not a way to protect real data. RSA uses primes below 46341, so every number fits in 64-bit arithmetic.
@@ -188,6 +189,7 @@ edge that carries flow. In the A* demos, a car, hero or robot drives the route o
 | Perceptron | is this mango ripe? |
 | Minimax | the phone game that never loses |
 | Neural network | one light, two switches |
+| Q-learning | a robot vacuum finds its charger |
 
 Each demo explains its result in real-world terms. The explanation is computed from the finished
 run, so it stays right when you edit the graph, as each demo's "Try this" suggests.

@@ -654,6 +654,38 @@ module.exports = {
     ],
     related: ['perceptron', 'kmeans'],
   },
+  qlearning: {
+    slug: 'q-learning',
+    title: 'Q-learning explained in a small grid world',
+    short: 'Q-learning',
+    meta: 'Watch an agent learn by trial and error: it tries moves, gets rewards, updates its Q-table, and ends up with arrows that point the way to the goal.',
+    answer: 'Q-learning is a way to learn by trial and error. An agent tries moves and gets rewards, and it keeps a table with one number, Q, for every move in every place: how much reward it expects from that move on. After each move it corrects the number a little towards the reward it got plus the best value of the place it landed on. In this way good news travels back from the goal, step by step. After enough tries, taking the move with the highest Q in each place leads to the goal. The agent never needs to know the rules or the map.',
+    when: [
+      'Problems where you can try things and get feedback, but nobody can show the right moves.',
+      'Rewards that come late, after a whole series of decisions.',
+      'A small number of places and moves; larger problems need a neural network instead of a table.',
+    ],
+    steps: [
+      'Set every value in the Q-table to 0.',
+      'Start an episode. With a small chance (epsilon) make a random move, otherwise the one with the best value.',
+      'See the reward r and the new square.',
+      'Update: Q = Q + alpha × (r + gamma × best Q in the new square − Q).',
+      'Go on until the goal or a trap, then start again. Repeat for many episodes.',
+      'To use what was learned, always take the move with the best value.',
+    ],
+    uses: [
+      'Programs that learn to play games, with neural networks in place of the table.',
+      'Robots that learn to walk, grip or find their way.',
+      'Choosing prices, adverts or traffic-light times from what happened before.',
+      'Teaching the basic ideas of reinforcement learning.',
+    ],
+    faq: [
+      ['Why does the agent make random moves at all?', 'If it always took the best move it knows, it would repeat the first way that worked and never find a better one. Trying something random now and then is called exploring. Too much of it wastes time, too little misses good options.'],
+      ['What do alpha and gamma do?', 'Alpha is how strongly one new experience changes a value: high learns fast but forgets fast. Gamma is how much later rewards count: close to 1 the agent plans far ahead, close to 0 it only cares about the next move.'],
+      ['How is this different from shortest-path algorithms?', 'Dijkstra or A* need the whole map before they start. Q-learning has no map: it only sees the result of its own moves. That costs many tries, but it also works when nobody can write the map down.'],
+    ],
+    related: ['dijkstra', 'network', 'minimax'],
+  },
   hmac: {
     slug: 'hmac',
     title: 'HMAC: how a shared key authenticates a message, step by step',

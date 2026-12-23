@@ -130,6 +130,7 @@
     rsa: withOptions,
     'diffie-hellman': withOptions,
     aes: withOptions,
+    qlearning: withOptions,
     network: withOptions,
     minimax: withOptions,
     perceptron: withOptions,
@@ -1426,6 +1427,36 @@
               ? t('<p><b>The network has learned how the light works</b> after {n} rounds of practice:</p>', { n: o.epochs })
               : t('<p><b>The network got stuck.</b> After {n} rounds it still answers like this:</p>', { n: o.epochs })) + `<ul>${items}</ul>`
               + t('<p>Networks that recognise faces or speech learn in the same way. They only have millions or billions of weights instead of a handful.</p>');
+          },
+        },
+      ],
+    },
+
+    qlearning: {
+      intro: t('In reinforcement learning nobody shows the right answer. The learner only gets rewards, good or bad, often much later. Q-learning keeps a score for every move in every place and improves it with each try.'),
+      uses: [
+        {
+          id: 'vacuum',
+          field: t('Robots'),
+          title: t('A robot vacuum finds its charger'),
+          summary: t('A new robot vacuum does not know the flat. It has to learn the way to its charger without falling down the stairs.'),
+          mapping: [
+            [t('Square'), t('a spot in the flat')],
+            [t('Reward'), t('+10 at the charger, −10 on the stairs, −1 for every move (battery)')],
+            [t('Arrow'), t('the best move the robot knows there')],
+            [t('Result'), t('the way it takes once it has learned')],
+          ],
+          story: t('The robot starts in one corner, the charger is at the other end, and the stairs lie between them. It tries things out for 300 days. Falls hurt, so it soon learns to stay away from the edge.'),
+          key: [['START', t('where it wakes up')], ['GOAL', t('the charger')], ['TRAP', t('the stairs')]],
+          tryThis: t('Set the random moves to 0% and run again: a robot that never tries anything new can still be lucky here, but it learns less about the rest of the flat.'),
+          options: { data: 'cliff', alpha: '0.5', gamma: '0.9', epsilon: '0.2', seed: '1' },
+          explain(o) {
+            if (o.solved !== 'true') return t('<p><b>The robot has not learned the way yet.</b> Following its best moves it does not get to the charger. More random tries or another seed would help.</p>');
+            return t('<p><b>The robot found its charger.</b> It now takes {moves}: {route}.</p>', { moves: tn(Number(o.moves), '{n} move', '{n} moves'), route: ltr(o.route) })
+              + (Number(o.moves) === Number(o.shortest)
+                ? t('<p>No way is shorter.</p>')
+                : t('<p>The shortest way has {n} moves, so it still takes a small detour.</p>', { n: o.shortest }))
+              + t('<p>Real robots and game-playing programs learn in the same spirit, but a table is far too small for them: a neural network estimates the values instead.</p>');
           },
         },
       ],
