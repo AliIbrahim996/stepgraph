@@ -300,6 +300,14 @@ namespace stepgraph
 	void runSignatures(const Request& request, Tracer& tracer);
 	//! @returns "" when the signature inputs can be run, otherwise a message for the user.
 	std::string signatureProblem(const Request& request);
+	//! AES-128 on one 16-byte block (FIPS-197). Teaching code: not constant-time, no mode of operation.
+	std::array<std::uint8_t, 16> aesEncryptBlock(const std::array<std::uint8_t, 16>& block, const std::array<std::uint8_t, 16>& key);
+	std::array<std::uint8_t, 16> aesDecryptBlock(const std::array<std::uint8_t, 16>& block, const std::array<std::uint8_t, 16>& key);
+	//! AES-128 step by step (mode "encrypt" or "decrypt"; rounds "grouped", or "detail" to show the
+	//! first round byte by byte). Results: "output" (hex), "text" (when readable), "lastRoundKey".
+	void runAes(const Request& request, Tracer& tracer);
+	//! @returns "" when the AES inputs can be run, otherwise a message for the user.
+	std::string aesProblem(const Request& request);
 
 	//! @param[in] text UTF-8 text.
 	//! @returns the number of characters (code points) in it.

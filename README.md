@@ -43,7 +43,7 @@ fails when they are out of date. The same command stamps local CSS and JS links 
 `tools/cards/` holds the pages the social card and touch icon were rendered from.
 
 This repository started as a solver for the vertex-disjoint path problem. That solver is still
-here, now as one of nineteen simulations.
+here, now as one of twenty simulations.
 
 ## Algorithms
 
@@ -62,6 +62,7 @@ here, now as one of nineteen simulations.
 | Caesar cipher | each letter shifted along the alphabet (encrypt and decrypt), and cracking by scoring all 26 shifts against English letter frequencies |
 | Vigenère cipher | a repeating key written under the message, each letter shifted by its own key letter |
 | XOR cipher and one-time pad | message, key and result bits; ciphertext in hex; why reusing a pad leaks information |
+| AES encryption | key expansion, then SubBytes, ShiftRows, MixColumns and AddRoundKey over ten rounds on a 4 by 4 grid of bytes, and decryption |
 | RSA encryption | primes p and q, n and φ(n), e, d from the extended Euclidean algorithm, and square-and-multiply encryption and decryption; a word letter by letter shows why unpadded RSA leaks |
 | Diffie-Hellman key exchange | a paint-mixing intro, the public numbers, both messages crossing the channel, the shared key, and Eve swapping the messages (man in the middle) |
 | Digital signatures | hashing, signing with the private key, checking with the public key, a message changed on the way, and a forgery attempt |
@@ -70,7 +71,7 @@ here, now as one of nineteen simulations.
 | Password hashing | equal plain hashes, unique salts, PBKDF2-HMAC-SHA-256 work and login verification |
 
 The ciphers are teaching implementations, not a way to protect real data. Caesar and Vigenère
-shift only letters A–Z; XOR, SHA-256 and HMAC work on UTF-8 bytes. The SHA-256, HMAC, RSA, Diffie-Hellman and signature pages are teaching implementations, not a way to protect real data. RSA uses primes below 46341, so every number fits in 64-bit arithmetic.
+shift only letters A–Z; XOR, SHA-256 and HMAC work on UTF-8 bytes. The SHA-256, HMAC, AES, RSA, Diffie-Hellman and signature pages are teaching implementations, not a way to protect real data. RSA uses primes below 46341, so every number fits in 64-bit arithmetic.
 
 Password hashing is also a teaching implementation. Its PBKDF2 iteration counts are intentionally
 small and the per-user salts are repeatable, so the steps can be compared. Real services should use
@@ -170,6 +171,7 @@ edge that carries flow. In the A* demos, a car, hero or robot drives the route o
 | Caesar | hiding a spoiler with ROT13 |
 | Vigenère | a field telegram in the 1860s |
 | XOR | rebuilding a broken disk from its parity |
+| AES | a thief opens a stolen laptop |
 | SHA-256 | checking that a download is the real file |
 | Password hashing | a thief with a stolen user database |
 | HMAC | is this payment message real? |

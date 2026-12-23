@@ -12,7 +12,7 @@
     ],
     [
       "Which algorithms does Stepgraph cover?",
-      "Nineteen: breadth-first search, depth-first search, cycle detection, Dijkstra's algorithm, A* search, greedy best-first search, maximum flow, vertex-disjoint paths, the N-queens puzzle with backtracking, the travelling salesman problem, the Caesar and Vigenère ciphers, XOR with a one-time pad, RSA encryption, Diffie-Hellman key exchange, digital signatures, SHA-256 hashing, HMAC message authentication, and password hashing. More security and AI algorithms are on the way."
+      "Twenty: breadth-first search, depth-first search, cycle detection, Dijkstra's algorithm, A* search, greedy best-first search, maximum flow, vertex-disjoint paths, the N-queens puzzle with backtracking, the travelling salesman problem, the Caesar and Vigenère ciphers, XOR with a one-time pad, AES encryption, RSA encryption, Diffie-Hellman key exchange, digital signatures, SHA-256 hashing, HMAC message authentication, and password hashing. More security and AI algorithms are on the way."
     ],
     [
       "Is Stepgraph free, and do I need to install anything?",

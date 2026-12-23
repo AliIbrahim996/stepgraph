@@ -761,6 +761,84 @@ namespace
 		problem("sign", "a", "", "", "53", "different");
 	}
 
+	void testAes()
+	{
+		Request request;
+		request.algorithm = "aes";
+		request.rounds = "grouped";
+		const auto runOnce = [&](const std::string& mode, const std::string& message, const std::string& key)
+		{
+			request.mode = mode;
+			request.message = message;
+			request.key = key;
+			expect("AES request validates (" + mode + " " + message + ")", validate(request), "");
+			Tracer tracer;
+			runAes(request, tracer);
+			return tracer;
+		};
+		// FIPS-197 appendix C.1 and appendix B.
+		const std::string keyC = "000102030405060708090a0b0c0d0e0f", keyB = "2b7e151628aed2a6abf7158809cf4f3c";
+		const Tracer c1 = runOnce("encrypt", "00112233445566778899aabbccddeeff", keyC);
+		expect("AES FIPS-197 C.1", c1.result("output"), "69c4e0d86a7b0430d8cdb78070b4c55a");
+		expect("AES FIPS-197 C.1 last round key", c1.result("lastRoundKey"), "13111d7fe3944a17f307a78b4d2b30c5");
+		expect("AES FIPS-197 C.1 decrypts", runOnce("decrypt", "69c4e0d86a7b0430d8cdb78070b4c55a", keyC).result("output"), "00112233445566778899aabbccddeeff");
+		const Tracer b = runOnce("encrypt", "32 43 f6 a8 88 5a 30 8d 31 31 98 a2 e0 37 07 34", keyB);
+		expect("AES FIPS-197 B", b.result("output"), "3925841d02dc09fbdc118597196a0b32");
+		expect("AES FIPS-197 B decrypts", runOnce("decrypt", "3925841D02DC09FBDC118597196A0B32", keyB).result("output"), "3243f6a8885a308d313198a2e0370734");
+
+		// Text in, text back out; the untraced block functions agree with the traced run.
+		const Tracer text = runOnce("encrypt", "Meet me at eight", "my secret key 16");
+		const Tracer back = runOnce("decrypt", text.result("output"), "my secret key 16");
+		expect("AES text round trip", back.result("text"), "Meet me at eight");
+		std::array<std::uint8_t, 16> block{}, key{};
+		const std::string plain = "Meet me at eight", secret = "my secret key 16";
+		for (std::size_t i = 0; i < 16; i++) { block[i] = static_cast<std::uint8_t>(plain[i]); key[i] = static_cast<std::uint8_t>(secret[i]); }
+		const auto sealed = aesEncryptBlock(block, key);
+		std::ostringstream sealedHex;
+		for (std::uint8_t byte : sealed) sealedHex << std::hex << std::setw(2) << std::setfill('0') << static_cast<int>(byte);
+		expect("AES block function matches the trace", sealedHex.str(), text.result("output"));
+		expect("AES block function decrypts", aesDecryptBlock(sealed, key) == block ? "yes" : "no", "yes");
+		expect("AES wrong key gives no text", runOnce("decrypt", text.result("output"), "my secret key 17").result("text"), "");
+		const std::string arabic = "\xD8\xB3\xD9\x84\xD8\xA7\xD9\x85\xD8\xB3\xD9\x84\xD8\xA7\xD9\x85"; // 8 letters, 16 bytes
+		const std::string arabicSealed = runOnce("encrypt", arabic, keyC).result("output");
+		expect("AES Arabic round trip", runOnce("decrypt", arabicSealed, keyC).result("text"), arabic);
+
+		const auto steps = [&](const Tracer& tracer, std::size_t most, const std::string& name)
+		{
+			checks++;
+			if (tracer.stepCount() < 40 || tracer.stepCount() > most)
+			{
+				failures++;
+				std::printf("FAIL  AES %s has %zu steps, expected 40-%zu\n", name.c_str(), tracer.stepCount(), most);
+			}
+		};
+		steps(c1, 60, "encrypt run");
+		steps(back, 60, "decrypt run");
+		request.rounds = "detail";
+		steps(runOnce("encrypt", "Meet me at eight", "my secret key 16"), 80, "detailed run");
+		expect("AES detail gives the same result", runOnce("decrypt", text.result("output"), "my secret key 16").result("text"), "Meet me at eight");
+		request.rounds = "grouped";
+		const std::string json = text.toJson("aes");
+		expect("AES layout and note", json.find("\"layout\":\"grids\"") != std::string::npos
+			&& json.find("teaching implementation") != std::string::npos ? "ok" : "missing", "ok");
+
+		const auto problem = [&](const std::string& mode, const std::string& message, const std::string& secretKey, const std::string& part)
+		{
+			Request r;
+			r.algorithm = "aes";
+			r.mode = mode; r.rounds = "grouped"; r.message = message; r.key = secretKey;
+			const std::string found = validate(r);
+			expect("AES error: " + part, found.find(part) == std::string::npos ? found : part, part);
+		};
+		problem("other", plain, secret, "encrypt or decrypt");
+		problem("encrypt", "", secret, "has 0 bytes");
+		problem("encrypt", "short", secret, "has 5 bytes");
+		problem("encrypt", "00112233445566778899aabbccddeef", secret, "32 hex digits");
+		problem("encrypt", plain, "short", "The key must be 16 bytes");
+		problem("encrypt", plain, "", "The key must be 16 bytes");
+		problem("decrypt", plain, secret, "ciphertext as 32 hex digits");
+	}
+
 	void testHmac()
 	{
 		Request request;
@@ -969,7 +1047,7 @@ namespace
 			const std::string extra = algorithm == "maxflow" || algorithm == "vdp" ? "strategy dfs\n" : "";
 			expect("200-vertex chain (" + algorithm + ")", isError(runFromText("algorithm " + algorithm + "\n" + extra + chain)), "ok");
 		}
-		expect("catalog size", std::to_string(catalog().size()), "19");
+		expect("catalog size", std::to_string(catalog().size()), "20");
 		Request emptyHash;
 		emptyHash.algorithm = "sha256";
 		emptyHash.mode = "hash";
@@ -1029,6 +1107,7 @@ int main()
 	testRsa();
 	testDiffieHellman();
 	testSignatures();
+	testAes();
 	testTravellingSalesman();
 	testRequests();
 	std::printf("%d checks, %d failed\n", checks, failures);

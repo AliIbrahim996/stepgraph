@@ -78,6 +78,9 @@ namespace stepgraph
 			{ "exchange", "Key exchange, Eve listens" }, { "mitm", "Man in the middle, Eve swaps messages" } } };
 		const Option signatureModeOption{ "mode", "Mode", {
 			{ "sign", "Sign and verify" }, { "tamper", "Eve changes the message" }, { "forge", "Eve forges a signature" } } };
+		const Option aesModeOption{ "mode", "Mode", { { "encrypt", "Encrypt" }, { "decrypt", "Decrypt" } } };
+		const Option aesDetailOption{ "rounds", "Detail", {
+			{ "grouped", "One step per operation" }, { "detail", "First round byte by byte" } } };
 		const Option shaRoundsOption{ "rounds", "Round detail", {
 			{ "grouped", "Group rounds 4–63 in eights" }, { "every", "Show every round" } } };
 		Option xorCribOffsetOption()
@@ -271,7 +274,15 @@ namespace stepgraph
 					  shownInModes({ "message2", "Message Bob receives (max 32 characters)", "Pay Bob 90 euros", 32, {} }, { "tamper" }),
 					  shownInModes({ "e", "Eve's guess for d", "1234", 10, {} }, { "forge" }),
 					  { "p", "Prime p (2 to 46340)", "61", 5, {} },
-					  { "q", "Prime q (2 to 46340)", "53", 5, {} } }, "pipeline") };
+					  { "q", "Prime q (2 to 46340)", "53", 5, {} } }, "pipeline"),
+				numberAlgorithm({ "aes", "AES encryption", "Security",
+					"The cipher behind most encrypted traffic. It writes 16 bytes into a 4 by 4 grid and repeats four simple operations for ten rounds: "
+					"swap bytes through a table, shift the rows, mix the columns and XOR in a round key. Decryption undoes them in reverse. "
+					"A teaching implementation of one block, never a way to protect real data.",
+					"O(1) per block: always ten rounds for a 128-bit key", Need::No, Need::No, false, "",
+					{ aesModeOption, aesDetailOption }, &runAes },
+					{ { "message", "Block: 16 letters or 32 hex digits", "Meet me at eight", 47, { { "decrypt", "7f16dba6b8140b7cebd466092990e617" } } },
+					  { "key", "Key: 16 letters or 32 hex digits", "my secret key 16", 47, {} } }, "grids") };
 		}
 
 		const char* needName(Need need)
@@ -524,6 +535,11 @@ namespace stepgraph
 			if (info->id == "signatures")
 			{
 				const std::string problem = signatureProblem(request);
+				if (!problem.empty()) return problem;
+			}
+			if (info->id == "aes")
+			{
+				const std::string problem = aesProblem(request);
 				if (!problem.empty()) return problem;
 			}
 			if (info->id == "hmac")
