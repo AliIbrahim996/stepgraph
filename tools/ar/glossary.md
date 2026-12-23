@@ -76,6 +76,10 @@ same word. Add a term here before using a new one. Digits stay 0-9 everywhere.
 | Merkle tree | شجرة ميركل |  |
 | root / leaf / parent | الجذر / الورقة / الأب |  |
 | proof | برهان |  |
+| cluster | عنقود | التجميع for clustering |
+| centre (k-means) | مركز |  |
+| mean | المتوسط |  |
+| seed (random) | البذرة |  |
 
 Kept in English on Arabic pages: vertex labels on the canvas (Port, J1, Ann, ...), the step
 messages, panels and pseudocode the C++ core writes, code, hex and hashes, and the names

@@ -27,6 +27,7 @@ Stepgraph is made by Tech with Ali (@techWithAli). Every algorithm is implemente
 - [Digital signatures](https://aliibrahim996.github.io/stepgraph/learn/digital-signatures/): A digital signature proves who wrote a message and that nobody changed it.
 - [AES](https://aliibrahim996.github.io/stepgraph/learn/aes-encryption/): AES is a cipher in which the same secret key encrypts and decrypts.
 - [Merkle tree](https://aliibrahim996.github.io/stepgraph/learn/merkle-tree/): A Merkle tree sums up a set of items in one short hash.
+- [K-means](https://aliibrahim996.github.io/stepgraph/learn/k-means-clustering/): K-means splits points into k groups without being told what the groups are.
 
 ## Use it
 
@@ -36,7 +37,7 @@ Stepgraph is made by Tech with Ali (@techWithAli). Every algorithm is implemente
 ## Facts
 
 - Free, no sign-up, nothing to install; runs in any modern browser.
-- Algorithms: Breadth-first search (BFS), Depth-first search (DFS), Cycle detection, Dijkstra's algorithm, A* search, Greedy best-first search, Maximum flow, Vertex-disjoint paths, Eight queens (backtracking), Travelling salesman problem (TSP), Caesar cipher, Vigenère cipher, XOR and one-time pad, SHA-256, Password hashing, HMAC, RSA, Diffie-Hellman, Digital signatures, AES, Merkle tree.
+- Algorithms: Breadth-first search (BFS), Depth-first search (DFS), Cycle detection, Dijkstra's algorithm, A* search, Greedy best-first search, Maximum flow, Vertex-disjoint paths, Eight queens (backtracking), Travelling salesman problem (TSP), Caesar cipher, Vigenère cipher, XOR and one-time pad, SHA-256, Password hashing, HMAC, RSA, Diffie-Hellman, Digital signatures, AES, Merkle tree, K-means.
 
 ## بالعربية
 
@@ -65,3 +66,4 @@ Stepgraph is made by Tech with Ali (@techWithAli). Every algorithm is implemente
 - [التوقيعات الرقمية](https://aliibrahim996.github.io/stepgraph/ar/learn/digital-signatures/): يثبت التوقيع الرقمي من كتب الرسالة وأن أحدًا لم يغيّرها.
 - [AES](https://aliibrahim996.github.io/stepgraph/ar/learn/aes-encryption/): AES شيفرة يشفّر فيها المفتاح السري نفسه ويفك التشفير.
 - [شجرة ميركل](https://aliibrahim996.github.io/stepgraph/ar/learn/merkle-tree/): تلخّص شجرة ميركل مجموعة من العناصر في تجزئة واحدة قصيرة.
+- [التجميع K-means](https://aliibrahim996.github.io/stepgraph/ar/learn/k-means-clustering/): تقسّم K-means النقاط إلى k مجموعات من دون أن يخبرها أحد ما المجموعات.

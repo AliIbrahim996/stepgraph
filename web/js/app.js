@@ -629,6 +629,7 @@
       };
     }
     if (!state.trace && state.algo.layout === 'tree') return treePreview();
+    if (!state.trace && state.algo.layout === 'plot') return corePreview() || plotPreview();
     if (!state.trace && state.algo.layout === 'grids') {
       // The key and the block as bytes, as soon as they are 16 bytes long.
       const grid = (at, title, bytes) => [{ label: '', x: at * 5, y: -1, state: 'idle', sub: title },
@@ -670,8 +671,12 @@
         target: algo.target !== 'no' ? state.target : -1,
       };
     }
-    const trace = state.trace;
-    const step = trace.steps[state.step];
+    return tracePicture(state.trace, state.step);
+  }
+
+  // One step of a trace, ready to draw.
+  function tracePicture(trace, index) {
+    const step = trace.steps[index];
     const view = trace.views[step.view];
     return {
       key: `trace-${step.view}-${view.nodes.length}-${view.edges.length}-${view.layout}`,
@@ -1538,6 +1543,126 @@
     });
   }
 
+  // What the first step of a run with the current options looks like, for algorithms whose data
+  // comes from the core. Null when the options cannot be run yet. The last one is kept.
+  let previewCache = { request: '', picture: null };
+  function corePreview() {
+    const request = buildRequest();
+    if (previewCache.request !== request) {
+      const trace = runCore(request);
+      previewCache = { request, picture: trace.error ? null : { ...tracePicture(trace, 0), key: 'core-preview-' + request } };
+    }
+    return previewCache.picture;
+  }
+
+  // ---- Plot scene (k-means): axes with points, moving markers, lines and curves. The vertex
+  // names and labels are described in core/src/algorithms/Plot.h.
+
+  const PLOT = { left: 52, right: 14, top: 14, bottom: 40 };
+  const plotKind = node => { const cut = node.label.indexOf('|'); return [node.label.slice(0, cut), node.label.slice(cut + 1)]; };
+  const plotNumbers = text => text.split(/[ ,]+/).filter(Boolean).map(Number);
+
+  // The points typed so far, on the axes of the k-means plot, when they cannot be run yet.
+  function plotPreview() {
+    const points = String(state.options.points || '').split(',').map(plotNumbers).filter(p => p.length === 2 && p.every(Number.isFinite));
+    return {
+      key: 'plot-preview-' + points.join(';'), editable: false, layout: 'plot', edges: [], source: -1, target: -1,
+      nodes: [{ label: 'axes|', x: 0, y: 0, state: 'idle', sub: '0,90,0,50|x|y' }, ...points.map(([x, y]) => ({ label: 'point|', x, y, state: 'idle', sub: '' }))],
+    };
+  }
+
+  function buildPlot(picture) {
+    svg.textContent = '';
+    const [range, xName = '', yName = ''] = picture.nodes[0].sub.split('|');
+    const [x0, x1, y0, y1] = plotNumbers(range);
+    const px = x => PLOT.left + (x - x0) / (x1 - x0) * (WIDTH - PLOT.left - PLOT.right);
+    const py = y => HEIGHT - PLOT.bottom - (y - y0) / (y1 - y0) * (HEIGHT - PLOT.top - PLOT.bottom);
+    const layer = svgEl('g', { class: 'plot' }, svg);
+    scene.layers = { plot: layer };
+    scene.plot = { px, py, x0, x1, y0, y1 };
+    const axes = svgEl('g', { class: 'axes' }, layer);
+    const step = span => { const rough = span / 6, power = 10 ** Math.floor(Math.log10(rough)); return [1, 2, 5, 10].map(m => m * power).find(s => s >= rough); };
+    const tick = v => String(Math.round(v * 1000) / 1000);
+    for (let s = step(x1 - x0), v = Math.ceil(x0 / s) * s; v <= x1 + 1e-9; v += s) {
+      svgEl('line', { x1: px(v), x2: px(v), y1: py(y0), y2: py(y1) }, axes);
+      svgEl('text', { x: px(v), y: py(y0) + 16, 'text-anchor': 'middle' }, axes).textContent = tick(v);
+    }
+    for (let s = step(y1 - y0), v = Math.ceil(y0 / s) * s; v <= y1 + 1e-9; v += s) {
+      svgEl('line', { x1: px(x0), x2: px(x1), y1: py(v), y2: py(v) }, axes);
+      svgEl('text', { x: px(x0) - 8, y: py(v), 'text-anchor': 'end', 'dominant-baseline': 'central' }, axes).textContent = tick(v);
+    }
+    svgEl('text', { class: 'axisName', x: px(x1), y: py(y0) + 33, 'text-anchor': 'end' }, axes).textContent = xName;
+    svgEl('text', { class: 'axisName', x: px(x0) + 6, y: py(y1) + 8, 'dominant-baseline': 'central' }, axes).textContent = yName;
+    // Nothing may be drawn outside the axes.
+    const clip = svgEl('clipPath', { id: 'plotClip' }, layer);
+    svgEl('rect', { x: px(x0), y: py(y1), width: px(x1) - px(x0), height: py(y0) - py(y1) }, clip);
+    const clipped = svgEl('g', { 'clip-path': 'url(#plotClip)' }, layer), front = svgEl('g', {}, layer);
+    scene.squares = picture.nodes.map(node => {
+      const [kind, name] = plotKind(node);
+      if (kind === 'axes') return null;
+      if (kind === 'line' || kind === 'curve') return { kind, name, g: svgEl('path', {}, clipped) };
+      const g = svgEl('g', {}, front);
+      const title = svgEl('title', {}, g);
+      if (kind === 'marker') {
+        svgEl('path', { d: 'M0,-17 L17,0 L0,17 L-17,0 Z' }, g);
+        svgEl('text', { y: 1 }, g).textContent = name;
+        title.textContent = name;
+        return { kind, name, g };
+      }
+      g.setAttribute('transform', `translate(${px(node.x)}, ${py(node.y)})`);
+      svgEl('circle', { r: 10 }, g);
+      title.textContent = `${node.x}, ${node.y}`;
+      return { kind, name, g, text: svgEl('text', { y: 1 }, g) };
+    });
+  }
+
+  function updatePlot(picture) {
+    const { px, py } = scene.plot;
+    picture.nodes.forEach((node, i) => {
+      const part = scene.squares[i];
+      if (!part) return;
+      part.g.setAttribute('class', `plot-${part.kind} n-${node.state}${part.kind !== 'point' && !node.sub ? ' off' : ''}`);
+      if (part.kind === 'point') {
+        // The cluster's number (or the point's own sign), so colour is never the only clue.
+        const cluster = /^path(\d)$/.exec(node.state);
+        part.text.textContent = part.name || (cluster ? Number(cluster[1]) + 1 : '');
+      } else if (node.sub) {
+        const n = plotNumbers(node.sub);
+        if (part.kind === 'marker') part.g.setAttribute('transform', `translate(${px(n[0])}, ${py(n[1])})`);
+        else part.g.setAttribute('d', 'M' + n.reduce((all, v, k) => all + (k % 2 ? ',' + py(v) : (k ? ' L' : '') + px(v)), ''));
+      }
+    });
+  }
+
+  function animatePlot(before, after) {
+    const { px, py } = scene.plot;
+    const time = Math.max(250, motionTime());
+    after.nodes.forEach((node, i) => {
+      const was = before.nodes[i], part = scene.squares[i];
+      if (!was || !part || part.kind !== 'marker' || !node.sub || was.sub === node.sub) return;
+      const at = text => { const [x, y] = plotNumbers(text); return `translate(${px(x)}px, ${py(y)}px)`; };
+      part.g.animate(was.sub ? [{ transform: at(was.sub) }, { transform: at(node.sub) }]
+        : [{ transform: at(node.sub) + ' scale(2)', opacity: 0 }, { transform: at(node.sub), opacity: 1 }], { duration: time, easing: 'cubic-bezier(.4,.1,.3,1)' });
+    });
+  }
+
+  // Clicking the plot before a run adds a point of your own; clicking a point removes it.
+  svg.addEventListener('click', event => {
+    if (state.trace || !state.algo || state.algo.id !== 'kmeans' || EMBED || !scene.plot) return;
+    const point = toCanvas(event), { px, py, x0, x1, y0, y1 } = scene.plot;
+    const x = x0 + (point.x - px(x0)) / (px(x1) - px(x0)) * (x1 - x0), y = y0 + (point.y - py(y0)) / (py(y1) - py(y0)) * (y1 - y0);
+    if (x < x0 || x > x1 || y < y0 || y > y1) return;
+    // The points on screen, whichever data set they come from, become your own.
+    const points = scene.picture.nodes.filter(n => n.label.startsWith('point|')).map(n => [n.x, n.y]);
+    const near = points.findIndex(p => Math.hypot(px(p[0]) - point.x, py(p[1]) - point.y) < 13);
+    if (near >= 0) points.splice(near, 1);
+    else if (points.length < 40) points.push([Math.round(x * 10) / 10, Math.round(y * 10) / 10]);
+    state.options.data = 'custom';
+    state.options.points = points.map(p => p.join(' ')).join(', ');
+    showError('');
+    renderAll();
+  });
+
   // ---- Tree scene (Merkle tree): boxes joined by lines, each centred at its x, y on the canvas.
   // A label is the box's text; anything after a line break in it is shown only in the tooltip.
 
@@ -1615,6 +1740,7 @@
   }
 
   const LAYOUTS = {
+    plot: { build: buildPlot, update: updatePlot, animate: animatePlot },
     tree: { build: buildTree, update: updateTree, animate: animateTree },
     grids: { build: buildGrids, update: updateGrids, animate: animateGrids },
     pipeline: { build: buildPipeline, update: updatePipeline, animate: animatePipeline },
@@ -1658,7 +1784,7 @@
     const local = table => Object.fromEntries(Object.entries(table || {}).map(([state, text]) => [state, I18N.coreWord(text)]));
     const words = { node: local(own.node), edge: local(own.edge) };
     const board = trace.views.some(view => view.layout === 'board');
-    const strip = trace.views.some(view => ['strip', 'numbers', 'pipeline', 'grids', 'tree'].includes(view.layout));
+    const strip = trace.views.some(view => ['strip', 'numbers', 'pipeline', 'grids', 'tree', 'plot'].includes(view.layout));
     let html = '';
     for (const [name, text] of Object.entries(NODE_LEGEND)) {
       if (!nodeStates.has(name)) continue;
@@ -1881,7 +2007,8 @@
       button.disabled = tracing || !algo.usesGraph;
     }
     $('edit').hidden = !tracing;
-    $('hint').textContent = algo.id === 'merkle' ? (tracing ? t('Go back to editing to change the items.') : t('Type the items, pick one and press “Run simulation”.'))
+    $('hint').textContent = algo.id === 'kmeans' ? (tracing ? t('Go back to editing to change the points.') : t('Click the plot to add a point, or click a point to remove it. Then press “Run simulation”.'))
+      : algo.id === 'merkle' ? (tracing ? t('Go back to editing to change the items.') : t('Type the items, pick one and press “Run simulation”.'))
       : algo.layout === 'grids' ? (tracing ? t('Go back to editing to change the message.') : t('Type a block and a key of 16 letters each, pick the options and press “Run simulation”.'))
       : algo.layout === 'pipeline' ? (tracing ? t('Go back to editing to change the numbers.') : algo.id === 'signatures' ? t('Type a message, pick the options and press “Run simulation”.') : t('Type the public numbers and the secrets, pick a mode and press “Run simulation”.'))
       : algo.layout === 'numbers' ? (tracing ? t('Go back to editing to change the numbers.') : t('Type the primes and the message, pick the options and press “Run simulation”.'))

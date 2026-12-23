@@ -31,7 +31,8 @@ add_library(stepgraph_core STATIC
   core/src/algorithms/DiffieHellman.cpp
   core/src/algorithms/Signatures.cpp
   core/src/algorithms/Aes.cpp
-  core/src/algorithms/MerkleTree.cpp)
+  core/src/algorithms/MerkleTree.cpp
+  core/src/algorithms/KMeans.cpp)
 target_include_directories(stepgraph_core PUBLIC core/include)
 if(MSVC)
   target_compile_options(stepgraph_core PRIVATE /W4 /utf-8)

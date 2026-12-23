@@ -130,6 +130,7 @@
     rsa: withOptions,
     'diffie-hellman': withOptions,
     aes: withOptions,
+    kmeans: withOptions,
     merkle: withOptions,
     signatures: (trace, run, options) => ({ ...trace.result, options, valid: trace.result.valid === 'true' }),
   };
@@ -1307,6 +1308,34 @@
               ? t('<p><b>Keep the piece.</b> Its proof of {count} leads to the root you trust.</p>', { count })
               : t('<p><b>Throw the piece away.</b> With its proof of {count} it does not lead to the root you trust.</p>', { count }))
               + t('<p>You can check every piece as it arrives and ask someone else for a new one. Without a tree you would have to finish the whole download before you could check it.</p>');
+          },
+        },
+      ],
+    },
+
+    kmeans: {
+      intro: t('K-means finds groups in data that nobody has sorted. Give it points and a number of groups, and it places a centre in the middle of each.'),
+      uses: [
+        {
+          id: 'customers',
+          field: t('Shops & marketing'),
+          title: t('Which kinds of customers do we have?'),
+          summary: t('A shop knows how often each customer comes and how much they spend. Are there natural groups?'),
+          mapping: [
+            [t('Point'), t('one customer')],
+            [t('x axis'), t('visits in a year')],
+            [t('y axis'), t('money spent on each visit')],
+            [t('Centre'), t('the typical customer of a group')],
+          ],
+          story: t('Each dot is a customer. Some drop in often and buy little, some come rarely but spend a lot, and some are in between. Nobody told the computer that; it only sees the dots.'),
+          key: [[t('Numbers in the dots'), t('the group each customer was put in')], [t('Diamonds'), t('the group centres')]],
+          tryThis: t('Change the number of clusters to 5 and run again. The total distance drops, but do five groups still mean something to the shop?'),
+          options: { data: 'custom', k: '3', init: 'plusplus', seed: '1', points: '8 38, 12 42, 10 33, 15 40, 17 36, 13 45, 38 22, 42 26, 45 20, 40 18, 47 25, 36 27, 68 8, 72 12, 75 6, 70 10, 78 9, 66 13, 80 11' },
+          explain(o) {
+            const groups = o.centres.split('; ').map((c, i) => { const [x, y] = c.split(' '); return { n: i + 1, x: Math.round(x), y: Math.round(y), size: Number(o.sizes.split(' ')[i]) }; });
+            const items = groups.map(g => `<li>${t('Group {n}: {size} customers, about {x} visits a year and {y} spent each time', g)}</li>`).join('');
+            return t('<p>K-means settled after {rounds} rounds and found these typical customers:</p>', { rounds: o.rounds }) + `<ul>${items}</ul>`
+              + t('<p>The shop can now treat each group differently, for example with a loyalty card for the frequent ones. The names and the reasons still have to come from people.</p>');
           },
         },
       ],

@@ -240,4 +240,14 @@
     <xhtml:link rel="alternate" hreflang="ar" href="https://aliibrahim996.github.io/stepgraph/ar/learn/merkle-tree/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://aliibrahim996.github.io/stepgraph/learn/merkle-tree/"/>
   </url>
+  <url><loc>https://aliibrahim996.github.io/stepgraph/learn/k-means-clustering/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://aliibrahim996.github.io/stepgraph/learn/k-means-clustering/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://aliibrahim996.github.io/stepgraph/ar/learn/k-means-clustering/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://aliibrahim996.github.io/stepgraph/learn/k-means-clustering/"/>
+  </url>
+  <url><loc>https://aliibrahim996.github.io/stepgraph/ar/learn/k-means-clustering/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://aliibrahim996.github.io/stepgraph/learn/k-means-clustering/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://aliibrahim996.github.io/stepgraph/ar/learn/k-means-clustering/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://aliibrahim996.github.io/stepgraph/learn/k-means-clustering/"/>
+  </url>
 </urlset>

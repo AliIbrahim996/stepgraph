@@ -83,7 +83,8 @@ namespace stepgraph
 		//!                           travelling along the edges; row 0 holds the headings), "grids"
 		//!                           (three 4 x 4 byte grids and a row of rounds, for AES) or
 		//!                           "tree" (boxes centred at x, y in canvas units, parent to child
-		//!                           edges; text after a line break in a label is the tooltip).
+		//!                           edges; text after a line break in a label is the tooltip) or
+		//!                           "plot" (axes, points, markers and lines; see Plot.h).
 		//! @returns the view index, for useView().
 		int addView(const std::string& title, const Graph& graph, int source, int target, bool showEdgeLabels,
 			const std::string& layout = "graph");

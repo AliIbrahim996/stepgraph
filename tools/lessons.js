@@ -18,6 +18,7 @@ const course = [
   { chapter: 'Ciphers', ids: ['caesar', 'vigenere', 'xor', 'aes'] },
   { chapter: 'Public keys', ids: ['rsa', 'diffie-hellman', 'signatures'] },
   { chapter: 'Hashing', ids: ['sha256', 'hmac', 'password-hashing', 'merkle'] },
+  { chapter: 'Machine learning', ids: ['kmeans'] },
 ];
 
 const lessons = {
@@ -640,6 +641,36 @@ const lessons = {
         label: 'Recap', tag: 'Recap', from: 'end', to: 'end', focus: {},
         title: 'Small proofs, big sets',
         text: 'A million items need a proof of only 20 hashes. And if anyone changes an item, every hash above it changes too: try the change mode in the simulator.',
+      },
+    ],
+  },
+  kmeans: {
+    example: { algo: 'kmeans', options: { data: 'blobs', k: '3', init: 'plusplus', seed: '1' } },
+    steps: [
+      {
+        label: 'The points', tag: 'Concept', from: 0, to: 0, focus: {},
+        title: 'Points without names',
+        text: 'Here are 24 points. You see three groups at once, but the computer only has numbers. K-means will find the groups by itself.',
+      },
+      {
+        label: 'First centres', tag: 'Watch', from: 1, to: 3, focus: {},
+        title: 'Place three centres',
+        text: 'k-means++ puts the first centre on a random point and prefers faraway points for the others, so they do not start side by side.',
+      },
+      {
+        label: 'Assign', tag: 'Watch', from: 4, to: 27, focus: {},
+        title: 'Join the nearest centre',
+        text: 'Every point measures its distance to all three centres and joins the nearest. The number in the dot is its cluster.',
+      },
+      {
+        label: 'Move', tag: 'Watch', from: 28, to: 28, focus: {},
+        title: 'Centres move to the middle',
+        text: 'Each centre moves to the mean of its points. The total squared distance drops, and it can never go up.',
+      },
+      {
+        label: 'Recap', tag: 'Recap', from: 'end', to: 'end', focus: {},
+        title: 'Repeat until nothing changes',
+        text: 'When no point changes its cluster, k-means stops. In the simulator, try random centres with other seeds: some starts lead to a poor split that k-means cannot escape.',
       },
     ],
   },
