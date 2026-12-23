@@ -1548,6 +1548,14 @@ namespace
 			expect("200-vertex chain (" + algorithm + ")", isError(runFromText("algorithm " + algorithm + "\n" + extra + chain)), "ok");
 		}
 		expect("catalog size", std::to_string(catalog().size()), "27");
+		const std::string menu = catalogJson();
+		const auto inTrack = [&](const std::string& track)
+		{
+			int count = 0;
+			for (std::size_t at = 0; (at = menu.find("\"track\":\"" + track + "\"", at)) != std::string::npos; at++) count++;
+			return std::to_string(count);
+		};
+		expect("algorithms in each track", inTrack("graphs") + " " + inTrack("security") + " " + inTrack("ai"), "10 11 6");
 		Request emptyHash;
 		emptyHash.algorithm = "sha256";
 		emptyHash.mode = "hash";

@@ -357,6 +357,12 @@ namespace stepgraph
 					  { "example", "New example (values separated by commas; empty for a ready one)", "", 80, {} } }, "table") };
 		}
 
+		//! The top level of the menu: "graphs", "security" or "ai".
+		std::string trackOf(const std::string& category)
+		{
+			return category == "Security" ? "security" : category == "AI" ? "ai" : "graphs";
+		}
+
 		const char* needName(Need need)
 		{
 			switch (need)
@@ -471,7 +477,7 @@ namespace stepgraph
 				}
 				out += "}}";
 			}
-			out += "],\"layout\":" + jsonString(info.layout) + "}";
+			out += "],\"layout\":" + jsonString(info.layout) + ",\"track\":" + jsonString(trackOf(info.category)) + "}";
 		}
 		out += "]";
 		return out;

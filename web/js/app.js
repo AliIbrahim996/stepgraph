@@ -2259,6 +2259,12 @@
       $('sample').insertBefore(savedOption, $('sample').options[1] || null);
     } else if (!state.hasSaved && savedOption) savedOption.remove();
 
+    for (const track of document.querySelectorAll('.algoTrack')) {
+      if (track.dataset.track === algo.track) track.open = true;
+      else if (!openTracks.has(track.dataset.track)) track.open = false;
+    }
+    // The graph tools mean nothing on the other canvases.
+    document.querySelector('.tools').hidden = !algo.usesGraph;
     for (const button of document.querySelectorAll('[data-tool]')) {
       button.classList.toggle('active', !tracing && algo.usesGraph && button.dataset.tool === state.tool);
       button.disabled = tracing || !algo.usesGraph;
@@ -2997,6 +3003,9 @@
   // The language switch (js/i18n.js) opens the other language on the same algorithm.
   window.STEPGRAPH_LANG_QUERY = () => (state.algo ? '?algo=' + encodeURIComponent(state.algo.id) : '');
 
+  const TRACKS = { graphs: t('Graphs'), security: t('Security'), ai: t('AI') };
+  const openTracks = new Set();
+
   function selectAlgorithm(id) {
     if (state.algo) leaveDemo();
     state.algo = state.catalog.find(a => a.id === id);
@@ -3017,6 +3026,12 @@
 
   function bind() {
     $('algoList').addEventListener('click', event => {
+      // A track the user opens stays open when another algorithm is chosen.
+      const summary = event.target.closest('summary');
+      if (summary) {
+        const track = summary.parentElement;
+        if (track.open) openTracks.delete(track.dataset.track); else openTracks.add(track.dataset.track);
+      }
       const item = event.target.closest('[data-algo]');
       if (item && item.dataset.algo !== state.algo.id) selectAlgorithm(item.dataset.algo);
     });
@@ -3200,11 +3215,16 @@
       return;
     }
 
-    const categories = [...new Set(state.catalog.map(a => a.category))];
-    $('algoList').innerHTML = categories.map(category =>
-      `<p class="algoGroup">${escapeHtml(category)}</p>`
-      + state.catalog.filter(a => a.category === category)
-        .map(a => `<button type="button" class="algoItem" data-algo="${a.id}">${escapeHtml(a.name)}</button>`).join('')).join('');
+    // Three tracks that open and close; the graph track has its categories as sub-headings.
+    $('algoList').innerHTML = Object.entries(TRACKS).map(([track, name]) => {
+      const algos = state.catalog.filter(a => a.track === track);
+      const categories = [...new Set(algos.map(a => a.category))];
+      return `<details class="algoTrack" data-track="${track}"><summary>${escapeHtml(name)} <span class="trackCount">${algos.length}</span></summary>`
+        + categories.map(category => (categories.length > 1 ? `<p class="algoGroup">${escapeHtml(category)}</p>` : '')
+          + algos.filter(a => a.category === category)
+            .map(a => `<button type="button" class="algoItem" data-algo="${a.id}">${escapeHtml(a.name)}</button>`).join('')).join('')
+        + '</details>';
+    }).join('');
     $('sample').innerHTML = `<option value="">${escapeHtml(t('Custom graph'))}</option>`
       + window.STEPGRAPH_SAMPLES.map(s => `<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('');
 

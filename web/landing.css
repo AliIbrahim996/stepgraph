@@ -98,6 +98,12 @@
 @keyframes fill { to { width: 100%; } }
 
 /* The algorithm grid */
+.trackHead { margin: 34px 0 14px; scroll-margin-top: 90px; }
+.trackHead:first-child { margin-top: 10px; }
+@media (max-width: 800px) { .trackHead { scroll-margin-top: 150px; } }
+.trackHead h3 { margin: 0; font-size: 24px; }
+.trackHead h3 span { font: 600 14px var(--font-mono); color: var(--accent-ink); vertical-align: middle; }
+.trackHead p { margin: 4px 0 0; color: var(--muted); }
 .algoGrid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
 .algoCard { display: grid; align-content: start; gap: 6px; transition: transform .2s ease, border-color .2s ease; }
 .algoCard:hover { transform: translateY(-3px); border-color: var(--accent); }
