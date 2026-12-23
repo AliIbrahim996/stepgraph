@@ -85,6 +85,11 @@ same word. Add a term here before using a new one. Digits stay 0-9 everywhere.
 | learning rate | معدّل التعلّم |  |
 | loss | الخسارة |  |
 | weight (of a unit) | وزن |  |
+| game tree | شجرة اللعبة |  |
+| move (in a game) | نقلة |  |
+| position (in a game) | وضعية |  |
+| alpha-beta pruning | تقليم ألفا-بيتا |  |
+| tic-tac-toe | إكس-أو |  |
 
 Kept in English on Arabic pages: vertex labels on the canvas (Port, J1, Ann, ...), the step
 messages, panels and pseudocode the C++ core writes, code, hex and hashes, and the names

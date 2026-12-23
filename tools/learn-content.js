@@ -590,6 +590,38 @@ module.exports = {
     ],
     related: ['kmeans', 'astar'],
   },
+  minimax: {
+    slug: 'minimax-alpha-beta-pruning',
+    title: 'Minimax and alpha-beta pruning explained with tic-tac-toe',
+    short: 'Minimax',
+    meta: 'Watch minimax search the last moves of a tic-tac-toe game, carry the scores up the tree, and see alpha-beta pruning skip branches without changing the answer.',
+    answer: 'Minimax is how a program chooses a move in a game for two. It tries every move, then every answer, and so on until the game ends, and scores the endings: +1 for a win, 0 for a draw, −1 for a loss. Going back up the tree, one side always takes the highest score and the other the lowest, because each expects the other to play well. The value that reaches the top shows the best move. Alpha-beta pruning gives the same answer with less work: as soon as a branch cannot beat a move already found, the rest of it is skipped.',
+    when: [
+      'Games for two players with full information, such as tic-tac-toe, draughts or chess.',
+      'Decisions where someone else will answer in the way that is worst for you.',
+      'Learning how searching a tree can be made much faster without losing the best answer.',
+    ],
+    steps: [
+      'Start from the current position and list every possible move.',
+      'Follow each move, then each answer, until the game is over.',
+      'Score the end: +1 if X wins, 0 for a draw, −1 if O wins.',
+      'Going back up, X takes the highest score of its replies and O the lowest.',
+      'Alpha-beta: remember what each side can already get. When a branch cannot improve on that, skip the rest of it.',
+      'At the top, play the move with the best value.',
+    ],
+    uses: [
+      'Chess and draughts programs, together with a depth limit and an estimate of the position.',
+      'Computer opponents in simple board and card games.',
+      'Planning against an opponent, for example in security or bidding.',
+      'A first example of searching a tree cleverly instead of completely.',
+    ],
+    faq: [
+      ['Does alpha-beta ever choose a worse move?', 'No. It only skips branches that cannot change the decision, so the value at the top is always the same as with plain minimax. How much it skips depends on the order of the moves: good moves first means more is skipped.'],
+      ['Why can a computer not solve chess this way?', 'The tree is far too big: more positions than anyone could ever visit. Chess programs stop after some moves and estimate who is better, and alpha-beta helps them look deeper in the same time.'],
+      ['What if the opponent makes mistakes?', 'Minimax plans for the best answer, so a mistake can only help: the result is at least as good as the value it computed.'],
+    ],
+    related: ['queens', 'dfs'],
+  },
   hmac: {
     slug: 'hmac',
     title: 'HMAC: how a shared key authenticates a message, step by step',

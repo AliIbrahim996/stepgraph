@@ -29,6 +29,7 @@ Stepgraph is made by Tech with Ali (@techWithAli). Every algorithm is implemente
 - [Merkle tree](https://aliibrahim996.github.io/stepgraph/learn/merkle-tree/): A Merkle tree sums up a set of items in one short hash.
 - [K-means](https://aliibrahim996.github.io/stepgraph/learn/k-means-clustering/): K-means splits points into k groups without being told what the groups are.
 - [Perceptron](https://aliibrahim996.github.io/stepgraph/learn/perceptron-gradient-descent/): A perceptron is the simplest learning machine.
+- [Minimax](https://aliibrahim996.github.io/stepgraph/learn/minimax-alpha-beta-pruning/): Minimax is how a program chooses a move in a game for two.
 
 ## Use it
 
@@ -38,7 +39,7 @@ Stepgraph is made by Tech with Ali (@techWithAli). Every algorithm is implemente
 ## Facts
 
 - Free, no sign-up, nothing to install; runs in any modern browser.
-- Algorithms: Breadth-first search (BFS), Depth-first search (DFS), Cycle detection, Dijkstra's algorithm, A* search, Greedy best-first search, Maximum flow, Vertex-disjoint paths, Eight queens (backtracking), Travelling salesman problem (TSP), Caesar cipher, Vigenère cipher, XOR and one-time pad, SHA-256, Password hashing, HMAC, RSA, Diffie-Hellman, Digital signatures, AES, Merkle tree, K-means, Perceptron.
+- Algorithms: Breadth-first search (BFS), Depth-first search (DFS), Cycle detection, Dijkstra's algorithm, A* search, Greedy best-first search, Maximum flow, Vertex-disjoint paths, Eight queens (backtracking), Travelling salesman problem (TSP), Caesar cipher, Vigenère cipher, XOR and one-time pad, SHA-256, Password hashing, HMAC, RSA, Diffie-Hellman, Digital signatures, AES, Merkle tree, K-means, Perceptron, Minimax.
 
 ## بالعربية
 
@@ -69,3 +70,4 @@ Stepgraph is made by Tech with Ali (@techWithAli). Every algorithm is implemente
 - [شجرة ميركل](https://aliibrahim996.github.io/stepgraph/ar/learn/merkle-tree/): تلخّص شجرة ميركل مجموعة من العناصر في تجزئة واحدة قصيرة.
 - [التجميع K-means](https://aliibrahim996.github.io/stepgraph/ar/learn/k-means-clustering/): تقسّم K-means النقاط إلى k مجموعات من دون أن يخبرها أحد ما المجموعات.
 - [البيرسبترون](https://aliibrahim996.github.io/stepgraph/ar/learn/perceptron-gradient-descent/): البيرسبترون أبسط آلة تتعلّم.
+- [خوارزمية Minimax](https://aliibrahim996.github.io/stepgraph/ar/learn/minimax-alpha-beta-pruning/): خوارزمية Minimax هي الطريقة التي يختار بها برنامج نقلة في لعبة لشخصين.

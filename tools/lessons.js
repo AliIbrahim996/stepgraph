@@ -18,6 +18,7 @@ const course = [
   { chapter: 'Ciphers', ids: ['caesar', 'vigenere', 'xor', 'aes'] },
   { chapter: 'Public keys', ids: ['rsa', 'diffie-hellman', 'signatures'] },
   { chapter: 'Hashing', ids: ['sha256', 'hmac', 'password-hashing', 'merkle'] },
+  { chapter: 'Games and planning', ids: ['minimax'] },
   { chapter: 'Machine learning', ids: ['kmeans', 'perceptron'] },
 ];
 
@@ -696,6 +697,36 @@ const lessons = {
         label: 'Recap', tag: 'Recap', from: 'end', to: 'end', focus: {},
         title: 'A line that works',
         text: 'A whole pass without mistakes means it is finished. In the simulator, try the crosswise corners, where no line works, and the gradient descent mode with a learning rate that is too large.',
+      },
+    ],
+  },
+  minimax: {
+    example: { algo: 'minimax', options: { mode: 'alphabeta', data: 'win' } },
+    steps: [
+      {
+        label: 'The position', tag: 'Concept', from: 0, to: 1, focus: {},
+        title: 'X to move, four squares free',
+        text: 'O threatens to win in the middle row. The boxes are all the positions that can still happen, one row for each move.',
+      },
+      {
+        label: 'Look ahead', tag: 'Watch', from: 2, to: 8, focus: {},
+        title: 'Follow a move to the end',
+        text: 'X tries square 5 first. Then O answers, then X again, until someone wins or the board is full. A win for X scores +1, a draw 0 and a win for O −1.',
+      },
+      {
+        label: 'Scores go up', tag: 'Watch', from: 9, to: 29, focus: {},
+        title: 'Everyone plays their best',
+        text: 'On the way back, X keeps the highest score and O the lowest. Dashed boxes are skipped: alpha-beta has seen that they cannot change the decision.',
+      },
+      {
+        label: 'The move', tag: 'Watch', from: 30, to: 30, focus: {},
+        title: 'Square 5 wins',
+        text: 'Square 5 blocks O and makes two threats at once. O can stop only one of them.',
+      },
+      {
+        label: 'Recap', tag: 'Recap', from: 'end', to: 'end', focus: {},
+        title: 'Same answer, less work',
+        text: 'Plain minimax looks at 45 positions here, alpha-beta at 16, and both choose the same move. Click the board in the simulator to try your own position.',
       },
     ],
   },

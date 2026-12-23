@@ -17,6 +17,7 @@ const { graphFromSample, requestText, DEFAULT_SCALE } = window.STEPGRAPH_REQUEST
 
 // For each demo: values the outcome must have, and text the explanation must contain.
 const EXPECTED = {
+  minimax: { phonegame: { move: '5', value: '1', says: ['square 5', 'That wins', 'looked at 16 positions and plain minimax at 45'] } },
   perceptron: { ripe: { separated: 'true', says: ['has learned the rule'] } },
   kmeans: { customers: { settled: 'true', says: ['Group 1:', 'Group 3:'] } },
   merkle: { pieces: { valid: 'false', says: ['Throw the piece away', '3 hashes'] } },
@@ -74,6 +75,9 @@ function deleteNode(graph, label, ends) {
 
 // Demos as the user changes them, following a "Try this" or poking at the explanation.
 const VARIANTS = [
+  { algorithm: 'minimax', use: 'phonegame', options: { mode: 'minimax' }, expect: { move: '5' }, says: ['That wins'] },
+  { algorithm: 'minimax', use: 'phonegame', options: { data: 'lost' }, expect: { value: '-1' }, says: ['Even the best move loses'] },
+  { algorithm: 'minimax', use: 'phonegame', options: { data: 'draw' }, expect: { value: '0' }, says: ['holds a draw'] },
   { algorithm: 'perceptron', use: 'ripe', options: { points: '2.5 -3.5 -, -3 2 -, -2 -0.5 -, 4.5 -2 +, 0.5 -1 -, 4.5 1.5 +, -3 0.5 -, 2 1 +, 0.5 1.5 +, 2.5 2.5 -' }, expect: { separated: 'false' }, says: ['has not found a rule'] },
   { algorithm: 'perceptron', use: 'ripe', options: { mode: 'descent' }, expect: { outcome: 'converged' }, says: ['Reset demo'], lacks: ['undefined'] },
   { algorithm: 'kmeans', use: 'customers', options: { k: '5' }, expect: { settled: 'true' }, says: ['Group 5:'], lacks: ['NaN'] },
