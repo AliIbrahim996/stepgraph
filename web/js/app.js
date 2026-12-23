@@ -1612,7 +1612,7 @@
       g.setAttribute('transform', `translate(${px(node.x)}, ${py(node.y)})`);
       svgEl('circle', { r: 10 }, g);
       title.textContent = `${node.x}, ${node.y}`;
-      return { kind, name, g, text: svgEl('text', { y: 1 }, g) };
+      return { kind, name, g, text: svgEl('text', { y: 1, class: name ? 'sign' : '' }, g) };
     });
   }
 
@@ -1625,7 +1625,7 @@
       if (part.kind === 'point') {
         // The cluster's number (or the point's own sign), so colour is never the only clue.
         const cluster = /^path(\d)$/.exec(node.state);
-        part.text.textContent = part.name || (cluster ? Number(cluster[1]) + 1 : '');
+        part.text.textContent = part.name.replace('-', '−') || (cluster ? Number(cluster[1]) + 1 : '');
       } else if (node.sub) {
         const n = plotNumbers(node.sub);
         if (part.kind === 'marker') part.g.setAttribute('transform', `translate(${px(n[0])}, ${py(n[1])})`);
@@ -2007,7 +2007,8 @@
       button.disabled = tracing || !algo.usesGraph;
     }
     $('edit').hidden = !tracing;
-    $('hint').textContent = algo.id === 'kmeans' ? (tracing ? t('Go back to editing to change the points.') : t('Click the plot to add a point, or click a point to remove it. Then press “Run simulation”.'))
+    $('hint').textContent = algo.id === 'perceptron' ? (tracing ? t('Go back to editing to change the options.') : t('Pick a mode and the options, then press “Run simulation”.'))
+      : algo.id === 'kmeans' ? (tracing ? t('Go back to editing to change the points.') : t('Click the plot to add a point, or click a point to remove it. Then press “Run simulation”.'))
       : algo.id === 'merkle' ? (tracing ? t('Go back to editing to change the items.') : t('Type the items, pick one and press “Run simulation”.'))
       : algo.layout === 'grids' ? (tracing ? t('Go back to editing to change the message.') : t('Type a block and a key of 16 letters each, pick the options and press “Run simulation”.'))
       : algo.layout === 'pipeline' ? (tracing ? t('Go back to editing to change the numbers.') : algo.id === 'signatures' ? t('Type a message, pick the options and press “Run simulation”.') : t('Type the public numbers and the secrets, pick a mode and press “Run simulation”.'))

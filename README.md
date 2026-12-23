@@ -43,7 +43,7 @@ fails when they are out of date. The same command stamps local CSS and JS links 
 `tools/cards/` holds the pages the social card and touch icon were rendered from.
 
 This repository started as a solver for the vertex-disjoint path problem. That solver is still
-here, now as one of twenty-two simulations.
+here, now as one of twenty-three simulations.
 
 ## Algorithms
 
@@ -71,6 +71,7 @@ here, now as one of twenty-two simulations.
 | Password hashing | equal plain hashes, unique salts, PBKDF2-HMAC-SHA-256 work and login verification |
 | Merkle tree | hashing items in pairs up to one root, a short proof that an item belongs to the set, and a changed item altering every hash above it |
 | K-means clustering | k centres (random or k-means++), every point joining the nearest, the centres moving to the mean, and how a bad start gets stuck |
+| Perceptron and gradient descent | a dividing line that moves with every mistake (and crosswise points it can never separate), and steps down a loss curve with three learning rates |
 
 The ciphers are teaching implementations, not a way to protect real data. Caesar and Vigenère
 shift only letters A–Z; XOR, SHA-256 and HMAC work on UTF-8 bytes. The SHA-256, HMAC, AES, RSA, Diffie-Hellman and signature pages are teaching implementations, not a way to protect real data. RSA uses primes below 46341, so every number fits in 64-bit arithmetic.
@@ -182,6 +183,7 @@ edge that carries flow. In the A* demos, a car, hero or robot drives the route o
 | Digital signatures | is this update really from the maker? |
 | Merkle tree | getting a big file from strangers, piece by piece |
 | K-means | which kinds of customers does a shop have? |
+| Perceptron | is this mango ripe? |
 
 Each demo explains its result in real-world terms. The explanation is computed from the finished
 run, so it stays right when you edit the graph, as each demo's "Try this" suggests.

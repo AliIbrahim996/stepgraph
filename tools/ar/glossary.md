@@ -80,6 +80,11 @@ same word. Add a term here before using a new one. Digits stay 0-9 everywhere.
 | centre (k-means) | مركز |  |
 | mean | المتوسط |  |
 | seed (random) | البذرة |  |
+| perceptron | بيرسبترون |  |
+| gradient descent | النزول التدرّجي |  |
+| learning rate | معدّل التعلّم |  |
+| loss | الخسارة |  |
+| weight (of a unit) | وزن |  |
 
 Kept in English on Arabic pages: vertex labels on the canvas (Port, J1, Ann, ...), the step
 messages, panels and pseudocode the C++ core writes, code, hex and hashes, and the names

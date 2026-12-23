@@ -18,7 +18,7 @@ const course = [
   { chapter: 'Ciphers', ids: ['caesar', 'vigenere', 'xor', 'aes'] },
   { chapter: 'Public keys', ids: ['rsa', 'diffie-hellman', 'signatures'] },
   { chapter: 'Hashing', ids: ['sha256', 'hmac', 'password-hashing', 'merkle'] },
-  { chapter: 'Machine learning', ids: ['kmeans'] },
+  { chapter: 'Machine learning', ids: ['kmeans', 'perceptron'] },
 ];
 
 const lessons = {
@@ -671,6 +671,31 @@ const lessons = {
         label: 'Recap', tag: 'Recap', from: 'end', to: 'end', focus: {},
         title: 'Repeat until nothing changes',
         text: 'When no point changes its cluster, k-means stops. In the simulator, try random centres with other seeds: some starts lead to a poor split that k-means cannot escape.',
+      },
+    ],
+  },
+  perceptron: {
+    example: { algo: 'perceptron', options: { mode: 'perceptron', data: 'separable' } },
+    steps: [
+      {
+        label: 'The task', tag: 'Concept', from: 0, to: 1, focus: {},
+        title: 'One line, two groups',
+        text: 'Some points are marked + and some −. The perceptron must find a straight line between them. It starts with all weights at zero, so there is no line yet.',
+      },
+      {
+        label: 'First mistakes', tag: 'Watch', from: 2, to: 11, focus: {},
+        title: 'Learn from being wrong',
+        text: 'It checks one point at a time. When the sign of the score is wrong, it adds the point to the weights, or subtracts it, and the line moves. When it is right, nothing changes.',
+      },
+      {
+        label: 'Pass by pass', tag: 'Watch', from: 12, to: 41, focus: {},
+        title: 'Again, until no mistakes',
+        text: 'It goes through all points again and again. The diamond shows the + side of the line. Each correction helps with one point and can upset another.',
+      },
+      {
+        label: 'Recap', tag: 'Recap', from: 'end', to: 'end', focus: {},
+        title: 'A line that works',
+        text: 'A whole pass without mistakes means it is finished. In the simulator, try the crosswise corners, where no line works, and the gradient descent mode with a learning rate that is too large.',
       },
     ],
   },

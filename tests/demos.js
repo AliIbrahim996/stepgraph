@@ -17,6 +17,7 @@ const { graphFromSample, requestText, DEFAULT_SCALE } = window.STEPGRAPH_REQUEST
 
 // For each demo: values the outcome must have, and text the explanation must contain.
 const EXPECTED = {
+  perceptron: { ripe: { separated: 'true', says: ['has learned the rule'] } },
   kmeans: { customers: { settled: 'true', says: ['Group 1:', 'Group 3:'] } },
   merkle: { pieces: { valid: 'false', says: ['Throw the piece away', '3 hashes'] } },
   bfs: { friends: { found: true, distance: 3, says: ['You → Ann → Eli → Zoe', '3 links'] } },
@@ -73,6 +74,8 @@ function deleteNode(graph, label, ends) {
 
 // Demos as the user changes them, following a "Try this" or poking at the explanation.
 const VARIANTS = [
+  { algorithm: 'perceptron', use: 'ripe', options: { points: '2.5 -3.5 -, -3 2 -, -2 -0.5 -, 4.5 -2 +, 0.5 -1 -, 4.5 1.5 +, -3 0.5 -, 2 1 +, 0.5 1.5 +, 2.5 2.5 -' }, expect: { separated: 'false' }, says: ['has not found a rule'] },
+  { algorithm: 'perceptron', use: 'ripe', options: { mode: 'descent' }, expect: { outcome: 'converged' }, says: ['Reset demo'], lacks: ['undefined'] },
   { algorithm: 'kmeans', use: 'customers', options: { k: '5' }, expect: { settled: 'true' }, says: ['Group 5:'], lacks: ['NaN'] },
   { algorithm: 'kmeans', use: 'customers', options: { data: 'moons', k: '2' }, expect: { settled: 'true' }, says: ['Group 2:'], lacks: ['NaN'] },
   { algorithm: 'merkle', use: 'pieces', options: { mode: 'prove' }, expect: { valid: 'true' }, says: ['Keep the piece'] },

@@ -130,6 +130,7 @@
     rsa: withOptions,
     'diffie-hellman': withOptions,
     aes: withOptions,
+    perceptron: withOptions,
     kmeans: withOptions,
     merkle: withOptions,
     signatures: (trace, run, options) => ({ ...trace.result, options, valid: trace.result.valid === 'true' }),
@@ -1330,12 +1331,41 @@
           story: t('Each dot is a customer. Some drop in often and buy little, some come rarely but spend a lot, and some are in between. Nobody told the computer that; it only sees the dots.'),
           key: [[t('Numbers in the dots'), t('the group each customer was put in')], [t('Diamonds'), t('the group centres')]],
           tryThis: t('Change the number of clusters to 5 and run again. The total distance drops, but do five groups still mean something to the shop?'),
-          options: { data: 'custom', k: '3', init: 'plusplus', seed: '1', points: '8 38, 12 42, 10 33, 15 40, 17 36, 13 45, 38 22, 42 26, 45 20, 40 18, 47 25, 36 27, 68 8, 72 12, 75 6, 70 10, 78 9, 66 13, 80 11' },
+          options: { data: 'custom', k: '3', init: 'random', seed: '8', points: '8 38, 12 42, 10 33, 15 40, 17 36, 13 45, 38 22, 42 26, 45 20, 40 18, 47 25, 36 27, 68 8, 72 12, 75 6, 70 10, 78 9, 66 13, 80 11' },
           explain(o) {
             const groups = o.centres.split('; ').map((c, i) => { const [x, y] = c.split(' '); return { n: i + 1, x: Math.round(x), y: Math.round(y), size: Number(o.sizes.split(' ')[i]) }; });
             const items = groups.map(g => `<li>${t('Group {n}: {size} customers, about {x} visits a year and {y} spent each time', g)}</li>`).join('');
-            return t('<p>K-means settled after {rounds} rounds and found these typical customers:</p>', { rounds: o.rounds }) + `<ul>${items}</ul>`
+            return t('<p>K-means settled after {rounds} and found these typical customers:</p>', { rounds: tn(Number(o.rounds), '{n} round', '{n} rounds') }) + `<ul>${items}</ul>`
               + t('<p>The shop can now treat each group differently, for example with a loyalty card for the frequent ones. The names and the reasons still have to come from people.</p>');
+          },
+        },
+      ],
+    },
+
+    perceptron: {
+      intro: t('A perceptron learns a simple yes-or-no rule from examples. It weighs a few measurements, adds them up and looks at the sign. Whenever it is wrong, it corrects the weights a little.'),
+      uses: [
+        {
+          id: 'ripe',
+          field: t('Farming & food'),
+          title: t('Is this mango ripe?'),
+          summary: t('A sorting machine measures how red and how soft each mango is. Can it learn from examples which ones are ripe?'),
+          mapping: [
+            [t('Point'), t('one mango')],
+            [t('x axis'), t('redder (right) or greener (left) than average')],
+            [t('y axis'), t('softer (up) or harder (down) than average')],
+            [t('Dividing line'), t('the rule the machine has learned')],
+          ],
+          story: t('A worker marked ten mangoes: + is ripe, − is not. The machine looks at them one by one. Each mistake moves the line until all ten are on the right side.'),
+          key: [['+', t('ripe')], ['−', t('not ripe')], [t('Diamond'), t('the ripe side of the line')]],
+          tryThis: t('Go back and change the sign of one ripe mango to − in the list of points, then run again: one wrong label can keep the machine from ever finishing.'),
+          options: { mode: 'perceptron', data: 'custom', points: '2.5 -3.5 -, -3 2 -, -2 -0.5 -, 4.5 -2 +, 0.5 -1 -, 4.5 1.5 +, -3 0.5 -, 2 1 +, 0.5 1.5 +, 2.5 2.5 +' },
+          explain(o) {
+            if (o.options.mode !== 'perceptron') return t('<p>This mode shows the other half of learning: how to walk down a loss curve. Press “Reset demo” to go back to the mangoes.</p>');
+            return o.separated === 'true'
+              ? t('<p><b>The machine has learned the rule.</b> It needed {updates} and now sorts every example correctly.</p>', { updates: tn(Number(o.updates), '{n} correction', '{n} corrections') })
+                + t('<p>For a new mango it only has to look at which side of the line it falls. Whether it is right depends on how good the examples were.</p>')
+              : t('<p><b>The machine has not found a rule.</b> After {passes} it still makes mistakes, so either the examples contradict each other or a straight line is too simple.</p>', { passes: tn(Number(o.passes), '{n} pass', '{n} passes') });
           },
         },
       ],
