@@ -129,6 +129,7 @@
     hmac: (trace, run, options) => ({ ...trace.result, options, verified: trace.result.verified === 'true', differentBytes: Number(trace.result.differentBytes) }),
     rsa: withOptions,
     'diffie-hellman': withOptions,
+    aes: withOptions,
     signatures: (trace, run, options) => ({ ...trace.result, options, valid: trace.result.valid === 'true' }),
   };
   window.STEPGRAPH_OUTCOMES.greedy = window.STEPGRAPH_OUTCOMES.astar;
@@ -1248,6 +1249,34 @@
             return (same
               ? t('<p><b>The phone installs the update.</b> The signature and the update both give {own}, so it comes from the maker, unchanged.</p>', { own: o.ownHash })
               : t('<p><b>The phone is fooled.</b> Both give {own}, but only because the demo key is tiny. Real keys are far too big for this to happen.</p>', { own: o.ownHash })) + rest;
+          },
+        },
+      ],
+    },
+
+    aes: {
+      intro: t('AES is the cipher that locks most of the data you use: disks, Wi-Fi, web pages and chats. The same key locks and unlocks, and without it the bytes look like noise.'),
+      uses: [
+        {
+          id: 'laptop',
+          field: t('Disk encryption'),
+          title: t('A thief opens a stolen laptop'),
+          summary: t('A laptop is stolen and its disk is copied. Can the thief read the files on it?'),
+          mapping: [
+            [t('Block'), t('16 bytes of a file, as stored on the disk')],
+            [t('Key'), t('made from the owner’s password')],
+            [t('Result'), t('the file, but only with the right key')],
+          ],
+          story: t('The disk stores only ciphertext. The thief knows how AES works and tries a key that is almost right: a single letter differs. The demo decrypts one block with it.'),
+          key: [[t('Ciphertext'), t('what is on the disk')], [t('Block after ten rounds'), t('what the thief gets')]],
+          tryThis: t('Change the last letter of the key from 2 to 1, the owner’s real key, and run again.'),
+          options: { mode: 'decrypt', rounds: 'grouped', message: '03ea414f709eb8569be6c6fb910f8943', key: 'laptop password2' },
+          explain(o) {
+            if (o.options.mode !== 'decrypt') return t('<p>This is what the disk stores instead of your text: <b>{hex}</b>.</p>', { hex: ltr(o.output) });
+            return (o.text
+              ? t('<p><b>The key fits.</b> The block reads <b>{text}</b>.</p>', { text: ltr(o.text) })
+              : t('<p><b>The key does not fit.</b> The thief gets <b>{hex}</b>, which means nothing. An almost right key helps no more than a random one.</p>', { hex: ltr(o.output) }))
+              + t('<p>So the weak point is the password, not AES. Real disk encryption makes the key with a slow password hash and uses a different tweak for every place on the disk.</p>');
           },
         },
       ],

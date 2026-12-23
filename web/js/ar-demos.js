@@ -682,5 +682,25 @@
     '<p><b>The phone refuses the update.</b> The signature opens to {opened}, but the update that arrived hashes to {own}.</p>': '<p><b>يرفض الهاتف التحديث.</b> يعطي فتح التوقيع {opened}، لكن تجزئة التحديث الذي وصل هي {own}.</p>',
     '<p><b>The phone installs the update.</b> The signature and the update both give {own}, so it comes from the maker, unchanged.</p>': '<p><b>يثبّت الهاتف التحديث.</b> يعطي التوقيع والتحديث كلاهما {own}، فهو من الصانع ولم يتغير.</p>',
     '<p><b>The phone is fooled.</b> Both give {own}, but only because the demo key is tiny. Real keys are far too big for this to happen.</p>': '<p><b>خُدع الهاتف.</b> يعطي كلاهما {own}، لكن السبب الوحيد أن مفتاح العرض صغير جدًا. أما المفاتيح الحقيقية فأكبر بكثير من أن يحدث هذا معها.</p>',
+
+    // ---- AES
+    'AES is the cipher that locks most of the data you use: disks, Wi-Fi, web pages and chats. The same key locks and unlocks, and without it the bytes look like noise.': 'AES هي الشيفرة التي تقفل معظم البيانات التي تستخدمها: الأقراص وشبكات Wi-Fi وصفحات الويب والمحادثات. المفتاح نفسه يقفل ويفتح، ومن دونه تبدو البايتات كالضوضاء.',
+    'Ciphertext': 'النص المشفّر',
+    'Disk encryption': 'تشفير الأقراص',
+    'A thief opens a stolen laptop': 'سارق يفتح حاسوبًا محمولًا مسروقًا',
+    'A laptop is stolen and its disk is copied. Can the thief read the files on it?': 'سُرق حاسوب محمول ونُسخ قرصه. هل يستطيع السارق قراءة الملفات التي عليه؟',
+    'Block': 'الكتلة',
+    '16 bytes of a file, as stored on the disk': '16 بايتًا من ملف كما هي مخزنة على القرص',
+    'made from the owner’s password': 'مصنوع من كلمة مرور المالك',
+    'the file, but only with the right key': 'الملف، لكن بالمفتاح الصحيح فقط',
+    'The disk stores only ciphertext. The thief knows how AES works and tries a key that is almost right: a single letter differs. The demo decrypts one block with it.': 'لا يخزّن القرص إلا نصًا مشفّرًا. يعرف السارق كيف يعمل AES، ويجرّب مفتاحًا يكاد يكون صحيحًا: لا يختلف إلا في رمز واحد. ويفك العرض تشفير كتلة واحدة به.',
+    'what is on the disk': 'ما هو على القرص',
+    'Block after ten rounds': 'الكتلة بعد عشر جولات',
+    'what the thief gets': 'ما يحصل عليه السارق',
+    'Change the last letter of the key from 2 to 1, the owner’s real key, and run again.': 'غيّر آخر رمز في المفتاح من 2 إلى 1، وهو مفتاح المالك الحقيقي، وشغّل من جديد.',
+    '<p>This is what the disk stores instead of your text: <b>{hex}</b>.</p>': '<p>هذا ما يخزّنه القرص بدلًا من نصك: <b>{hex}</b>.</p>',
+    '<p><b>The key fits.</b> The block reads <b>{text}</b>.</p>': '<p><b>المفتاح صحيح.</b> نص الكتلة هو <b>{text}</b>.</p>',
+    '<p><b>The key does not fit.</b> The thief gets <b>{hex}</b>, which means nothing. An almost right key helps no more than a random one.</p>': '<p><b>المفتاح غير صحيح.</b> يحصل السارق على <b>{hex}</b>، ولا معنى له. والمفتاح الذي يكاد يكون صحيحًا لا يفيد أكثر من مفتاح عشوائي.</p>',
+    '<p>So the weak point is the password, not AES. Real disk encryption makes the key with a slow password hash and uses a different tweak for every place on the disk.</p>': '<p>فنقطة الضعف هي كلمة المرور لا AES. ويصنع تشفير الأقراص الحقيقي المفتاح بتجزئة بطيئة لكلمة المرور، ويغيّر التشفير بحسب الموضع على القرص.</p>',
   });
 })();

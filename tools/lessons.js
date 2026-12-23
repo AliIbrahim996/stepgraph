@@ -15,7 +15,7 @@ const course = [
   { chapter: 'Shortest paths', ids: ['dijkstra', 'astar', 'greedy'] },
   { chapter: 'Flow and paths', ids: ['maxflow', 'vdp'] },
   { chapter: 'Puzzles', ids: ['queens', 'tsp'] },
-  { chapter: 'Ciphers', ids: ['caesar', 'vigenere', 'xor'] },
+  { chapter: 'Ciphers', ids: ['caesar', 'vigenere', 'xor', 'aes'] },
   { chapter: 'Public keys', ids: ['rsa', 'diffie-hellman', 'signatures'] },
   { chapter: 'Hashing', ids: ['sha256', 'hmac', 'password-hashing'] },
 ];
@@ -565,6 +565,46 @@ const lessons = {
         label: 'Recap', tag: 'Recap', from: 'end', to: 'end', focus: {},
         title: 'Rejected',
         text: 'The signature fits the message Alice wrote, not the one that arrived. Anyone can make this check, but only Alice can sign. Real signatures use far bigger keys and the whole hash.',
+      },
+    ],
+  },
+  aes: {
+    example: { algo: 'aes', options: { mode: 'encrypt', rounds: 'grouped', message: 'Meet me at eight', key: 'my secret key 16' } },
+    steps: [
+      {
+        label: 'The grid', tag: 'Concept', from: 0, to: 1, focus: {},
+        title: 'Sixteen bytes in a square',
+        text: 'AES works on 16 bytes at a time. "Meet me at eight" is exactly 16 bytes, written into a 4 by 4 grid column by column. The key gets a grid too.',
+      },
+      {
+        label: 'Round keys', tag: 'Watch', from: 2, to: 7, focus: {},
+        title: 'One key becomes eleven',
+        text: 'Each round needs its own key. Rotating, a table lookup and XOR turn the 16-byte key into 11 round keys.',
+      },
+      {
+        label: 'SubBytes', tag: 'Watch', from: 8, to: 9, focus: {},
+        title: 'Add the key, then swap bytes',
+        text: 'First the block is XORed with round key 0. Then round 1 begins: SubBytes replaces every byte through a fixed table, the S-box.',
+      },
+      {
+        label: 'ShiftRows', tag: 'Watch', from: 9, to: 10, focus: {},
+        title: 'Slide the rows',
+        text: 'The top row stays. The others move one, two and three places to the left, so every column gets bytes from all four columns.',
+      },
+      {
+        label: 'MixColumns', tag: 'Watch', from: 11, to: 12, focus: {},
+        title: 'Blend each column',
+        text: 'Each new byte now depends on all four bytes of its column. Then the round key is XORed in, and round 1 is done.',
+      },
+      {
+        label: 'Ten rounds', tag: 'Watch', from: 13, to: 47, focus: {},
+        title: 'Repeat ten times',
+        text: 'The same four operations run again and again. After two rounds every byte depends on the whole block. Round 10 skips MixColumns.',
+      },
+      {
+        label: 'Recap', tag: 'Recap', from: 'end', to: 'end', focus: {},
+        title: 'Noise, unless you have the key',
+        text: 'The ciphertext is 7f16dba6\u2026 With the key, every step can be undone in reverse. Real programs also use a mode such as GCM, because messages are longer than one block.',
       },
     ],
   },

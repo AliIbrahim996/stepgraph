@@ -628,6 +628,21 @@
         target: -1,
       };
     }
+    if (!state.trace && state.algo.layout === 'grids') {
+      // The key and the block as bytes, as soon as they are 16 bytes long.
+      const grid = (at, title, bytes) => [{ label: '', x: at * 5, y: -1, state: 'idle', sub: title },
+        ...Array.from({ length: 16 }, (_, i) => ({ label: '', x: at * 5 + Math.floor(i / 4), y: i % 4, state: 'idle', sub: bytes ? bytes[i] : '' }))];
+      return {
+        key: 'grids-preview',
+        editable: false,
+        layout: 'grids',
+        nodes: [...grid(0, 'Key', blockBytes(state.options.key)), ...grid(1, state.options.mode === 'decrypt' ? 'Ciphertext' : 'Block', blockBytes(state.options.message)), ...grid(2, ''),
+          ...Array.from({ length: 11 }, (_, i) => ({ label: `Round ${i}`, x: i, y: 5, state: 'idle', sub: String(i) }))],
+        edges: [],
+        source: -1,
+        target: -1,
+      };
+    }
     if (!state.trace && !state.algo.usesGraph) {
       // An empty board of the chosen size until the puzzle is run.
       const n = Number(state.options.size) || 8;
@@ -1452,7 +1467,78 @@
     });
   }
 
+  // ---- Grids scene (AES): three 4 x 4 grids of bytes side by side, and one cell per round.
+  // As in core/src/algorithms/Aes.cpp: grid g has its bytes at x = 5g to 5g + 3, y = 0 to 3 and its
+  // title at y = -1; x = 4 and 9 hold the sign between two grids; y = 5 is the row of rounds.
+
+  // The 16 bytes of a block as typed (32 hex digits, or 16 bytes of text) in hex, or null.
+  function blockBytes(text) {
+    const digits = String(text || '').replace(/ /g, '');
+    if (/^[0-9a-f]{32}$/i.test(digits)) return digits.toLowerCase().match(/../g);
+    const bytes = [...new TextEncoder().encode(text || '')];
+    return bytes.length === 16 ? bytes.map(b => b.toString(16).padStart(2, '0')) : null;
+  }
+
+  function buildGrids(picture) {
+    svg.textContent = '';
+    const size = 66, gap = 40, left = (WIDTH - size * 12 - gap * 2) / 2, top = 92;
+    const layer = svgEl('g', { class: 'grids' }, svg);
+    scene.layers = { grids: layer };
+    const roundTop = top + size * 4 + 64, pitch = (WIDTH - left * 2) / 11;
+    svgEl('text', { class: 'gridTitle', x: left, y: roundTop - 18 }, layer).textContent = t('Rounds');
+    scene.squares = picture.nodes.map(node => {
+      const gridLeft = left + Math.floor(node.x / 5) * (size * 4 + gap);
+      if (node.y < 0) return { head: svgEl('text', { class: 'gridTitle', x: gridLeft, y: top - 22 }, layer) };
+      if (node.y < 4 && node.x % 5 === 4) {
+        return { head: svgEl('text', { class: 'gridSign', x: gridLeft + size * 4 + gap / 2, y: top + size * 2 }, layer) };
+      }
+      const round = node.y === 5;
+      const width = round ? pitch - 8 : size - 4, height = round ? 44 : size - 4;
+      const x = round ? left + node.x * pitch + 4 : gridLeft + (node.x % 5) * size + 2;
+      const y = round ? roundTop : top + node.y * size + 2;
+      const g = svgEl('g', {}, layer);
+      const title = svgEl('title', {}, g);
+      svgEl('rect', { x, y, width, height, rx: 7 }, g);
+      const piece = svgEl('g', { class: 'piece' }, g);
+      const text = svgEl('text', { x: x + width / 2, y: y + height / 2 + 1, 'font-size': round ? 20 : 28 }, piece);
+      return { g, title, piece, text, x, y };
+    });
+  }
+
+  function updateGrids(picture) {
+    picture.nodes.forEach((node, i) => {
+      const cell = scene.squares[i];
+      if (!cell) return;
+      const value = node.sub || '';
+      if (cell.head) { cell.head.textContent = value; return; }
+      cell.g.setAttribute('class', `cell n-${node.state}${value ? '' : ' empty'}`);
+      cell.title.textContent = node.label || value;
+      cell.text.textContent = value;
+    });
+  }
+
+  function animateGrids(before, after) {
+    const time = motionTime();
+    const sliding = new Set();
+    // ShiftRows: each byte slides to its new place from where it sits in its own row.
+    after.edges.forEach((edge, i) => {
+      if (edge.state !== 'considering' || (before.edges[i] && before.edges[i].state === 'considering')) return;
+      const from = scene.squares[edge.u], to = scene.squares[edge.v];
+      sliding.add(edge.v);
+      to.piece.animate([{ transform: `translate(${from.x - to.x}px, ${from.y - to.y}px)` }, { transform: 'none' }],
+        { duration: Math.max(300, time), easing: 'cubic-bezier(.4,.1,.3,1)' });
+    });
+    after.nodes.forEach((node, i) => {
+      const was = before.nodes[i], cell = scene.squares[i];
+      if (!was || !cell || !cell.piece || sliding.has(i) || was.sub === node.sub || !node.sub || node.x < 10 || node.y > 3) return;
+      // The result fills in column by column.
+      cell.piece.animate([{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'none' }],
+        { duration: 220, delay: (node.x - 10) * Math.min(90, time / 6), fill: 'backwards', easing: 'ease-out' });
+    });
+  }
+
   const LAYOUTS = {
+    grids: { build: buildGrids, update: updateGrids, animate: animateGrids },
     pipeline: { build: buildPipeline, update: updatePipeline, animate: animatePipeline },
     numbers: { build: buildNumbers, update: updateNumbers, animate: animateNumbers },
     graph: { build: buildGraph, update: updateGraph, animate: animateGraph },
@@ -1486,14 +1572,15 @@
     const nodeStates = new Set(), edgeStates = new Set();
     for (const step of trace.steps) {
       step.ns.forEach(s => nodeStates.add(trace.nodeStates[s]));
-      step.es.forEach(s => edgeStates.add(trace.edgeStates[s]));
+      // The grids view draws no edges: they only say where a byte slides to.
+      if (trace.views[step.view].layout !== 'grids') step.es.forEach(s => edgeStates.add(trace.edgeStates[s]));
     }
     // The core may name a state for this algorithm (in English); coreWord gives it in the page language.
     const own = trace.legend || {};
     const local = table => Object.fromEntries(Object.entries(table || {}).map(([state, text]) => [state, I18N.coreWord(text)]));
     const words = { node: local(own.node), edge: local(own.edge) };
     const board = trace.views.some(view => view.layout === 'board');
-    const strip = trace.views.some(view => ['strip', 'numbers', 'pipeline'].includes(view.layout));
+    const strip = trace.views.some(view => ['strip', 'numbers', 'pipeline', 'grids'].includes(view.layout));
     let html = '';
     for (const [name, text] of Object.entries(NODE_LEGEND)) {
       if (!nodeStates.has(name)) continue;
@@ -1716,7 +1803,8 @@
       button.disabled = tracing || !algo.usesGraph;
     }
     $('edit').hidden = !tracing;
-    $('hint').textContent = algo.layout === 'pipeline' ? (tracing ? t('Go back to editing to change the numbers.') : algo.id === 'signatures' ? t('Type a message, pick the options and press “Run simulation”.') : t('Type the public numbers and the secrets, pick a mode and press “Run simulation”.'))
+    $('hint').textContent = algo.layout === 'grids' ? (tracing ? t('Go back to editing to change the message.') : t('Type a block and a key of 16 letters each, pick the options and press “Run simulation”.'))
+      : algo.layout === 'pipeline' ? (tracing ? t('Go back to editing to change the numbers.') : algo.id === 'signatures' ? t('Type a message, pick the options and press “Run simulation”.') : t('Type the public numbers and the secrets, pick a mode and press “Run simulation”.'))
       : algo.layout === 'numbers' ? (tracing ? t('Go back to editing to change the numbers.') : t('Type the primes and the message, pick the options and press “Run simulation”.'))
       : algo.layout === 'strip' ? (tracing ? t('Go back to editing to change the message.') : t('Type a message, pick the options and press “Run simulation”.'))
       : !algo.usesGraph ? (tracing ? t('Go back to choose another board size.') : t('This puzzle has its own board. Choose a size and press “Run simulation”.'))

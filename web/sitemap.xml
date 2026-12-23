@@ -220,4 +220,14 @@
     <xhtml:link rel="alternate" hreflang="ar" href="https://aliibrahim996.github.io/stepgraph/ar/learn/digital-signatures/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://aliibrahim996.github.io/stepgraph/learn/digital-signatures/"/>
   </url>
+  <url><loc>https://aliibrahim996.github.io/stepgraph/learn/aes-encryption/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://aliibrahim996.github.io/stepgraph/learn/aes-encryption/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://aliibrahim996.github.io/stepgraph/ar/learn/aes-encryption/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://aliibrahim996.github.io/stepgraph/learn/aes-encryption/"/>
+  </url>
+  <url><loc>https://aliibrahim996.github.io/stepgraph/ar/learn/aes-encryption/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://aliibrahim996.github.io/stepgraph/learn/aes-encryption/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://aliibrahim996.github.io/stepgraph/ar/learn/aes-encryption/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://aliibrahim996.github.io/stepgraph/learn/aes-encryption/"/>
+  </url>
 </urlset>

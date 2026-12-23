@@ -339,7 +339,7 @@ module.exports = {
       ['What makes a one-time pad unbreakable?', 'The key must be truly random, secret, exactly as long as the message and used once. If any condition fails, the proof no longer applies.'],
       ['Why is reusing a pad unsafe?', 'XORing two ciphertexts made with the same pad cancels the key and leaves the XOR of the messages. A guessed word in one message can then reveal matching bytes of the other.'],
     ],
-    related: ['vigenere', 'caesar'],
+    related: ['aes', 'vigenere', 'caesar'],
   },
   sha256: {
     slug: 'sha-256',
@@ -463,6 +463,38 @@ module.exports = {
       ['Why sign the hash and not the message itself?', 'A hash is short and has a fixed size, so signing stays fast however long the message is. Any change to the message gives a different hash, so the signature still protects all of it. Real systems also add padding (RSA-PSS) or use elliptic curves such as Ed25519.'],
     ],
     related: ['rsa', 'sha256', 'hmac'],
+  },
+  aes: {
+    slug: 'aes-encryption',
+    title: 'AES encryption explained round by round',
+    short: 'AES',
+    meta: 'Watch AES-128 encrypt one block: key expansion, SubBytes, ShiftRows, MixColumns and AddRoundKey over ten rounds, then decryption back to the text.',
+    answer: 'AES is a cipher in which the same secret key encrypts and decrypts. It works on blocks of 16 bytes, written as a 4 by 4 grid. AES-128 first grows the 16-byte key into 11 round keys, XORs in the first one, and then runs ten rounds of simple operations: SubBytes swaps every byte through a table, ShiftRows slides the rows, MixColumns blends each column (not in the last round), and AddRoundKey XORs in the next round key. Decryption undoes the steps in reverse. This Stepgraph page shows a single block; it is a teaching implementation, not for protecting real data.',
+    when: [
+      'Learning how a modern cipher turns text into noise with a few simple steps.',
+      'Seeing why each of the four operations is needed.',
+      'Checking an exercise by hand against the official test values.',
+    ],
+    steps: [
+      'Write the 16 bytes of the block into a 4 by 4 grid, column by column.',
+      'Expand the 16-byte key into 11 round keys.',
+      'XOR the block with round key 0.',
+      'In each of ten rounds, replace every byte through the S-box (SubBytes) and slide rows 2, 3 and 4 by one, two and three places (ShiftRows).',
+      'Mix the four bytes of each column (MixColumns), except in round 10.',
+      'XOR with the round key (AddRoundKey). After round 10 the grid holds the ciphertext.',
+    ],
+    uses: [
+      'Web pages over HTTPS and calls and chats in messaging apps.',
+      'Wi-Fi networks protected with WPA2 and WPA3.',
+      'Encrypted disks, phones, backups and password managers.',
+      'Many processors have built-in AES instructions, which make it very fast.',
+    ],
+    faq: [
+      ['What are ECB, CBC and GCM?', 'AES handles only 16 bytes, so longer messages need a mode of operation. ECB encrypts every block on its own, and equal blocks give equal ciphertext, so patterns show through: do not use it. CBC links each block to the one before. GCM is the usual choice today: it encrypts and also detects any change to the message.'],
+      ['What is the difference between AES-128 and AES-256?', 'The number is the key length in bits. AES-256 uses a longer key and 14 rounds instead of ten. Both are considered safe; AES-256 leaves more room against future attacks, for example by quantum computers.'],
+      ['How is AES different from RSA?', 'AES uses one secret key for both directions and is very fast, but both sides must already share the key. RSA has a public and a private key, so strangers can use it, but it is slow. In practice a public-key method agrees on a key, and AES then encrypts the data.'],
+    ],
+    related: ['xor', 'rsa', 'diffie-hellman'],
   },
   hmac: {
     slug: 'hmac',

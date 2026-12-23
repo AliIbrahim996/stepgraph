@@ -699,6 +699,8 @@ kbd { font: 12px var(--font-mono); border: 1px solid var(--border); border-radiu
 .numbers .cell.n-visited .rowValue, .numbers .cell.n-idle .rowValue { fill: var(--muted); }
 .numbers .rowTag { fill: var(--muted); font: 600 11px var(--font-mono); text-anchor: end; dominant-baseline: central; text-transform: uppercase; }
 .numbers .cell .piece text { text-anchor: start; }
+.grids .gridTitle { fill: var(--accent-ink); font: 700 19px var(--font-mono); dominant-baseline: central; }
+.grids .gridSign { fill: var(--text); font: 700 28px var(--font-mono); text-anchor: middle; dominant-baseline: central; }
 .pipeline .lane { fill: var(--sq-light); opacity: .35; }
 .pipeline .laneHead { fill: var(--accent-ink); font: 700 17px var(--font-mono); text-anchor: middle; dominant-baseline: central; }
 .pipeline .cellName { fill: var(--muted); font: 600 13px var(--font-mono); dominant-baseline: central; }

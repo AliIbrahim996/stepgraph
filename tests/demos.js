@@ -32,6 +32,7 @@ const EXPECTED = {
   'password-hashing': { breach: { verified: false, says: ['The guess was wrong', '4 rounds of HMAC'] } },
   hmac: { payment: { verified: false, says: ['rejects the message', '32 of the 32 bytes'] } },
   rsa: { bank: { says: ['sees only 2183', 'reads 1234', 'n = 3233'] } },
+  aes: { laptop: { text: '', says: ['The key does not fit'] } },
   signatures: { update: { valid: false, says: ['refuses the update'] } },
   'diffie-hellman': { chat: { says: ['saw 55 and 47', 'reached the key 82'] } },
   astar: {
@@ -70,6 +71,8 @@ function deleteNode(graph, label, ends) {
 
 // Demos as the user changes them, following a "Try this" or poking at the explanation.
 const VARIANTS = [
+  { algorithm: 'aes', use: 'laptop', options: { key: 'laptop password1' }, expect: { text: 'card pin is 4096' }, says: ['The key fits', 'card pin is 4096'] },
+  { algorithm: 'aes', use: 'laptop', options: { mode: 'encrypt', message: 'card pin is 4096', key: 'laptop password1' }, expect: { output: '03ea414f709eb8569be6c6fb910f8943' }, says: ['what the disk stores'], lacks: ['does not fit'] },
   { algorithm: 'signatures', use: 'update', options: { mode: 'sign' }, expect: { valid: true }, says: ['installs the update'] },
   { algorithm: 'signatures', use: 'update', options: { message2: 'Update 5.2 from Alice' }, expect: { valid: true }, says: ['installs the update'], lacks: ['fooled'] },
   { algorithm: 'signatures', use: 'update', options: { mode: 'forge', e: '2753' }, expect: { valid: true }, says: ['The phone is fooled'] },
