@@ -90,6 +90,11 @@ namespace stepgraph
 		const Option kMeansCountOption{ "k", "Clusters (k)", { { "3", "3" }, { "2", "2" }, { "4", "4" }, { "5", "5" }, { "6", "6" } } };
 		const Option kMeansStartOption{ "init", "First centres", { { "plusplus", "k-means++ (spread out)" }, { "random", "Random points" } } };
 		const Option kMeansSeedOption{ "seed", "Seed", { { "1", "1" }, { "2", "2" }, { "3", "3" }, { "4", "4" }, { "5", "5" }, { "6", "6" }, { "7", "7" }, { "8", "8" } } };
+		const Option perceptronModeOption{ "mode", "Mode", { { "perceptron", "Perceptron: find a dividing line" }, { "descent", "Gradient descent: walk downhill" } } };
+		const Option perceptronDataOption{ "data", "Data", {
+			{ "separable", "Two separable groups" }, { "xor", "Crosswise corners (no line works)" }, { "custom", "Your own points" } }, { "perceptron" } };
+		const Option learningRateOption{ "rate", "Learning rate", {
+			{ "good", "0.05 (just right)" }, { "small", "0.005 (too small)" }, { "large", "0.14 (too large)" } }, { "descent" } };
 		const Option shaRoundsOption{ "rounds", "Round detail", {
 			{ "grouped", "Group rounds 4–63 in eights" }, { "every", "Show every round" } } };
 		Option xorCribOffsetOption()
@@ -304,7 +309,13 @@ namespace stepgraph
 					"of its points, and repeat until nothing changes. It is quick and popular, but the answer depends on where the centres start.",
 					"O(n \xC2\xB7 k) per round", Need::No, Need::No, false, "",
 					{ kMeansDataOption, kMeansCountOption, kMeansStartOption, kMeansSeedOption }, &runKMeans },
-					{ shownForOption({ "points", "Points (x y, x y, ...)", "15 10, 20 14, 18 20, 60 35, 66 40, 70 33", 480, {} }, "data", "custom") }, "plot") };
+					{ shownForOption({ "points", "Points (x y, x y, ...)", "15 10, 20 14, 18 20, 60 35, 66 40, 70 33", 480, {} }, "data", "custom") }, "plot"),
+				numberAlgorithm({ "perceptron", "Perceptron and gradient descent", "AI",
+					"The two oldest ideas behind neural networks. A perceptron learns a line that separates two groups of points and moves it every "
+					"time it gets one wrong. Gradient descent finds the bottom of a loss curve with small steps downhill, and shows why the size of the steps matters.",
+					"O(n) per pass over n points", Need::No, Need::No, false, "",
+					{ perceptronModeOption, perceptronDataOption, learningRateOption }, &runPerceptron },
+					{ shownInModes(shownForOption({ "points", "Points (x y +, x y -, ...)", "1 2 +, 3 1 +, 2 3 +, -2 1 -, -1 -2 -, 0 -3 -", 200, {} }, "data", "custom"), { "perceptron" }) }, "plot") };
 		}
 
 		const char* needName(Need need)
@@ -486,6 +497,7 @@ namespace stepgraph
 			else if (keyword == "k") ok = static_cast<bool>(fields >> request.clusters);
 			else if (keyword == "init") ok = static_cast<bool>(fields >> request.init);
 			else if (keyword == "points") std::getline(fields, request.points);
+			else if (keyword == "rate") ok = static_cast<bool>(fields >> request.rate);
 			else if (keyword == "exponent") ok = static_cast<bool>(fields >> request.exponent);
 			else if (keyword == "pad") ok = static_cast<bool>(fields >> request.pad);
 			else if (keyword == "seed") ok = static_cast<bool>(fields >> request.seed);
@@ -577,6 +589,11 @@ namespace stepgraph
 			if (info->id == "kmeans")
 			{
 				const std::string problem = kMeansProblem(request);
+				if (!problem.empty()) return problem;
+			}
+			if (info->id == "perceptron")
+			{
+				const std::string problem = perceptronProblem(request);
 				if (!problem.empty()) return problem;
 			}
 			if (info->id == "hmac")

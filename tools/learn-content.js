@@ -558,6 +558,38 @@ module.exports = {
     ],
     related: ['greedy', 'tsp'],
   },
+  perceptron: {
+    slug: 'perceptron-gradient-descent',
+    title: 'The perceptron and gradient descent, step by step',
+    short: 'Perceptron',
+    meta: 'Watch a perceptron learn a dividing line one mistake at a time, and gradient descent walk down a loss curve with a small, a good and a too large step.',
+    answer: 'A perceptron is the simplest learning machine. It multiplies each input by a weight, adds them up with a shift, and answers yes or no by the sign. For every example it gets wrong it adds the example to the weights, or subtracts it, which moves the dividing line. If a straight line can separate the two groups, it always finds one. Gradient descent is the more general idea: measure how wrong the current weights are (the loss), find which way is downhill, and take a small step that way, again and again. Neural networks are trained like this.',
+    when: [
+      'Learning what "training a model" really means, with numbers you can follow.',
+      'Seeing why some problems need more than a straight line.',
+      'Understanding what the learning rate does before training something bigger.',
+    ],
+    steps: [
+      'Perceptron: start with all weights at zero.',
+      'For each example, add up the weighted inputs and look at the sign.',
+      'If the sign is wrong, add the example to the weights (or subtract it). Stop after a pass without mistakes.',
+      'Gradient descent: start with a guess and compute the slope of the loss there.',
+      'Move against the slope by the learning rate times the slope.',
+      'Repeat until the steps become tiny.',
+    ],
+    uses: [
+      'Every neural network is built from units like this and trained by gradient descent.',
+      'Fitting lines and curves to measurements.',
+      'Fast linear filters, for example a first check for spam.',
+      'Teaching, because every single update can be checked by hand.',
+    ],
+    faq: [
+      ['What can a single perceptron not learn?', 'Anything that a straight line cannot separate. The classic example is XOR, where opposite corners belong together. Adding a hidden layer of units solves it, which is where neural networks begin.'],
+      ['How do I choose the learning rate?', 'Too small and learning takes forever; too large and each step jumps over the bottom, so the loss grows. A common way is to start with a moderately large value and make it smaller during training.'],
+      ['Does gradient descent always find the best answer?', 'On a simple bowl-shaped loss like the one here, yes, with a suitable learning rate. The loss of a neural network has many valleys, so it finds a good one, not always the lowest.'],
+    ],
+    related: ['kmeans', 'astar'],
+  },
   hmac: {
     slug: 'hmac',
     title: 'HMAC: how a shared key authenticates a message, step by step',

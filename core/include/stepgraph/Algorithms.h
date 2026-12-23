@@ -80,6 +80,8 @@ namespace stepgraph
 		std::string points;
 		int clusters{ 3 };
 		std::string init{ "random" };
+		//! Gradient descent: the learning rate, "small", "good" or "large".
+		std::string rate;
 	};
 
 	//! Whether an algorithm needs a source or target vertex.
@@ -316,6 +318,12 @@ namespace stepgraph
 	void runAes(const Request& request, Tracer& tracer);
 	//! @returns "" when the AES inputs can be run, otherwise a message for the user.
 	std::string aesProblem(const Request& request);
+	//! The perceptron on labelled points (mode "perceptron"; data "separable", "xor" or "custom"
+	//! with points "x y +, x y -"), or gradient descent on a loss curve (mode "descent"; `rate`).
+	//! Results: "separated", "updates", "passes", "w1", "w2", "b"; or "w", "best", "loss", "steps", "outcome".
+	void runPerceptron(const Request& request, Tracer& tracer);
+	//! @returns "" when the inputs can be run, otherwise a message for the user.
+	std::string perceptronProblem(const Request& request);
 	//! K-means clustering: data "blobs", "moons", "noise" or "custom" (request.points), `clusters`
 	//! groups, first centres placed at random or by k-means++ from `seed`. Results: "total",
 	//! "otherTotal" (the other way to start), "totals", "rounds", "settled", "centres", "sizes".

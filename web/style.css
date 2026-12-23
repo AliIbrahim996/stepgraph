@@ -707,6 +707,7 @@ kbd { font: 12px var(--font-mono); border: 1px solid var(--border); border-radiu
 .plot-point.n-current circle { stroke-width: 3; }
 .plot-point text, .plot-marker text { fill: #121317; font: 700 13px var(--font-mono); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
 .plot-point.n-idle text, .plot-point.n-visited text { fill: var(--text); }
+.plot-point text.sign { font-size: 20px; }
 .plot-marker path { fill: var(--c, var(--accent)); stroke: var(--text); stroke-width: 2.6; }
 .plot-marker text { font-size: 16px; }
 .plot-line { fill: none; stroke: var(--c, var(--muted)); stroke-width: 2; stroke-dasharray: 5 4; }

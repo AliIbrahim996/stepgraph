@@ -996,6 +996,72 @@ namespace
 		problem(lots, 3, "at most 40 points");
 	}
 
+	void testPerceptron()
+	{
+		Request request;
+		request.algorithm = "perceptron";
+		request.mode = "perceptron";
+		request.data = "separable";
+		const auto runOnce = [&]()
+		{
+			expect("perceptron request validates", validate(request), "");
+			Tracer tracer;
+			runPerceptron(request, tracer);
+			checks++;
+			if (tracer.stepCount() < 10 || tracer.stepCount() > 90)
+			{
+				failures++;
+				std::printf("FAIL  perceptron has %zu steps, expected 10-90\n", tracer.stepCount());
+			}
+			return tracer;
+		};
+		const Tracer line = runOnce();
+		expect("perceptron separates the preset", line.result("separated"), "true");
+		// The rule again, separately: the same number of corrections and the same weights.
+		const double data[10][3] = { { 2.5, -3.5, -1 }, { -3, 2, -1 }, { -2, -0.5, -1 }, { 4.5, -2, 1 }, { 0.5, -1, -1 }, { 4.5, 1.5, 1 }, { -3, 0.5, -1 }, { 2, 1, 1 }, { 0.5, 1.5, 1 }, { 2.5, 2.5, 1 } };
+		double w1 = 0, w2 = 0, b = 0;
+		int updates = 0;
+		for (int pass = 0; pass < 20; pass++) for (const auto& p : data) if ((w1 * p[0] + w2 * p[1] + b) * p[2] <= 0) { w1 += p[2] * p[0]; w2 += p[2] * p[1]; b += p[2]; updates++; }
+		expect("perceptron corrections", line.result("updates"), std::to_string(updates));
+		expect("perceptron weights", std::fabs(std::stod(line.result("w1")) - w1) + std::fabs(std::stod(line.result("w2")) - w2) + std::fabs(std::stod(line.result("b")) - b) < 1e-3 ? "same" : "different", "same");
+		request.data = "xor";
+		const Tracer corners = runOnce();
+		expect("perceptron cannot do XOR", corners.result("separated"), "false");
+		checks++;
+		if (corners.summary().find("No straight line") == std::string::npos) { failures++; std::printf("FAIL  XOR is not explained: %s\n", corners.summary().c_str()); }
+		request.data = "custom";
+		request.points = "1 2 +, 3 1+ , 2 3 +, -2 1 -, -1 -2 -,";
+		expect("perceptron typed points", runOnce().result("separated"), "true");
+
+		request.mode = "descent";
+		for (const auto& [rate, outcome] : std::vector<std::pair<std::string, std::string>>{ { "good", "converged" }, { "small", "slow" }, { "large", "diverged" } })
+		{
+			request.rate = rate;
+			const Tracer walk = runOnce();
+			expect("gradient descent with the " + rate + " rate", walk.result("outcome"), outcome);
+			expect("least-squares slope", walk.result("best"), "1.99");
+			if (rate == "good") expect("gradient descent is within 0.001", std::fabs(std::stod(walk.result("w")) - 1.99) < 1e-3 ? "yes" : walk.result("w"), "yes");
+		}
+
+		const auto problem = [&](const std::string& mode, const std::string& points, const std::string& rate, const std::string& part)
+		{
+			Request r;
+			r.algorithm = "perceptron";
+			r.mode = mode; r.data = "custom"; r.points = points; r.rate = rate;
+			const std::string found = validate(r);
+			expect("perceptron error: " + part, found.find(part) == std::string::npos ? found : part, part);
+		};
+		problem("other", "", "", "Choose the perceptron");
+		problem("descent", "", "huge", "learning rate");
+		problem("perceptron", "", "", "at least one + point");
+		problem("perceptron", "1 2 +, 2 3 +", "", "at least one + point");
+		problem("perceptron", "1 2, 2 3 -", "", "Could not read");
+		problem("perceptron", "1 +, 2 3 -", "", "Could not read");
+		problem("perceptron", "1 2 3 +, 2 3 -", "", "Could not read");
+		problem("perceptron", "1 9 +, 2 3 -", "", "outside the plot");
+		problem("perceptron", "1 1 +,1 1 +,1 1 +,1 1 +,1 1 +,1 1 +,1 1 +,1 1 +,1 1 +,1 1 +,1 1 +,1 1 +,1 1 -", "", "at most 12");
+	}
+
 	void testHmac()
 	{
 		Request request;
@@ -1204,7 +1270,7 @@ namespace
 			const std::string extra = algorithm == "maxflow" || algorithm == "vdp" ? "strategy dfs\n" : "";
 			expect("200-vertex chain (" + algorithm + ")", isError(runFromText("algorithm " + algorithm + "\n" + extra + chain)), "ok");
 		}
-		expect("catalog size", std::to_string(catalog().size()), "22");
+		expect("catalog size", std::to_string(catalog().size()), "23");
 		Request emptyHash;
 		emptyHash.algorithm = "sha256";
 		emptyHash.mode = "hash";
@@ -1265,6 +1331,7 @@ int main()
 	testDiffieHellman();
 	testSignatures();
 	testAes();
+	testPerceptron();
 	testKMeans();
 	testMerkleTree();
 	testTravellingSalesman();
