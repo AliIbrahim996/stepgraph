@@ -819,5 +819,27 @@
     '<p><b>The network has learned how the light works</b> after {n} rounds of practice:</p>': '<p><b>تعلّمت الشبكة كيف يعمل المصباح</b> بعد {n} جولة من التدريب:</p>',
     '<p><b>The network got stuck.</b> After {n} rounds it still answers like this:</p>': '<p><b>علقت الشبكة.</b> بعد {n} جولة ما زالت تجيب هكذا:</p>',
     '<p>Networks that recognise faces or speech learn in the same way. They only have millions or billions of weights instead of a handful.</p>': '<p>تتعلم الشبكات التي تتعرف على الوجوه أو الكلام بالطريقة نفسها. الفرق أن لديها ملايين الأوزان أو ملياراتها بدلًا من بضعة أوزان.</p>',
+
+    // ---- Q-learning
+    'In reinforcement learning nobody shows the right answer. The learner only gets rewards, good or bad, often much later. Q-learning keeps a score for every move in every place and improves it with each try.': 'في التعلّم المعزّز لا أحد يعرض الإجابة الصحيحة. لا يحصل المتعلّم إلا على مكافآت، جيدة أو سيئة، وكثيرًا ما تأتي متأخرة. تحتفظ خوارزمية Q-learning بدرجة لكل حركة في كل مكان وتحسّنها مع كل محاولة.',
+    'Robots': 'الروبوتات',
+    'A robot vacuum finds its charger': 'مكنسة آلية تجد شاحنها',
+    'A new robot vacuum does not know the flat. It has to learn the way to its charger without falling down the stairs.': 'لا تعرف مكنسة آلية جديدة الشقة. وعليها أن تتعلم الطريق إلى شاحنها من دون أن تقع على الدرج.',
+    'a spot in the flat': 'موضع في الشقة',
+    'Reward': 'المكافأة',
+    '+10 at the charger, −10 on the stairs, −1 for every move (battery)': '10 موجبة عند الشاحن، و10 سالبة على الدرج، و1 سالب لكل حركة (البطارية)',
+    'the best move the robot knows there': 'أفضل حركة تعرفها المكنسة هناك',
+    'the way it takes once it has learned': 'الطريق الذي تسلكه بعد أن تتعلم',
+    'The robot starts in one corner, the charger is at the other end, and the stairs lie between them. It tries things out for 300 days. Falls hurt, so it soon learns to stay away from the edge.': 'تبدأ المكنسة في إحدى الزوايا، والشاحن في الطرف الآخر، والدرج بينهما. وتجرّب مدة 300 يوم. السقوط مؤلم، فتتعلم سريعًا أن تبتعد عن الحافة.',
+    'where it wakes up': 'حيث تستيقظ',
+    'the charger': 'الشاحن',
+    'the stairs': 'الدرج',
+    'Set the random moves to 0% and run again: a robot that never tries anything new can still be lucky here, but it learns less about the rest of the flat.': 'اجعل الحركات العشوائية 0% وشغّل من جديد: قد يحالف الحظ هنا مكنسة لا تجرّب شيئًا جديدًا، لكنها تتعلم أقل عن بقية الشقة.',
+    '<p><b>The robot has not learned the way yet.</b> Following its best moves it does not get to the charger. More random tries or another seed would help.</p>': '<p><b>لم تتعلم المكنسة الطريق بعد.</b> باتباع أفضل حركاتها لا تصل إلى الشاحن. ويفيد المزيد من المحاولات العشوائية أو بذرة أخرى.</p>',
+    '{n} moves': many('حركة واحدة', 'حركتين', '{n} حركات', '{n} حركة'),
+    '<p><b>The robot found its charger.</b> It now takes {moves}: {route}.</p>': '<p><b>وجدت المكنسة شاحنها.</b> وهي تحتاج الآن إلى {moves}: {route}.</p>',
+    '<p>No way is shorter.</p>': '<p>لا يوجد طريق أقصر.</p>',
+    '<p>The shortest way has {n} moves, so it still takes a small detour.</p>': '<p>عدد حركات أقصر طريق {n}، فهي ما زالت تلتف قليلًا.</p>',
+    '<p>Real robots and game-playing programs learn in the same spirit, but a table is far too small for them: a neural network estimates the values instead.</p>': '<p>تتعلم الروبوتات الحقيقية وبرامج الألعاب بالروح نفسها، لكن الجدول أصغر بكثير مما تحتاج إليه: فتقدّر شبكة عصبية القيم بدلًا منه.</p>',
   });
 })();

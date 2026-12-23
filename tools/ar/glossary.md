@@ -95,6 +95,11 @@ same word. Add a term here before using a new one. Digits stay 0-9 everywhere.
 | backpropagation | الانتشار العكسي |  |
 | gradient | تدرّج |  |
 | shift (bias) | إزاحة |  |
+| reinforcement learning | التعلّم المعزّز |  |
+| agent | العميل |  |
+| reward | مكافأة |  |
+| episode | حلقة |  |
+| exploring | الاستكشاف |  |
 
 Kept in English on Arabic pages: vertex labels on the canvas (Port, J1, Ann, ...), the step
 messages, panels and pseudocode the C++ core writes, code, hex and hashes, and the names

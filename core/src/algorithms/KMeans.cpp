@@ -8,11 +8,11 @@
 #include <cmath>
 #include <cstdint>
 #include <limits>
-#include <random>
 #include <string>
 #include <vector>
 
 #include "Plot.h"
+#include "SeededRandom.h"
 #include "stepgraph/Algorithms.h"
 
 namespace stepgraph
@@ -25,26 +25,13 @@ namespace stepgraph
 
 		using Points = std::vector<PlotPoint>;
 
-		//! Random numbers that are the same on every platform (the standard distributions are not).
-		class Random
-		{
-		public:
-			explicit Random(int seed) : engine(static_cast<std::uint32_t>(seed)) {}
-			double unit() { return static_cast<double>(engine()) / 4294967296.0; }
-			std::size_t below(std::size_t count) { return std::min(count - 1, static_cast<std::size_t>(unit() * static_cast<double>(count))); }
-			//! Roughly a bell curve around 0, between -1 and 1.
-			double bell() { return (unit() + unit() + unit() + unit() - 2) / 2; }
-		private:
-			std::mt19937 engine;
-		};
-
 		double rounded(double value) { return std::round(value * 10) / 10; }
 		double squaredDistance(const PlotPoint& a, const PlotPoint& b) { return (a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y); }
 
 		//! The points of a preset. They do not depend on the seed, which only picks the centres.
 		Points presetPoints(const std::string& name)
 		{
-			Random random(7);
+			SeededRandom random(7);
 			Points out;
 			if (name == "blobs")
 			{
@@ -86,7 +73,7 @@ namespace stepgraph
 		//! Which points become the first centres.
 		std::vector<std::size_t> startingCentres(const Points& points, std::size_t count, bool plusPlus, int seed)
 		{
-			Random random(seed);
+			SeededRandom random(seed);
 			std::vector<std::size_t> chosen{ random.below(points.size()) };
 			while (chosen.size() < count)
 			{

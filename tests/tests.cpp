@@ -1220,6 +1220,68 @@ namespace
 		problem("xor", 3, "1", 5, "four examples");
 	}
 
+	void testQLearning()
+	{
+		Request request;
+		request.algorithm = "qlearning";
+		const auto runOnce = [&]()
+		{
+			expect("Q-learning request validates (" + request.data + ")", validate(request), "");
+			Tracer tracer;
+			runQLearning(request, tracer);
+			checks++;
+			if (tracer.stepCount() < 12 || tracer.stepCount() > 70)
+			{
+				failures++;
+				std::printf("FAIL  Q-learning has %zu steps, expected 12-70\n", tracer.stepCount());
+			}
+			return tracer;
+		};
+		// A corridor: straight to the goal, and the last move is worth about the goal's reward.
+		request.data = "custom";
+		request.map = "S..G #### #### ####";
+		request.seed = 1;
+		const Tracer corridor = runOnce();
+		expect("Q-learning walks the corridor", corridor.result("route"), "a1 \xE2\x86\x92 b1 \xE2\x86\x92 c1 \xE2\x86\x92 d1");
+		expect("the move into the goal is worth its reward", std::fabs(std::stod(corridor.result("goalMove")) - 10) < 0.01 ? "yes" : corridor.result("goalMove"), "yes");
+		// From the start: -1 + 0.9 (-1 + 0.9 * 10) = 6.2.
+		expect("the start is worth the discounted rewards", std::fabs(std::stod(corridor.result("startValue")) - 6.2) < 0.05 ? "yes" : corridor.result("startValue"), "yes");
+		expect("Q-learning same seed, same run", corridor.toJson("qlearning") == runOnce().toJson("qlearning") ? "same" : "different", "same");
+		int solved = 0, runs = 0;
+		for (const char* world : { "room", "cliff", "maze" })
+		{
+			request.data = world;
+			for (request.seed = 1; request.seed <= 8; request.seed++)
+			{
+				const Tracer tracer = runOnce();
+				runs++;
+				if (tracer.result("solved") == "true")
+				{
+					solved++;
+					expect("no walk beats the shortest", std::stoi(tracer.result("moves")) >= std::stoi(tracer.result("shortest")) ? "yes" : "no", "yes");
+				}
+			}
+		}
+		expect("the presets are learned with every seed", std::to_string(solved), std::to_string(runs));
+
+		const auto problem = [&](const std::string& map, double alpha, const std::string& part)
+		{
+			Request r;
+			r.algorithm = "qlearning";
+			r.data = "custom"; r.map = map; r.alpha = alpha;
+			const std::string found = validate(r);
+			expect("Q-learning error: " + part, found.find(part) == std::string::npos ? found : part, part);
+		};
+		problem("", 0.5, "4 to 6 rows");
+		problem("S..G .... ....", 0.5, "there are 3");
+		problem("S..G .... ... ....", 0.5, "same length");
+		problem("S..G ..x. .... ....", 0.5, "Use only S");
+		problem("S... .... .... ....", 0.5, "one goal G");
+		problem("SS.G .... .... ....", 0.5, "one start S");
+		problem("S#.G ##.. .... ....", 0.5, "cannot be reached");
+		problem("S..G .... .... ....", 0, "learning rate");
+	}
+
 	void testHmac()
 	{
 		Request request;
@@ -1428,7 +1490,7 @@ namespace
 			const std::string extra = algorithm == "maxflow" || algorithm == "vdp" ? "strategy dfs\n" : "";
 			expect("200-vertex chain (" + algorithm + ")", isError(runFromText("algorithm " + algorithm + "\n" + extra + chain)), "ok");
 		}
-		expect("catalog size", std::to_string(catalog().size()), "25");
+		expect("catalog size", std::to_string(catalog().size()), "26");
 		Request emptyHash;
 		emptyHash.algorithm = "sha256";
 		emptyHash.mode = "hash";
@@ -1489,6 +1551,7 @@ int main()
 	testDiffieHellman();
 	testSignatures();
 	testAes();
+	testQLearning();
 	testNeuralNetwork();
 	testMinimax();
 	testPerceptron();

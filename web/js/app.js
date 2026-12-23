@@ -631,6 +631,7 @@
     if (!state.trace && state.algo.layout === 'tree') return (state.algo.id !== 'merkle' && corePreview()) || treePreview();
     if (!state.trace && state.algo.layout === 'plot') return corePreview() || plotPreview();
     if (!state.trace && state.algo.layout === 'network') return corePreview();
+    if (!state.trace && state.algo.layout === 'world') return corePreview() || worldPreview();
     if (!state.trace && state.algo.layout === 'grids') {
       // The key and the block as bytes, as soon as they are 16 bytes long.
       const grid = (at, title, bytes) => [{ label: '', x: at * 5, y: -1, state: 'idle', sub: title },
@@ -1844,7 +1845,96 @@
     });
   }
 
+  // ---- World scene (Q-learning): a grid of squares, each with the value of its four moves, an arrow
+  // for the best one, and the agent. The vertex names and labels are described in
+  // core/src/algorithms/QLearning.cpp.
+
+  const WORLD_KINDS = { S: 'start', G: 'goal', T: 'trap', '#': 'wall' };
+  const WORLD_WORDS = { start: t('START'), goal: t('GOAL'), trap: t('TRAP') };
+  const ARROWS = { U: 0, R: 90, D: 180, L: 270 };
+
+  // The grid as typed, while it cannot be run yet.
+  function worldPreview() {
+    const rows = String(state.options.map || '').toUpperCase().split(/[ /,]+/).filter(Boolean).slice(0, 6).map(row => [...row].slice(0, 6));
+    const nodes = rows.flatMap((row, y) => row.map((c, x) => ({ label: `${String.fromCharCode(97 + x)}${y + 1}|${WORLD_KINDS[c] || 'free'}`, x, y, state: 'idle', sub: '||' })));
+    return { key: 'world-preview-' + rows.map(r => r.join('')).join('/'), editable: false, layout: 'world', nodes, edges: [], source: -1, target: -1 };
+  }
+
+  function buildWorld(picture) {
+    svg.textContent = '';
+    const columns = Math.max(1, ...picture.nodes.map(n => n.x + 1)), rows = Math.max(1, ...picture.nodes.map(n => n.y + 1));
+    const size = Math.min(124, Math.floor((HEIGHT - 44) / rows), Math.floor((WIDTH - 60) / columns));
+    const left = (WIDTH - size * columns) / 2 + 10, top = (HEIGHT - size * rows) / 2 + 10;
+    const layer = svgEl('g', { class: 'world' }, svg);
+    scene.layers = { world: layer };
+    for (let c = 0; c < columns; c++) svgEl('text', { class: 'coord', x: left + (c + 0.5) * size, y: top - 12 }, layer).textContent = String.fromCharCode(97 + c);
+    for (let r = 0; r < rows; r++) svgEl('text', { class: 'coord', x: left - 14, y: top + (r + 0.5) * size }, layer).textContent = String(r + 1);
+    scene.squares = picture.nodes.map(node => {
+      const [name, kind] = node.label.split('|');
+      const x = left + node.x * size, y = top + node.y * size, cx = x + size / 2, cy = y + size / 2;
+      const g = svgEl('g', { 'data-world': name }, layer);
+      const title = svgEl('title', {}, g);
+      title.textContent = `${name} ${WORLD_WORDS[kind] || ''}`.trim();
+      svgEl('rect', { x: x + 2, y: y + 2, width: size - 4, height: size - 4, rx: 7 }, g);
+      if (kind === 'trap') svgEl('path', { class: 'cross', d: `M${cx - 14},${cy - 26} l28,28 m0,-28 l-28,28` }, g);
+      if (kind === 'goal') svgEl('path', { class: 'flag', d: `M${cx - 10},${cy + 6} v-36 l26,10 l-26,10` }, g);
+      if (WORLD_WORDS[kind] && kind !== 'start') svgEl('text', { class: 'word', x: cx, y: cy + 24 }, g).textContent = WORLD_WORDS[kind];
+      if (kind === 'start') svgEl('text', { class: 'word', x: cx, y: cy + size * 0.24 }, g).textContent = WORLD_WORDS.start;
+      const at = [[cx, y + 14], [x + size - 7, cy], [cx, y + size - 13], [x + 7, cy]];
+      const values = at.map(([vx, vy], i) => svgEl('text', { class: 'value', x: vx, y: vy, 'text-anchor': ['middle', 'end', 'middle', 'start'][i] }, g));
+      const arrow = svgEl('path', { class: 'arrow', d: 'M0,-17 L12,1 L5,1 L5,15 L-5,15 L-5,1 L-12,1 Z' }, g);
+      return { g, kind, values, arrow, cx, cy };
+    });
+    const agent = svgEl('g', { class: 'agent' }, layer);
+    svgEl('circle', { r: size * 0.2 }, agent);
+    svgEl('circle', { class: 'eye', cx: -size * 0.07, cy: -size * 0.03, r: size * 0.032 }, agent);
+    svgEl('circle', { class: 'eye', cx: size * 0.07, cy: -size * 0.03, r: size * 0.032 }, agent);
+    scene.agent = agent;
+  }
+
+  const agentSquare = picture => picture.nodes.findIndex(n => (n.sub || '').endsWith('@'));
+
+  function updateWorld(picture) {
+    picture.nodes.forEach((node, i) => {
+      const square = scene.squares[i];
+      const [values = '', best = ''] = (node.sub || '').split('|');
+      square.g.setAttribute('class', `square-${square.kind} n-${node.state}`);
+      values.split(',').forEach((v, k) => { if (square.values[k]) square.values[k].textContent = v; });
+      square.values.forEach((v, k) => v.classList.toggle('best', !!best && 'URDL'[k] === best));
+      square.arrow.style.display = best ? '' : 'none';
+      if (best) square.arrow.setAttribute('transform', `translate(${square.cx}, ${square.cy}) rotate(${ARROWS[best]})`);
+    });
+    const at = agentSquare(picture);
+    scene.agent.style.display = at < 0 ? 'none' : '';
+    if (at >= 0) scene.agent.setAttribute('transform', `translate(${scene.squares[at].cx}, ${scene.squares[at].cy})`);
+  }
+
+  function animateWorld(before, after) {
+    const from = agentSquare(before), to = agentSquare(after);
+    if (from < 0 || to < 0 || from === to) return;
+    const place = i => `translate(${scene.squares[i].cx}px, ${scene.squares[i].cy}px)`;
+    scene.agent.animate([{ transform: place(from) }, { transform: place(to) }], { duration: Math.max(200, motionTime() * 0.7), easing: 'cubic-bezier(.4,.1,.3,1)' });
+  }
+
+  // Clicking a square before a run turns it into a wall, then a trap, then free again.
+  svg.addEventListener('click', event => {
+    const target = event.target.closest && event.target.closest('[data-world]');
+    if (state.trace || !target || !state.algo || state.algo.id !== 'qlearning' || EMBED) return;
+    const letters = { start: 'S', goal: 'G', trap: 'T', wall: '#', free: '.' };
+    const rows = [];
+    for (const n of scene.picture.nodes) {
+      const [name, kind] = n.label.split('|');
+      const next = name !== target.dataset.world ? letters[kind] : { free: '#', wall: 'T', trap: '.' }[kind] || letters[kind];
+      (rows[n.y] = rows[n.y] || [])[n.x] = next;
+    }
+    state.options.data = 'custom';
+    state.options.map = rows.map(row => row.join('')).join(' ');
+    showError('');
+    renderAll();
+  });
+
   const LAYOUTS = {
+    world: { build: buildWorld, update: updateWorld, animate: animateWorld },
     network: { build: buildNetwork, update: updateNetwork, animate: animateNetwork },
     plot: { build: buildPlot, update: updatePlot, animate: animatePlot },
     tree: { build: buildTree, update: updateTree, animate: animateTree },
@@ -1890,7 +1980,7 @@
     const local = table => Object.fromEntries(Object.entries(table || {}).map(([state, text]) => [state, I18N.coreWord(text)]));
     const words = { node: local(own.node), edge: local(own.edge) };
     const board = trace.views.some(view => view.layout === 'board');
-    const strip = trace.views.some(view => ['strip', 'numbers', 'pipeline', 'grids', 'tree', 'plot', 'network'].includes(view.layout));
+    const strip = trace.views.some(view => ['strip', 'numbers', 'pipeline', 'grids', 'tree', 'plot', 'network', 'world'].includes(view.layout));
     let html = '';
     for (const [name, text] of Object.entries(NODE_LEGEND)) {
       if (!nodeStates.has(name)) continue;
@@ -2113,7 +2203,8 @@
       button.disabled = tracing || !algo.usesGraph;
     }
     $('edit').hidden = !tracing;
-    $('hint').textContent = algo.id === 'minimax' ? (tracing ? t('Go back to editing to change the position.') : t('Click the squares of the board to set up a position with at most 4 free squares. Then press “Run simulation”.'))
+    $('hint').textContent = algo.id === 'qlearning' ? (tracing ? t('Go back to editing to change the grid.') : t('Click a square to make it a wall, a trap or free again. Then press “Run simulation”.'))
+      : algo.id === 'minimax' ? (tracing ? t('Go back to editing to change the position.') : t('Click the squares of the board to set up a position with at most 4 free squares. Then press “Run simulation”.'))
       : ['perceptron', 'network'].includes(algo.id) ? (tracing ? t('Go back to editing to change the options.') : t('Pick the options, then press “Run simulation”.'))
       : algo.id === 'kmeans' ? (tracing ? t('Go back to editing to change the points.') : t('Click the plot to add a point, or click a point to remove it. Then press “Run simulation”.'))
       : algo.id === 'merkle' ? (tracing ? t('Go back to editing to change the items.') : t('Type the items, pick one and press “Run simulation”.'))

@@ -85,7 +85,8 @@ namespace stepgraph
 		//!                           "tree" (boxes centred at x, y in canvas units, parent to child
 		//!                           edges; text after a line break in a label is the tooltip) or
 		//!                           "plot" (axes, points, markers and lines; see Plot.h) or
-		//!                           "network" (units and weights; see NeuralNetwork.cpp).
+		//!                           "network" (units and weights; see NeuralNetwork.cpp) or
+		//!                           "world" (a grid with four values a square; see QLearning.cpp).
 		//! @returns the view index, for useView().
 		int addView(const std::string& title, const Graph& graph, int source, int target, bool showEdgeLabels,
 			const std::string& layout = "graph");

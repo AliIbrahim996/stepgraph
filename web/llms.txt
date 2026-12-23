@@ -31,6 +31,7 @@ Stepgraph is made by Tech with Ali (@techWithAli). Every algorithm is implemente
 - [Perceptron](https://aliibrahim996.github.io/stepgraph/learn/perceptron-gradient-descent/): A perceptron is the simplest learning machine.
 - [Minimax](https://aliibrahim996.github.io/stepgraph/learn/minimax-alpha-beta-pruning/): Minimax is how a program chooses a move in a game for two.
 - [Neural network](https://aliibrahim996.github.io/stepgraph/learn/neural-network-backpropagation/): A neural network passes numbers through layers of simple units.
+- [Q-learning](https://aliibrahim996.github.io/stepgraph/learn/q-learning/): Q-learning is a way to learn by trial and error.
 
 ## Use it
 
@@ -40,7 +41,7 @@ Stepgraph is made by Tech with Ali (@techWithAli). Every algorithm is implemente
 ## Facts
 
 - Free, no sign-up, nothing to install; runs in any modern browser.
-- Algorithms: Breadth-first search (BFS), Depth-first search (DFS), Cycle detection, Dijkstra's algorithm, A* search, Greedy best-first search, Maximum flow, Vertex-disjoint paths, Eight queens (backtracking), Travelling salesman problem (TSP), Caesar cipher, Vigenère cipher, XOR and one-time pad, SHA-256, Password hashing, HMAC, RSA, Diffie-Hellman, Digital signatures, AES, Merkle tree, K-means, Perceptron, Minimax, Neural network.
+- Algorithms: Breadth-first search (BFS), Depth-first search (DFS), Cycle detection, Dijkstra's algorithm, A* search, Greedy best-first search, Maximum flow, Vertex-disjoint paths, Eight queens (backtracking), Travelling salesman problem (TSP), Caesar cipher, Vigenère cipher, XOR and one-time pad, SHA-256, Password hashing, HMAC, RSA, Diffie-Hellman, Digital signatures, AES, Merkle tree, K-means, Perceptron, Minimax, Neural network, Q-learning.
 
 ## بالعربية
 
@@ -73,3 +74,4 @@ Stepgraph is made by Tech with Ali (@techWithAli). Every algorithm is implemente
 - [البيرسبترون](https://aliibrahim996.github.io/stepgraph/ar/learn/perceptron-gradient-descent/): البيرسبترون أبسط آلة تتعلّم.
 - [خوارزمية Minimax](https://aliibrahim996.github.io/stepgraph/ar/learn/minimax-alpha-beta-pruning/): خوارزمية Minimax هي الطريقة التي يختار بها برنامج نقلة في لعبة لشخصين.
 - [الشبكة العصبية](https://aliibrahim996.github.io/stepgraph/ar/learn/neural-network-backpropagation/): تمرّر الشبكة العصبية الأرقام عبر طبقات من وحدات بسيطة.
+- [خوارزمية Q-learning](https://aliibrahim996.github.io/stepgraph/ar/learn/q-learning/): خوارزمية Q-learning طريقة للتعلّم بالمحاولة والخطأ.

@@ -323,6 +323,8 @@ button.big { padding: 10px 14px; font-size: 15px; }
   background: var(--surface);
   border: 1px solid var(--border);
 }
+/* On phones the title would cover part of the drawing, so it sits below it. */
+@media (max-width: 800px) { .viewTitle { position: static; display: block; width: fit-content; margin: 6px 10px 8px; } .viewTitle[hidden] { display: none; } }
 .weightInput {
   position: absolute;
   width: 64px;
@@ -699,6 +701,24 @@ kbd { font: 12px var(--font-mono); border: 1px solid var(--border); border-radiu
 .numbers .cell.n-visited .rowValue, .numbers .cell.n-idle .rowValue { fill: var(--muted); }
 .numbers .rowTag { fill: var(--muted); font: 600 11px var(--font-mono); text-anchor: end; dominant-baseline: central; text-transform: uppercase; }
 .numbers .cell .piece text { text-anchor: start; }
+.world text { font-family: var(--font-mono); dominant-baseline: central; fill: var(--text); }
+.world .coord { fill: var(--muted); font-size: 14px; text-anchor: middle; }
+.world rect { fill: var(--sq-light); stroke: var(--border); stroke-width: 1.5; }
+.world .value { font-size: 14px; fill: var(--muted); }
+.world .value.best { font-weight: 700; fill: var(--text); }
+.world .word { font-size: 13px; font-weight: 700; text-anchor: middle; }
+.world .arrow { fill: var(--accent); }
+.world .square-wall rect { fill: var(--muted); }
+.world .square-trap rect { fill: color-mix(in srgb, var(--cycle) 26%, var(--sq-light)); stroke: var(--cycle); }
+.world .square-goal rect { fill: color-mix(in srgb, var(--visited) 30%, var(--sq-light)); stroke: var(--visited); }
+.world .cross { fill: none; stroke: var(--cycle); stroke-width: 6; stroke-linecap: round; }
+.world .flag { fill: var(--visited); stroke: var(--text); stroke-width: 2; stroke-linejoin: round; }
+.world .n-frontier rect { stroke: var(--frontier); stroke-width: 3; stroke-dasharray: 6 4; }
+.world .n-current rect { stroke: var(--current); stroke-width: 4; }
+.world .n-path rect { stroke: var(--path); stroke-width: 5; }
+.world .agent circle { fill: var(--current); stroke: var(--text); stroke-width: 2; opacity: .92; }
+.world .agent .eye { fill: #121317; stroke: none; }
+.world .agent { pointer-events: none; }
 .network .unit circle { fill: var(--sq-light); stroke: var(--muted); stroke-width: 2; }
 .network .unit.n-current circle { fill: color-mix(in srgb, var(--current) 34%, var(--sq-light)); stroke: var(--current); stroke-width: 4; }
 .network .unit.n-frontier circle { fill: color-mix(in srgb, var(--frontier) 22%, var(--sq-light)); stroke: var(--frontier); stroke-width: 3; }
