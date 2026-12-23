@@ -630,6 +630,7 @@
     }
     if (!state.trace && state.algo.layout === 'tree') return (state.algo.id !== 'merkle' && corePreview()) || treePreview();
     if (!state.trace && state.algo.layout === 'plot') return corePreview() || plotPreview();
+    if (!state.trace && state.algo.layout === 'network') return corePreview();
     if (!state.trace && state.algo.layout === 'grids') {
       // The key and the block as bytes, as soon as they are 16 bytes long.
       const grid = (at, title, bytes) => [{ label: '', x: at * 5, y: -1, state: 'idle', sub: title },
@@ -1775,7 +1776,76 @@
     });
   }
 
+  // ---- Network scene (tiny neural network): units in columns, joined by weights. A unit's label is
+  // "value|shift|delta" and a wire's "weight|gradient", as in core/src/algorithms/NeuralNetwork.cpp.
+  // A wire is thicker for a bigger weight and dashed for a negative one.
+
+  function buildNetwork(picture) {
+    svg.textContent = '';
+    const layer = svgEl('g', { class: 'network' }, svg);
+    const lines = svgEl('g', {}, layer), tags = svgEl('g', {}, layer), units = svgEl('g', {}, layer);
+    // Four units in a column need smaller circles, to leave room for the notes between them.
+    const column = Math.max(...picture.nodes.map(n => picture.nodes.filter(m => m.x === n.x).length));
+    const UNIT = column > 3 ? 29 : 38;
+    scene.layers = { network: layer };
+    scene.squares = picture.nodes.map(node => {
+      const g = svgEl('g', {}, units);
+      const title = svgEl('title', {}, g);
+      svgEl('circle', { cx: node.x, cy: node.y, r: UNIT }, g);
+      svgEl('text', { class: 'unitName', x: node.x, y: node.y - UNIT - 11 }, g).textContent = node.label;
+      const piece = svgEl('g', { class: 'piece' }, g);
+      const text = svgEl('text', { class: 'unitValue', x: node.x, y: node.y + 1 }, piece);
+      const shift = svgEl('text', { class: 'unitNote', x: node.x, y: node.y + UNIT + 13 }, g);
+      const delta = svgEl('text', { class: 'unitDelta', x: node.x, y: node.y + UNIT + 29 }, g);
+      return { g, title, piece, text, shift, delta };
+    });
+    scene.wires = picture.edges.map((edge, i) => {
+      const a = picture.nodes[edge.u], b = picture.nodes[edge.v];
+      const length = Math.hypot(b.x - a.x, b.y - a.y), ux = (b.x - a.x) / length, uy = (b.y - a.y) / length;
+      const line = svgEl('path', { d: `M${a.x + ux * UNIT},${a.y + uy * UNIT} L${b.x - ux * UNIT},${b.y - uy * UNIT}` }, lines);
+      // Weights of neighbouring wires sit at two different places, so they do not cover each other.
+      const along = a.x > 200 ? 0.36 : Math.floor(i / 2) % 2 ? 0.44 : 0.24;
+      const x = a.x + (b.x - a.x) * along, y = a.y + (b.y - a.y) * along;
+      const tag = svgEl('g', { class: 'wireTag' }, tags);
+      const box = svgEl('rect', { x: x - 30, y: y - 12, width: 60, height: 24, rx: 6 }, tag);
+      const weight = svgEl('text', { x, y: y + 1 }, tag), gradient = svgEl('text', { class: 'gradient', x, y: y + 17 }, tag);
+      return { line, tag, box, weight, gradient };
+    });
+  }
+
+  function updateNetwork(picture) {
+    picture.nodes.forEach((node, i) => {
+      const unit = scene.squares[i];
+      const [value = '', shift = '', delta = ''] = (node.sub || '').split('|');
+      unit.g.setAttribute('class', `unit n-${node.state}`);
+      unit.title.textContent = `${node.label}: ${value}`;
+      unit.text.textContent = value;
+      unit.shift.textContent = shift ? 'b = ' + shift : '';
+      unit.delta.textContent = delta ? 'δ = ' + delta : '';
+    });
+    picture.edges.forEach((edge, i) => {
+      const wire = scene.wires[i];
+      const [weight = '', gradient = ''] = (edge.label || '').split('|');
+      wire.line.setAttribute('class', `wire ${Number(weight) < 0 ? 'minus' : 'plus'}${edge.state === 'considering' ? ' on' : ''}`);
+      wire.line.setAttribute('stroke-width', Math.min(10, 1.5 + Math.abs(Number(weight)) * 1.4));
+      wire.weight.textContent = weight;
+      wire.gradient.textContent = gradient;
+      wire.box.setAttribute('height', gradient ? 40 : 24);
+    });
+  }
+
+  function animateNetwork(before, after) {
+    const time = Math.max(200, motionTime() * 0.5);
+    after.nodes.forEach((node, i) => {
+      const was = before.nodes[i];
+      const value = n => (n.sub || '').split('|')[0];
+      if (!was || value(was) === value(node) || !value(node)) return;
+      scene.squares[i].piece.animate([{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'none' }], { duration: time, easing: 'ease-out' });
+    });
+  }
+
   const LAYOUTS = {
+    network: { build: buildNetwork, update: updateNetwork, animate: animateNetwork },
     plot: { build: buildPlot, update: updatePlot, animate: animatePlot },
     tree: { build: buildTree, update: updateTree, animate: animateTree },
     grids: { build: buildGrids, update: updateGrids, animate: animateGrids },
@@ -1820,7 +1890,7 @@
     const local = table => Object.fromEntries(Object.entries(table || {}).map(([state, text]) => [state, I18N.coreWord(text)]));
     const words = { node: local(own.node), edge: local(own.edge) };
     const board = trace.views.some(view => view.layout === 'board');
-    const strip = trace.views.some(view => ['strip', 'numbers', 'pipeline', 'grids', 'tree', 'plot'].includes(view.layout));
+    const strip = trace.views.some(view => ['strip', 'numbers', 'pipeline', 'grids', 'tree', 'plot', 'network'].includes(view.layout));
     let html = '';
     for (const [name, text] of Object.entries(NODE_LEGEND)) {
       if (!nodeStates.has(name)) continue;
@@ -2044,7 +2114,7 @@
     }
     $('edit').hidden = !tracing;
     $('hint').textContent = algo.id === 'minimax' ? (tracing ? t('Go back to editing to change the position.') : t('Click the squares of the board to set up a position with at most 4 free squares. Then press “Run simulation”.'))
-      : algo.id === 'perceptron' ? (tracing ? t('Go back to editing to change the options.') : t('Pick a mode and the options, then press “Run simulation”.'))
+      : ['perceptron', 'network'].includes(algo.id) ? (tracing ? t('Go back to editing to change the options.') : t('Pick the options, then press “Run simulation”.'))
       : algo.id === 'kmeans' ? (tracing ? t('Go back to editing to change the points.') : t('Click the plot to add a point, or click a point to remove it. Then press “Run simulation”.'))
       : algo.id === 'merkle' ? (tracing ? t('Go back to editing to change the items.') : t('Type the items, pick one and press “Run simulation”.'))
       : algo.layout === 'grids' ? (tracing ? t('Go back to editing to change the message.') : t('Type a block and a key of 16 letters each, pick the options and press “Run simulation”.'))

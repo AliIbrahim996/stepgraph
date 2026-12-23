@@ -90,6 +90,11 @@ same word. Add a term here before using a new one. Digits stay 0-9 everywhere.
 | position (in a game) | وضعية |  |
 | alpha-beta pruning | تقليم ألفا-بيتا |  |
 | tic-tac-toe | إكس-أو |  |
+| neural network | شبكة عصبية |  |
+| hidden unit | وحدة مخفية |  |
+| backpropagation | الانتشار العكسي |  |
+| gradient | تدرّج |  |
+| shift (bias) | إزاحة |  |
 
 Kept in English on Arabic pages: vertex labels on the canvas (Port, J1, Ann, ...), the step
 messages, panels and pseudocode the C++ core writes, code, hex and hashes, and the names

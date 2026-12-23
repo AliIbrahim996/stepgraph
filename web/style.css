@@ -699,6 +699,23 @@ kbd { font: 12px var(--font-mono); border: 1px solid var(--border); border-radiu
 .numbers .cell.n-visited .rowValue, .numbers .cell.n-idle .rowValue { fill: var(--muted); }
 .numbers .rowTag { fill: var(--muted); font: 600 11px var(--font-mono); text-anchor: end; dominant-baseline: central; text-transform: uppercase; }
 .numbers .cell .piece text { text-anchor: start; }
+.network .unit circle { fill: var(--sq-light); stroke: var(--muted); stroke-width: 2; }
+.network .unit.n-current circle { fill: color-mix(in srgb, var(--current) 34%, var(--sq-light)); stroke: var(--current); stroke-width: 4; }
+.network .unit.n-frontier circle { fill: color-mix(in srgb, var(--frontier) 22%, var(--sq-light)); stroke: var(--frontier); stroke-width: 3; }
+.network .unit.n-path circle { fill: color-mix(in srgb, var(--path) 30%, var(--sq-light)); stroke: var(--path); stroke-width: 4; }
+.network .unit.n-cutside circle { fill: color-mix(in srgb, var(--cycle) 30%, var(--sq-light)); stroke: var(--cycle); stroke-width: 4; stroke-dasharray: 5 3; }
+.network text { font-family: var(--font-mono); text-anchor: middle; dominant-baseline: central; fill: var(--text); }
+.network .piece { transform-box: fill-box; transform-origin: 50% 50%; }
+.network .unitValue { font-size: 23px; font-weight: 700; }
+.network .unitName { font-size: 14px; font-weight: 700; fill: var(--accent-ink); }
+.network .unitNote { font-size: 13px; fill: var(--muted); }
+.network .unitDelta { font-size: 14px; font-weight: 700; }
+.network .wire { fill: none; stroke: var(--p1); opacity: .45; }
+.network .wire.minus { stroke: var(--p0); stroke-dasharray: 9 6; }
+.network .wire.on { opacity: 1; }
+.network .wireTag rect { fill: var(--pill); stroke: var(--border); }
+.network .wireTag text { font-size: 15px; font-weight: 600; }
+.network .wireTag .gradient { font-size: 12px; fill: var(--accent-ink); }
 .plot .axes line { stroke: var(--border); stroke-width: 1; }
 .plot .axes text { fill: var(--muted); font: 500 13px var(--font-mono); }
 .plot .axes .axisName { fill: var(--accent-ink); font-weight: 700; font-size: 15px; }

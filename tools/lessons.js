@@ -19,7 +19,7 @@ const course = [
   { chapter: 'Public keys', ids: ['rsa', 'diffie-hellman', 'signatures'] },
   { chapter: 'Hashing', ids: ['sha256', 'hmac', 'password-hashing', 'merkle'] },
   { chapter: 'Games and planning', ids: ['minimax'] },
-  { chapter: 'Machine learning', ids: ['kmeans', 'perceptron'] },
+  { chapter: 'Machine learning', ids: ['kmeans', 'perceptron', 'network'] },
 ];
 
 const lessons = {
@@ -727,6 +727,41 @@ const lessons = {
         label: 'Recap', tag: 'Recap', from: 'end', to: 'end', focus: {},
         title: 'Same answer, less work',
         text: 'Plain minimax looks at 45 positions here, alpha-beta at 16, and both choose the same move. Click the board in the simulator to try your own position.',
+      },
+    ],
+  },
+  network: {
+    example: { algo: 'network', options: { data: 'xor', k: '3', rate: '2', seed: '1', item: '3' } },
+    steps: [
+      {
+        label: 'The network', tag: 'Concept', from: 0, to: 1, focus: {},
+        title: 'Units and weights',
+        text: 'Two inputs, three hidden units and one output, joined by weights. A thick line is a big weight, a dashed one is negative. The task is XOR: answer 1 when exactly one input is 1.',
+      },
+      {
+        label: 'Forward', tag: 'Watch', from: 2, to: 6, focus: {},
+        title: 'Numbers flow to the right',
+        text: 'Each unit multiplies its inputs by the weights, adds them up with its shift, and squeezes the sum between 0 and 1. The last one is the answer, and the loss says how wrong it is.',
+      },
+      {
+        label: 'Backward', tag: 'Watch', from: 7, to: 11, focus: {},
+        title: 'The error flows back',
+        text: 'The output gets a delta from the error. It travels back through the weights, so every hidden unit gets its share of the blame, and every weight its gradient.',
+      },
+      {
+        label: 'Update', tag: 'Watch', from: 12, to: 13, focus: {},
+        title: 'Correct every weight a little',
+        text: 'Every weight moves a small step against its gradient. The same example now has a slightly smaller loss.',
+      },
+      {
+        label: 'Train', tag: 'Watch', from: 14, to: 22, focus: {},
+        title: 'Again and again',
+        text: 'All four examples are repeated for many rounds. The curve shows the average loss. It often stays flat for a while and then drops quickly.',
+      },
+      {
+        label: 'Recap', tag: 'Recap', from: 'end', to: 'end', focus: {},
+        title: 'It has learned XOR',
+        text: 'The network answers all four examples correctly, which a single perceptron never could. Try two hidden units and other seeds in the simulator: some networks get stuck.',
       },
     ],
   },

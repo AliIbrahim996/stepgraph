@@ -14,6 +14,7 @@
 
 #include "stepgraph/Algorithms.h"
 #include "stepgraph/NumberTheory.h"
+#include "stepgraph/SmallNetwork.h"
 
 using namespace stepgraph;
 
@@ -1134,6 +1135,91 @@ namespace
 		problem("XO. .X. O.O", "Z", "whose turn");
 	}
 
+	void testNeuralNetwork()
+	{
+		// Backpropagation against finite differences, for every weight and shift.
+		double worst = 0;
+		for (int seed = 1; seed <= 5; seed++)
+		{
+			const SmallNetwork network(3, seed);
+			const SmallNetwork::Input x{ 0.7, -1.3 };
+			const double wanted = 1, h = 1e-5;
+			const SmallNetwork::Pass p = network.pass(x, wanted);
+			const auto slope = [&](double SmallNetwork::* shift, std::vector<double> SmallNetwork::* list, std::size_t i, int input)
+			{
+				SmallNetwork up = network, down = network;
+				double& a = shift ? up.*shift : input >= 0 ? up.in[i][static_cast<std::size_t>(input)] : (up.*list)[i];
+				double& b = shift ? down.*shift : input >= 0 ? down.in[i][static_cast<std::size_t>(input)] : (down.*list)[i];
+				a += h;
+				b -= h;
+				return (up.pass(x, wanted).loss - down.pass(x, wanted).loss) / (2 * h);
+			};
+			const auto compare = [&](double gradient, double estimate) { worst = std::max(worst, std::fabs(gradient - estimate)); };
+			compare(p.outputDelta, slope(&SmallNetwork::outShift, nullptr, 0, -1));
+			for (std::size_t i = 0; i < 3; i++)
+			{
+				compare(p.outputDelta * p.hidden[i], slope(nullptr, &SmallNetwork::out, i, -1));
+				compare(p.hiddenDelta[i], slope(nullptr, &SmallNetwork::hiddenShift, i, -1));
+				for (int k = 0; k < 2; k++) compare(p.hiddenDelta[i] * x[static_cast<std::size_t>(k)], slope(nullptr, nullptr, i, k));
+			}
+		}
+		expect("backpropagation matches finite differences", worst < 1e-6 ? "yes" : std::to_string(worst), "yes");
+
+		Request request;
+		request.algorithm = "network";
+		request.data = "xor";
+		request.rate = "2";
+		request.seed = 1;
+		request.item = 3;
+		const auto runOnce = [&]()
+		{
+			expect("network request validates", validate(request), "");
+			Tracer tracer;
+			runNeuralNetwork(request, tracer);
+			checks++;
+			if (tracer.stepCount() < 20 || tracer.stepCount() > 45)
+			{
+				failures++;
+				std::printf("FAIL  network has %zu steps, expected 20-45\n", tracer.stepCount());
+			}
+			expect("one update lowers the loss", std::stod(tracer.result("secondLoss")) < std::stod(tracer.result("firstLoss")) ? "yes" : "no", "yes");
+			return tracer;
+		};
+		const Tracer learned = runOnce();
+		// The loss curve has its own axes: "0,<rounds>,0,<loss>|...".
+		expect("the loss plot has axes", learned.toJson("network").find("\"0," + learned.result("epochs") + ",0,") != std::string::npos ? "yes" : "no", "yes");
+		expect("the default network learns XOR", learned.result("learned") + " " + learned.result("right"), "true 4");
+		expect("same seed, same training", learned.toJson("network") == runOnce().toJson("network") ? "same" : "different", "same");
+		int good = 0, runs = 0;
+		for (const char* task : { "xor", "and", "or" })
+		{
+			for (request.clusters = 2; request.clusters <= 4; request.clusters++)
+			{
+				for (request.seed = 1; request.seed <= 8; request.seed++)
+				{
+					request.data = task;
+					request.item = request.seed % 4 + 1;
+					const Tracer tracer = runOnce();
+					if (std::string(task) != "xor") expect("AND and OR are always learned", tracer.result("right"), "4");
+					else { runs++; good += tracer.result("learned") == "true"; }
+				}
+			}
+		}
+		expect("most XOR runs succeed", good * 10 >= runs * 7 ? "yes" : std::to_string(good) + " of " + std::to_string(runs), "yes");
+		const auto problem = [&](const std::string& data, int units, const std::string& rate, int item, const std::string& part)
+		{
+			Request r;
+			r.algorithm = "network";
+			r.data = data; r.clusters = units; r.rate = rate; r.item = item;
+			const std::string found = validate(r);
+			expect("network error: " + part, found.find(part) == std::string::npos ? found : part, part);
+		};
+		problem("nand", 3, "1", 1, "should learn");
+		problem("xor", 5, "1", 1, "2 to 4 hidden units");
+		problem("xor", 3, "9", 1, "learning rate");
+		problem("xor", 3, "1", 5, "four examples");
+	}
+
 	void testHmac()
 	{
 		Request request;
@@ -1342,7 +1428,7 @@ namespace
 			const std::string extra = algorithm == "maxflow" || algorithm == "vdp" ? "strategy dfs\n" : "";
 			expect("200-vertex chain (" + algorithm + ")", isError(runFromText("algorithm " + algorithm + "\n" + extra + chain)), "ok");
 		}
-		expect("catalog size", std::to_string(catalog().size()), "24");
+		expect("catalog size", std::to_string(catalog().size()), "25");
 		Request emptyHash;
 		emptyHash.algorithm = "sha256";
 		emptyHash.mode = "hash";
@@ -1403,6 +1489,7 @@ int main()
 	testDiffieHellman();
 	testSignatures();
 	testAes();
+	testNeuralNetwork();
 	testMinimax();
 	testPerceptron();
 	testKMeans();

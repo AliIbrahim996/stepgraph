@@ -130,6 +130,7 @@
     rsa: withOptions,
     'diffie-hellman': withOptions,
     aes: withOptions,
+    network: withOptions,
     minimax: withOptions,
     perceptron: withOptions,
     kmeans: withOptions,
@@ -1396,6 +1397,35 @@
             return t('<p>{player} should take <b>square {square}</b>.</p>', { player: o.player, square })
               + (outcome > 0 ? t('<p>That wins, whatever the other side answers.</p>') : outcome < 0 ? t('<p>Even the best move loses if the other side plays well, but it still hopes for a mistake.</p>') : t('<p>That holds a draw, which is the best possible here.</p>'))
               + t('<p>Alpha-beta looked at {few} positions and plain minimax at {all}. In chess the same trick lets a program look roughly twice as many moves ahead.</p>', { few: o.alphaBetaVisited, all: o.minimaxVisited });
+          },
+        },
+      ],
+    },
+
+    network: {
+      intro: t('A neural network is made of simple units joined by weights. Nobody writes the rule down: the network finds the weights by itself, by looking at examples and correcting its mistakes.'),
+      uses: [
+        {
+          id: 'stairs',
+          field: t('Smart homes'),
+          title: t('One light, two switches'),
+          summary: t('The light on the stairs has a switch upstairs and one downstairs. Can a network learn from examples when the light is on?'),
+          mapping: [
+            [t('Input 1'), t('the switch downstairs: 0 or 1')],
+            [t('Input 2'), t('the switch upstairs: 0 or 1')],
+            [t('Output'), t('the light: near 1 for on, near 0 for off')],
+          ],
+          story: t('The light is on when exactly one switch is up. That sounds simple, but no single straight line separates “on” from “off”. The hidden units together can do it.'),
+          key: [['Input 1, Input 2', t('the two switches')], ['Hidden', t('helpers that find a useful in-between step')], ['Output', t('the light')]],
+          tryThis: t('Change the number of hidden units to 2 and try different seeds: with so few helpers, some networks get stuck.'),
+          options: { data: 'xor', k: '3', rate: '2', seed: '1', item: '3' },
+          explain(o) {
+            const names = [t('both down'), t('only upstairs up'), t('only downstairs up'), t('both up')];
+            const items = o.outputs.split(' ').map((v, i) => `<li>${names[i]}: ${Number(v) > 0.5 ? t('light on') : t('light off')} (${Number(v).toFixed(2)})</li>`).join('');
+            return (o.learned === 'true'
+              ? t('<p><b>The network has learned how the light works</b> after {n} rounds of practice:</p>', { n: o.epochs })
+              : t('<p><b>The network got stuck.</b> After {n} rounds it still answers like this:</p>', { n: o.epochs })) + `<ul>${items}</ul>`
+              + t('<p>Networks that recognise faces or speech learn in the same way. They only have millions or billions of weights instead of a handful.</p>');
           },
         },
       ],
