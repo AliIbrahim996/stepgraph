@@ -702,5 +702,26 @@
     '<p><b>The key fits.</b> The block reads <b>{text}</b>.</p>': '<p><b>المفتاح صحيح.</b> نص الكتلة هو <b>{text}</b>.</p>',
     '<p><b>The key does not fit.</b> The thief gets <b>{hex}</b>, which means nothing. An almost right key helps no more than a random one.</p>': '<p><b>المفتاح غير صحيح.</b> يحصل السارق على <b>{hex}</b>، ولا معنى له. والمفتاح الذي يكاد يكون صحيحًا لا يفيد أكثر من مفتاح عشوائي.</p>',
     '<p>So the weak point is the password, not AES. Real disk encryption makes the key with a slow password hash and uses a different tweak for every place on the disk.</p>': '<p>فنقطة الضعف هي كلمة المرور لا AES. ويصنع تشفير الأقراص الحقيقي المفتاح بتجزئة بطيئة لكلمة المرور، ويغيّر التشفير بحسب الموضع على القرص.</p>',
+
+    // ---- Merkle tree
+    'A Merkle tree sums up a large set in one short hash. Later, a handful of hashes is enough to prove that one piece belongs to it, without having the rest.': 'تلخّص شجرة ميركل مجموعة كبيرة في تجزئة واحدة قصيرة. وبعدها تكفي بضع تجزئات لإثبات أن قطعة واحدة تنتمي إليها، من دون الحاجة إلى البقية.',
+    'File sharing': 'مشاركة الملفات',
+    'Getting a big file from strangers': 'الحصول على ملف كبير من غرباء',
+    'You download a film in pieces from people you do not know. How do you notice a fake piece at once?': 'تنزّل فيلمًا على شكل قطع من أشخاص لا تعرفهم. كيف تلاحظ القطعة المزيفة فورًا؟',
+    'Item': 'العنصر',
+    'one piece of the file': 'قطعة واحدة من الملف',
+    'Root': 'الجذر',
+    'a short hash from a source you trust': 'تجزئة قصيرة من مصدر تثق به',
+    'Proof': 'البرهان',
+    'a few hashes sent with each piece': 'بضع تجزئات تُرسل مع كل قطعة',
+    'keep the piece only when it leads to the root': 'احتفظ بالقطعة فقط حين تؤدي إلى الجذر',
+    'You trust only the root, which came with the link. Each stranger sends a piece and its proof. Piece 3 was swapped for something else on the way.': 'لا تثق إلا بالجذر الذي جاء مع الرابط. يرسل كل غريب قطعة وبرهانها. وقد استُبدلت القطعة 3 بشيء آخر في الطريق.',
+    'the pieces': 'القطع',
+    'the hash you trust': 'التجزئة التي تثق بها',
+    'Change the mode to build and prove an item and run again: the real piece leads to the root, so you keep it.': 'غيّر الوضع إلى «ابنِ الشجرة وأثبت عنصرًا» وشغّل من جديد: تؤدي القطعة الحقيقية إلى الجذر فتحتفظ بها.',
+    '{n} hashes': many('تجزئة واحدة', 'تجزئتين', '{n} تجزئات', '{n} تجزئة'),
+    '<p><b>Keep the piece.</b> Its proof of {count} leads to the root you trust.</p>': '<p><b>احتفظ بالقطعة.</b> يؤدي برهانها المكوّن من {count} إلى الجذر الذي تثق به.</p>',
+    '<p><b>Throw the piece away.</b> With its proof of {count} it does not lead to the root you trust.</p>': '<p><b>تخلّص من القطعة.</b> فهي مع برهانها المكوّن من {count} لا تؤدي إلى الجذر الذي تثق به.</p>',
+    '<p>You can check every piece as it arrives and ask someone else for a new one. Without a tree you would have to finish the whole download before you could check it.</p>': '<p>تستطيع فحص كل قطعة فور وصولها وطلب غيرها من شخص آخر. ومن دون شجرة كان عليك إنهاء التنزيل كله قبل أن تتمكن من فحصه.</p>',
   });
 })();

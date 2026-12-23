@@ -17,7 +17,7 @@ const course = [
   { chapter: 'Puzzles', ids: ['queens', 'tsp'] },
   { chapter: 'Ciphers', ids: ['caesar', 'vigenere', 'xor', 'aes'] },
   { chapter: 'Public keys', ids: ['rsa', 'diffie-hellman', 'signatures'] },
-  { chapter: 'Hashing', ids: ['sha256', 'hmac', 'password-hashing'] },
+  { chapter: 'Hashing', ids: ['sha256', 'hmac', 'password-hashing', 'merkle'] },
 ];
 
 const lessons = {
@@ -605,6 +605,41 @@ const lessons = {
         label: 'Recap', tag: 'Recap', from: 'end', to: 'end', focus: {},
         title: 'Noise, unless you have the key',
         text: 'The ciphertext is 7f16dba6\u2026 With the key, every step can be undone in reverse. Real programs also use a mode such as GCM, because messages are longer than one block.',
+      },
+    ],
+  },
+  merkle: {
+    example: { algo: 'merkle', options: { mode: 'prove', item: '3', message: 'Ann, Bob, Cat, Dan, Eve, Fay, Gus, Hal' } },
+    steps: [
+      {
+        label: 'The idea', tag: 'Concept', from: 0, to: 0, focus: {},
+        title: 'One hash for a whole list',
+        text: 'Eight names are at the bottom. The goal is one short hash that stands for all of them, and a quick way to prove that a name is on the list.',
+      },
+      {
+        label: 'Leaves', tag: 'Watch', from: 1, to: 8, focus: {},
+        title: 'Hash every item',
+        text: 'Each name goes through SHA-256. The boxes show the first eight hex digits; point at one to see the whole hash.',
+      },
+      {
+        label: 'Up to the root', tag: 'Watch', from: 9, to: 16, focus: {},
+        title: 'Join neighbours, hash again',
+        text: 'Two neighbouring hashes become one, level by level: eight, four, two, one. The last hash is the root, and only the root is published.',
+      },
+      {
+        label: 'The proof', tag: 'Watch', from: 17, to: 17, focus: {},
+        title: 'Three hashes are enough',
+        text: 'To prove that Cat is on the list, give the hash next to the path on every level. That is three hashes for eight names.',
+      },
+      {
+        label: 'Check it', tag: 'Watch', from: 18, to: 22, focus: {},
+        title: 'Climb back to the root',
+        text: 'Hash Cat, join the three proof hashes one after another, and compare with the published root. They are equal, so Cat is on the list.',
+      },
+      {
+        label: 'Recap', tag: 'Recap', from: 'end', to: 'end', focus: {},
+        title: 'Small proofs, big sets',
+        text: 'A million items need a proof of only 20 hashes. And if anyone changes an item, every hash above it changes too: try the change mode in the simulator.',
       },
     ],
   },

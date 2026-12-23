@@ -72,6 +72,8 @@ namespace stepgraph
 		std::string dhAlice;
 		std::string dhBob;
 		std::string dhEve;
+		//! Merkle tree: the item (from 1) to prove or to change.
+		int item{ 1 };
 	};
 
 	//! Whether an algorithm needs a source or target vertex.
@@ -308,6 +310,14 @@ namespace stepgraph
 	void runAes(const Request& request, Tracer& tracer);
 	//! @returns "" when the AES inputs can be run, otherwise a message for the user.
 	std::string aesProblem(const Request& request);
+	//! Merkle tree over 4 to 8 items given in `message`, separated by commas: build the root and
+	//! prove item `item` (mode "prove"), or change it to message2 (mode "tamper"). Results: "root",
+	//! "proofLength", "valid", and in "tamper" mode "newRoot".
+	void runMerkleTree(const Request& request, Tracer& tracer);
+	//! @returns "" when the Merkle tree inputs can be run, otherwise a message for the user.
+	std::string merkleProblem(const Request& request);
+	//! @returns the parts of a comma-separated list, without the spaces around them.
+	std::vector<std::string> splitItems(const std::string& text);
 
 	//! @param[in] text UTF-8 text.
 	//! @returns the number of characters (code points) in it.

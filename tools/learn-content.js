@@ -496,6 +496,37 @@ module.exports = {
     ],
     related: ['xor', 'rsa', 'diffie-hellman'],
   },
+  merkle: {
+    slug: 'merkle-tree',
+    title: 'Merkle trees explained: one hash for a whole set',
+    short: 'Merkle tree',
+    meta: 'See how a Merkle tree hashes items in pairs up to one root, how a few hashes prove an item belongs to the set, and why changing any item changes the root.',
+    answer: 'A Merkle tree sums up a set of items in one short hash. Every item is hashed, neighbouring hashes are joined and hashed again, and so on until one root is left. To prove that an item belongs to the set you need only the hash next to it on every level: about 20 hashes for a million items. Change any item and every hash above it changes, including the root. Git, Bitcoin and certificate logs all use this idea. This Stepgraph page is a teaching implementation, not for protecting real data.',
+    when: [
+      'Checking one piece of a large set without downloading all of it.',
+      'Finding out quickly whether two copies of a set are the same, and where they differ.',
+      'Publishing one short value that commits you to a whole list.',
+    ],
+    steps: [
+      'Hash every item with SHA-256. These hashes are the leaves.',
+      'Join each pair of neighbouring hashes and hash them together. A hash without a neighbour is paired with itself here.',
+      'Repeat on each level until one hash is left: the root. Publish it.',
+      'To prove an item, give the neighbouring hash on every level on the way up.',
+      'The checker hashes the item, joins the proof hashes one by one, and accepts only if the result equals the root.',
+    ],
+    uses: [
+      'Git stores files, folders and commits as hashes that point to other hashes.',
+      'Bitcoin blocks hold the root of all their transactions, so a phone can check a payment without the whole block.',
+      'Certificate transparency logs prove that a website certificate was recorded.',
+      'Databases and file systems compare copies and repair only the parts that differ.',
+    ],
+    faq: [
+      ['Why not just hash the whole list at once?', 'One hash of the whole list also detects a change, but to check one item you would need every other item too. In a tree a few neighbouring hashes are enough, however long the list is.'],
+      ['What happens with an odd number of items?', 'A hash without a neighbour needs a rule. Here it is paired with itself, as in Bitcoin; other designs move it up unchanged. Both sides must use the same rule, or they get different roots.'],
+      ['Can someone fake a proof?', 'They would have to find different data with the same SHA-256 hash, and nobody knows how. Real designs also mark leaves and parents differently, so that a pair of hashes cannot pass for an item.'],
+    ],
+    related: ['sha256', 'signatures', 'hmac'],
+  },
   hmac: {
     slug: 'hmac',
     title: 'HMAC: how a shared key authenticates a message, step by step',

@@ -628,6 +628,7 @@
         target: -1,
       };
     }
+    if (!state.trace && state.algo.layout === 'tree') return treePreview();
     if (!state.trace && state.algo.layout === 'grids') {
       // The key and the block as bytes, as soon as they are 16 bytes long.
       const grid = (at, title, bytes) => [{ label: '', x: at * 5, y: -1, state: 'idle', sub: title },
@@ -1537,7 +1538,84 @@
     });
   }
 
+  // ---- Tree scene (Merkle tree): boxes joined by lines, each centred at its x, y on the canvas.
+  // A label is the box's text; anything after a line break in it is shown only in the tooltip.
+
+  const TREE_TAGS = {
+    merkle: { path: t('proof'), cycle: t('changed'), current: t('working') },
+  };
+
+  // What to show before a run.
+  function treePreview() {
+    const box = (label, x, y, sub) => ({ label, x, y, state: 'idle', sub });
+    const nodes = [];
+    if (state.algo.id === 'merkle') {
+      const items = String(state.options.message || '').split(',').slice(0, 8).map(item => item.trim());
+      items.forEach((item, i) => nodes.push(box(`Item ${i + 1}`, 10 + 880 / items.length * (i + 0.5), 476, item)));
+    }
+    return { key: `tree-preview-${state.algo.id}-${nodes.length}`, editable: false, layout: 'tree', nodes, edges: [], source: -1, target: -1 };
+  }
+
+  function buildTree(picture) {
+    svg.textContent = '';
+    const layer = svgEl('g', { class: 'tree' }, svg);
+    const lines = svgEl('g', {}, layer), boxes = svgEl('g', {}, layer);
+    scene.layers = { tree: layer };
+    // Boxes are as wide as the closest neighbour on their row allows, and as high as the rows allow.
+    const rows = new Map();
+    for (const n of picture.nodes) rows.set(n.y, [...(rows.get(n.y) || []), n.x]);
+    const closest = list => list.sort((a, b) => a - b).reduce((least, v, i) => (i ? Math.min(least, v - list[i - 1]) : least), Infinity);
+    const height = Math.min(58, closest([...rows.keys()]) * 0.62);
+    const widths = new Map([...rows].map(([y, xs]) => [y, Math.min(170, closest(xs) - 8)]));
+    scene.squares = picture.nodes.map(node => {
+      const width = widths.get(node.y), x = node.x - width / 2, y = node.y - height / 2;
+      const g = svgEl('g', {}, boxes);
+      const title = svgEl('title', {}, g);
+      svgEl('rect', { x, y, width, height, rx: Math.min(8, height / 5) }, g);
+      const roomy = height >= 40;
+      if (roomy) svgEl('text', { class: 'cellName', x: x + 7, y: y + 13 }, g).textContent = node.label;
+      const tag = svgEl('text', { class: 'cellTag', x: x + width - 7, y: y + 13 }, g);
+      const piece = svgEl('g', { class: 'piece' }, g);
+      const text = svgEl('text', { x: node.x, y: roomy ? y + height * 0.66 : node.y + 1 }, piece);
+      return { g, title, piece, text, tag: roomy && width > 84 ? tag : null, room: width - 10, most: roomy ? 21 : Math.max(9, height * 0.62), x: node.x, top: y, bottom: y + height };
+    });
+    scene.wires = picture.edges.map(edge => {
+      const from = scene.squares[edge.u], to = scene.squares[edge.v];
+      const g = svgEl('g', {}, lines);
+      const down = to.top > from.top;
+      svgEl('path', { class: 'line', d: `M${from.x},${down ? from.bottom : from.top} L${to.x},${down ? to.top : to.bottom}` }, g);
+      return { g };
+    });
+  }
+
+  function updateTree(picture) {
+    const tags = TREE_TAGS[state.algo.id] || {};
+    picture.nodes.forEach((node, i) => {
+      const box = scene.squares[i];
+      if (!box) return;
+      const [value, more] = (node.sub || '').split('\n');
+      box.g.setAttribute('class', `cell n-${node.state}${value ? '' : ' empty'}`);
+      box.title.textContent = `${node.label}: ${more || value}`;
+      if (box.text.textContent !== value) {
+        box.text.textContent = value;
+        fitText(box.text, value, box.room, 9, box.most);
+      }
+      if (box.tag) box.tag.textContent = tags[node.state] || '';
+    });
+    picture.edges.forEach((edge, i) => { if (scene.wires[i]) scene.wires[i].g.setAttribute('class', `edge e-${edge.state}`); });
+  }
+
+  function animateTree(before, after) {
+    const time = Math.max(200, motionTime() * 0.5);
+    after.nodes.forEach((node, i) => {
+      const was = before.nodes[i], box = scene.squares[i];
+      if (!was || !box || was.sub === node.sub || !node.sub) return;
+      box.piece.animate([{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'none' }], { duration: time, easing: 'ease-out' });
+    });
+  }
+
   const LAYOUTS = {
+    tree: { build: buildTree, update: updateTree, animate: animateTree },
     grids: { build: buildGrids, update: updateGrids, animate: animateGrids },
     pipeline: { build: buildPipeline, update: updatePipeline, animate: animatePipeline },
     numbers: { build: buildNumbers, update: updateNumbers, animate: animateNumbers },
@@ -1580,7 +1658,7 @@
     const local = table => Object.fromEntries(Object.entries(table || {}).map(([state, text]) => [state, I18N.coreWord(text)]));
     const words = { node: local(own.node), edge: local(own.edge) };
     const board = trace.views.some(view => view.layout === 'board');
-    const strip = trace.views.some(view => ['strip', 'numbers', 'pipeline', 'grids'].includes(view.layout));
+    const strip = trace.views.some(view => ['strip', 'numbers', 'pipeline', 'grids', 'tree'].includes(view.layout));
     let html = '';
     for (const [name, text] of Object.entries(NODE_LEGEND)) {
       if (!nodeStates.has(name)) continue;
@@ -1803,7 +1881,8 @@
       button.disabled = tracing || !algo.usesGraph;
     }
     $('edit').hidden = !tracing;
-    $('hint').textContent = algo.layout === 'grids' ? (tracing ? t('Go back to editing to change the message.') : t('Type a block and a key of 16 letters each, pick the options and press “Run simulation”.'))
+    $('hint').textContent = algo.id === 'merkle' ? (tracing ? t('Go back to editing to change the items.') : t('Type the items, pick one and press “Run simulation”.'))
+      : algo.layout === 'grids' ? (tracing ? t('Go back to editing to change the message.') : t('Type a block and a key of 16 letters each, pick the options and press “Run simulation”.'))
       : algo.layout === 'pipeline' ? (tracing ? t('Go back to editing to change the numbers.') : algo.id === 'signatures' ? t('Type a message, pick the options and press “Run simulation”.') : t('Type the public numbers and the secrets, pick a mode and press “Run simulation”.'))
       : algo.layout === 'numbers' ? (tracing ? t('Go back to editing to change the numbers.') : t('Type the primes and the message, pick the options and press “Run simulation”.'))
       : algo.layout === 'strip' ? (tracing ? t('Go back to editing to change the message.') : t('Type a message, pick the options and press “Run simulation”.'))

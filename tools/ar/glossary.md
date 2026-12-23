@@ -73,6 +73,9 @@ same word. Add a term here before using a new one. Digits stay 0-9 everywhere.
 | round / round key | جولة / مفتاح الجولة | |
 | key expansion | توسيع المفتاح | |
 | mode of operation | نمط التشغيل | SubBytes, ShiftRows, MixColumns, AddRoundKey, ECB, CBC and GCM stay in Latin letters |
+| Merkle tree | شجرة ميركل |  |
+| root / leaf / parent | الجذر / الورقة / الأب |  |
+| proof | برهان |  |
 
 Kept in English on Arabic pages: vertex labels on the canvas (Port, J1, Ann, ...), the step
 messages, panels and pseudocode the C++ core writes, code, hex and hashes, and the names

@@ -81,6 +81,10 @@ namespace stepgraph
 		const Option aesModeOption{ "mode", "Mode", { { "encrypt", "Encrypt" }, { "decrypt", "Decrypt" } } };
 		const Option aesDetailOption{ "rounds", "Detail", {
 			{ "grouped", "One step per operation" }, { "detail", "First round byte by byte" } } };
+		const Option merkleModeOption{ "mode", "Mode", {
+			{ "prove", "Build and prove an item" }, { "tamper", "Change an item" } } };
+		const Option merkleItemOption{ "item", "Item", {
+			{ "3", "3" }, { "1", "1" }, { "2", "2" }, { "4", "4" }, { "5", "5" }, { "6", "6" }, { "7", "7" }, { "8", "8" } } };
 		const Option shaRoundsOption{ "rounds", "Round detail", {
 			{ "grouped", "Group rounds 4–63 in eights" }, { "every", "Show every round" } } };
 		Option xorCribOffsetOption()
@@ -282,7 +286,14 @@ namespace stepgraph
 					"O(1) per block: always ten rounds for a 128-bit key", Need::No, Need::No, false, "",
 					{ aesModeOption, aesDetailOption }, &runAes },
 					{ { "message", "Block: 16 letters or 32 hex digits", "Meet me at eight", 47, { { "decrypt", "7f16dba6b8140b7cebd466092990e617" } } },
-					  { "key", "Key: 16 letters or 32 hex digits", "my secret key 16", 47, {} } }, "grids") };
+					  { "key", "Key: 16 letters or 32 hex digits", "my secret key 16", 47, {} } }, "grids"),
+				numberAlgorithm({ "merkle", "Merkle tree", "Security",
+					"Hash items in pairs, then pairs of hashes, until one root hash stands for them all. A few neighbouring hashes then prove "
+					"that an item belongs to the set, and changing any item changes the root. A teaching implementation, never a way to protect real data.",
+					"O(n) hashes to build, O(log n) to prove or check an item", Need::No, Need::No, false, "",
+					{ merkleModeOption, merkleItemOption }, &runMerkleTree },
+					{ { "message", "Items (4 to 8, separated by commas)", "Ann, Bob, Cat, Dan, Eve, Fay, Gus, Hal", 150, {} },
+					  shownInModes({ "message2", "New text for that item", "Max", 16, {} }, { "tamper" }) }, "tree") };
 		}
 
 		const char* needName(Need need)
@@ -459,6 +470,7 @@ namespace stepgraph
 				else if (keyword == "b") request.dhBob = text;
 				else request.dhEve = text;
 			}
+			else if (keyword == "item") ok = static_cast<bool>(fields >> request.item);
 			else if (keyword == "exponent") ok = static_cast<bool>(fields >> request.exponent);
 			else if (keyword == "pad") ok = static_cast<bool>(fields >> request.pad);
 			else if (keyword == "seed") ok = static_cast<bool>(fields >> request.seed);
@@ -540,6 +552,11 @@ namespace stepgraph
 			if (info->id == "aes")
 			{
 				const std::string problem = aesProblem(request);
+				if (!problem.empty()) return problem;
+			}
+			if (info->id == "merkle")
+			{
+				const std::string problem = merkleProblem(request);
 				if (!problem.empty()) return problem;
 			}
 			if (info->id == "hmac")

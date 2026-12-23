@@ -43,7 +43,7 @@ fails when they are out of date. The same command stamps local CSS and JS links 
 `tools/cards/` holds the pages the social card and touch icon were rendered from.
 
 This repository started as a solver for the vertex-disjoint path problem. That solver is still
-here, now as one of twenty simulations.
+here, now as one of twenty-one simulations.
 
 ## Algorithms
 
@@ -69,6 +69,7 @@ here, now as one of twenty simulations.
 | SHA-256 hash | padded blocks, message schedule, compression rounds, final digest and the avalanche effect |
 | HMAC | padded key, ipad and opad, the inner and outer SHA-256 hashes, and a constant-time tag check |
 | Password hashing | equal plain hashes, unique salts, PBKDF2-HMAC-SHA-256 work and login verification |
+| Merkle tree | hashing items in pairs up to one root, a short proof that an item belongs to the set, and a changed item altering every hash above it |
 
 The ciphers are teaching implementations, not a way to protect real data. Caesar and Vigenère
 shift only letters A–Z; XOR, SHA-256 and HMAC work on UTF-8 bytes. The SHA-256, HMAC, AES, RSA, Diffie-Hellman and signature pages are teaching implementations, not a way to protect real data. RSA uses primes below 46341, so every number fits in 64-bit arithmetic.
@@ -178,6 +179,7 @@ edge that carries flow. In the A* demos, a car, hero or robot drives the route o
 | RSA | sending a code only the bank can read |
 | Diffie-Hellman | starting a private chat |
 | Digital signatures | is this update really from the maker? |
+| Merkle tree | getting a big file from strangers, piece by piece |
 
 Each demo explains its result in real-world terms. The explanation is computed from the finished
 run, so it stays right when you edit the graph, as each demo's "Try this" suggests.

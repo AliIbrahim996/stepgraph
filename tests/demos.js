@@ -17,6 +17,7 @@ const { graphFromSample, requestText, DEFAULT_SCALE } = window.STEPGRAPH_REQUEST
 
 // For each demo: values the outcome must have, and text the explanation must contain.
 const EXPECTED = {
+  merkle: { pieces: { valid: 'false', says: ['Throw the piece away', '3 hashes'] } },
   bfs: { friends: { found: true, distance: 3, says: ['You → Ann → Eli → Zoe', '3 links'] } },
   dfs: { garbage: { says: ['7 of the 9 objects', 'safe to free: Old, Tmp'] } },
   cycle: { deadlock: { cycle: true, says: ['Deadlock:', 'T2 → T3 → T4'] } },
@@ -71,6 +72,8 @@ function deleteNode(graph, label, ends) {
 
 // Demos as the user changes them, following a "Try this" or poking at the explanation.
 const VARIANTS = [
+  { algorithm: 'merkle', use: 'pieces', options: { mode: 'prove' }, expect: { valid: 'true' }, says: ['Keep the piece'] },
+  { algorithm: 'merkle', use: 'pieces', options: { message2: 'piece 3' }, expect: { valid: 'true' }, says: ['Keep the piece'] },
   { algorithm: 'aes', use: 'laptop', options: { key: 'laptop password1' }, expect: { text: 'card pin is 4096' }, says: ['The key fits', 'card pin is 4096'] },
   { algorithm: 'aes', use: 'laptop', options: { mode: 'encrypt', message: 'card pin is 4096', key: 'laptop password1' }, expect: { output: '03ea414f709eb8569be6c6fb910f8943' }, says: ['what the disk stores'], lacks: ['does not fit'] },
   { algorithm: 'signatures', use: 'update', options: { mode: 'sign' }, expect: { valid: true }, says: ['installs the update'] },
