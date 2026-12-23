@@ -686,6 +686,38 @@ module.exports = {
     ],
     related: ['dijkstra', 'network', 'minimax'],
   },
+  dtree: {
+    slug: 'decision-tree-information-gain',
+    title: 'Decision trees and information gain, step by step',
+    short: 'Decision tree',
+    meta: 'Build a decision tree from the classic play-tennis table: entropy, the information gain of every column, the best question first, and a new example classified.',
+    answer: 'A decision tree predicts a result by asking questions one after another. To learn it from a table, you measure how mixed the results are (the entropy) and how much each question would sort them out (the information gain). The question with the largest gain goes to the top, its answers split the table, and the same is repeated for every part until all rows of a part agree. On the classic play-tennis table the first question is Outlook, then Humidity on sunny days and Wind on rainy ones. The finished tree can be read by anyone.',
+    when: [
+      'Predictions that people must be able to understand and check.',
+      'Tables with categories, such as yes or no, colours or types.',
+      'A quick first model before trying something more complex.',
+    ],
+    steps: [
+      'Count the results in the current rows and compute their entropy.',
+      'For each question not asked yet, split the rows by its answers and average the entropy of the parts.',
+      'The information gain is the entropy before minus that average. Ask the question with the largest gain.',
+      'For each answer, repeat with the rows that have it.',
+      'Stop when all rows agree or no question helps; the leaf gets the most common result.',
+      'To classify something new, follow its answers from the top to a leaf.',
+    ],
+    uses: [
+      'Medical checklists and first diagnoses.',
+      'Deciding about loans or insurance in a way that can be explained.',
+      'Finding faults in machines and software.',
+      'Random forests and boosting, which combine many trees and are among the best methods for tables.',
+    ],
+    faq: [
+      ['What is entropy in simple words?', 'A measure of how mixed a group is. If all rows have the same result, the entropy is 0. With two results in equal numbers it is 1 bit, which is one yes-or-no question worth of uncertainty.'],
+      ['Why can a tree that fits perfectly still be bad?', 'It may have learned the accidents of a small table instead of the rule behind it. This is called overfitting. Limiting the depth, cutting back weak branches or combining many trees helps.'],
+      ['What does this method not see?', 'It looks at one question at a time. If two columns only help together, as in XOR, neither shows any gain on its own and the simple method stops too early.'],
+    ],
+    related: ['kmeans', 'network', 'minimax'],
+  },
   hmac: {
     slug: 'hmac',
     title: 'HMAC: how a shared key authenticates a message, step by step',

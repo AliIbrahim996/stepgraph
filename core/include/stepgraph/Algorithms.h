@@ -92,6 +92,10 @@ namespace stepgraph
 		double alpha{ 0.5 };
 		double gamma{ 0.9 };
 		double epsilon{ 0.2 };
+		//! Decision tree: the typed table (rows separated by ;, values by commas, names first, result
+		//! last) and a new example to classify (empty for a ready one).
+		std::string table;
+		std::string example;
 	};
 
 	//! Whether an algorithm needs a source or target vertex.
@@ -328,6 +332,12 @@ namespace stepgraph
 	void runAes(const Request& request, Tracer& tracer);
 	//! @returns "" when the AES inputs can be run, otherwise a message for the user.
 	std::string aesProblem(const Request& request);
+	//! Decision tree learning by information gain (ID3): data "tennis", "animals" or "custom"
+	//! (`table`), then the new `example` is classified. Results: "root", "gains" (of the first
+	//! question, 4 decimals), "questions", "leaves", "prediction", "route", "unknown", "right", "rows".
+	void runDecisionTree(const Request& request, Tracer& tracer);
+	//! @returns "" when a tree can be learned, otherwise a message for the user.
+	std::string decisionTreeProblem(const Request& request);
 	//! Q-learning in a grid world: data "room", "cliff", "maze" or "custom" (`map`), with `alpha`,
 	//! `gamma`, `epsilon` and `seed`. Results: "solved", "moves", "shortest", "reward", "route",
 	//! "episodes", "startValue", "goalMove" (the best value of a move into the goal).

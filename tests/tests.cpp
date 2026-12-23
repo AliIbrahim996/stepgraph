@@ -1282,6 +1282,63 @@ namespace
 		problem("S..G .... .... ....", 0, "learning rate");
 	}
 
+	void testDecisionTree()
+	{
+		Request request;
+		request.algorithm = "dtree";
+		const auto runOnce = [&](const std::string& data, const std::string& table, const std::string& example)
+		{
+			request.data = data;
+			request.table = table;
+			request.example = example;
+			expect("decision tree request validates (" + data + ")", validate(request), "");
+			Tracer tracer;
+			runDecisionTree(request, tracer);
+			return tracer;
+		};
+		// The textbook table: Outlook first (0.2467 bits), then Humidity for Sunny and Wind for Rain.
+		const Tracer tennis = runOnce("tennis", "", "");
+		expect("tennis root", tennis.result("root"), "Outlook");
+		expect("tennis gains", tennis.result("gains"), "0.2467 0.0292 0.1518 0.0481");
+		expect("tennis questions", tennis.result("questions"), "Outlook; Sunny: Humidity; Rain: Wind");
+		expect("tennis example is No", tennis.result("prediction") + " " + tennis.result("route"), "No Outlook = Sunny \xE2\x86\x92 Humidity = High");
+		expect("tennis tree fits its rows", tennis.result("right") + " " + tennis.result("leaves"), "14 5");
+		checks++;
+		if (tennis.stepCount() < 15 || tennis.stepCount() > 60)
+		{
+			failures++;
+			std::printf("FAIL  decision tree has %zu steps, expected 15-60\n", tennis.stepCount());
+		}
+		expect("tennis typed example", runOnce("tennis", "", " Rain, Hot ,High,Weak").result("prediction"), "Yes");
+		const Tracer strange = runOnce("tennis", "", "Snow, Hot, High, Weak");
+		expect("an answer never seen falls back", strange.result("unknown") + " " + strange.result("prediction"), "true Yes");
+		expect("animals", runOnce("animals", "", "scales, no, yes").result("prediction"), "fish");
+		// Rows that contradict each other end in the most common result; one result needs no question.
+		const Tracer mixed = runOnce("custom", "A, R; x, 1; x, 1; x, 2", "x");
+		expect("contradictions take the most common result", mixed.result("prediction") + " " + mixed.result("right") + " " + mixed.result("root"), "1 2 ");
+		expect("one result needs no question", runOnce("custom", "A, R; x, 1; y, 1", "y").result("leaves"), "1");
+		// XOR: no column helps alone, so the learner stops at once. That is a known limit of the method.
+		expect("XOR gives no gain", runOnce("custom", "A, B, R; 0, 0, n; 0, 1, y; 1, 0, y; 1, 1, n", "0, 1").result("leaves"), "1");
+
+		const auto problem = [&](const std::string& table, const std::string& example, const std::string& part)
+		{
+			Request r;
+			r.algorithm = "dtree";
+			r.data = "custom"; r.table = table; r.example = example;
+			const std::string found = validate(r);
+			expect("decision tree error: " + part, found.find(part) == std::string::npos ? found : part, part);
+		};
+		problem("", "", "Type a table");
+		problem("A, B, C, D, E, F, R; 1,1,1,1,1,1,1; 1,1,1,1,1,1,1", "", "at most 5 columns");
+		problem("A, ; 1, 2; 1, 3", "", "Column 2 has no name");
+		problem("A, R; x, 1", "", "there are 1");
+		problem("A, R; x, 1; y", "", "Row 2 has 1 values");
+		problem("A, R; x, 1; , 2", "", "empty value");
+		problem("A, R; averyverylongone, 1; y, 2", "", "too long");
+		problem("A, R; 1, 1; 2, 1; 3, 1; 4, 1; 5, 2", "", "too many different values");
+		problem("A, B, R; x, y, 1; y, y, 2", "x", "needs 2 values");
+	}
+
 	void testHmac()
 	{
 		Request request;
@@ -1490,7 +1547,7 @@ namespace
 			const std::string extra = algorithm == "maxflow" || algorithm == "vdp" ? "strategy dfs\n" : "";
 			expect("200-vertex chain (" + algorithm + ")", isError(runFromText("algorithm " + algorithm + "\n" + extra + chain)), "ok");
 		}
-		expect("catalog size", std::to_string(catalog().size()), "26");
+		expect("catalog size", std::to_string(catalog().size()), "27");
 		Request emptyHash;
 		emptyHash.algorithm = "sha256";
 		emptyHash.mode = "hash";
@@ -1551,6 +1608,7 @@ int main()
 	testDiffieHellman();
 	testSignatures();
 	testAes();
+	testDecisionTree();
 	testQLearning();
 	testNeuralNetwork();
 	testMinimax();

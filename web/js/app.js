@@ -632,6 +632,7 @@
     if (!state.trace && state.algo.layout === 'plot') return corePreview() || plotPreview();
     if (!state.trace && state.algo.layout === 'network') return corePreview();
     if (!state.trace && state.algo.layout === 'world') return corePreview() || worldPreview();
+    if (!state.trace && state.algo.layout === 'table') return corePreview() || tablePreview();
     if (!state.trace && state.algo.layout === 'grids') {
       // The key and the block as bytes, as soon as they are 16 bytes long.
       const grid = (at, title, bytes) => [{ label: '', x: at * 5, y: -1, state: 'idle', sub: title },
@@ -1671,6 +1672,7 @@
   const TREE_TAGS = {
     merkle: { path: t('proof'), cycle: t('changed'), current: t('working') },
     minimax: { cutside: t('skipped') },
+    dtree: { current: t('working'), path: t('new example') },
   };
 
   // What to show before a run.
@@ -1757,7 +1759,8 @@
       const box = scene.squares[i];
       if (!box) return;
       const [value, more] = (node.sub || '').split('\n');
-      box.g.setAttribute('class', `cell n-${node.state}${value ? '' : ' empty'}`);
+      // A decision tree grows: boxes that are not decided yet stay hidden.
+      box.g.setAttribute('class', `cell n-${node.state}${value ? '' : state.algo.id === 'dtree' ? ' off' : ' empty'}`);
       box.title.textContent = `${node.label}: ${more || value}`;
       if (box.text.textContent !== value) {
         box.text.textContent = value;
@@ -1765,7 +1768,8 @@
       }
       if (box.tag) box.tag.textContent = tags[node.state] || '';
     });
-    picture.edges.forEach((edge, i) => { if (scene.wires[i]) scene.wires[i].g.setAttribute('class', `edge e-${edge.state}`); });
+    const growing = state.algo.id === 'dtree';
+    picture.edges.forEach((edge, i) => { if (scene.wires[i]) scene.wires[i].g.setAttribute('class', `edge e-${edge.state}${growing && edge.state === 'idle' ? ' off' : ''}`); });
   }
 
   function animateTree(before, after) {
@@ -1933,7 +1937,64 @@
     renderAll();
   });
 
+  // ---- Table scene (decision tree): rows of words under column names. A vertex's name is
+  // "head|column" or "cell|column", x is the column and y the row.
+
+  // The table as typed, while it cannot be used yet.
+  function tablePreview() {
+    const rows = String(state.options.table || '').split(';').map(r => r.split(',').map(v => v.trim())).filter(r => r.some(Boolean)).slice(0, 15).map(r => r.slice(0, 6));
+    const nodes = rows.flatMap((row, y) => row.map((value, x) => ({ label: (y ? 'cell|' : 'head|') + (rows[0][x] || ''), x, y, state: 'idle', sub: value })));
+    return { key: 'table-preview-' + JSON.stringify(rows), editable: false, layout: 'table', nodes, edges: [], source: -1, target: -1 };
+  }
+
+  function buildTable(picture) {
+    svg.textContent = '';
+    const columns = Math.max(1, ...picture.nodes.map(n => n.x + 1)), rows = Math.max(1, ...picture.nodes.map(n => n.y + 1));
+    const height = Math.min(44, Math.floor((HEIGHT - 60) / rows)), width = Math.min(180, Math.floor((WIDTH - 40) / columns));
+    const left = (WIDTH - width * columns) / 2, top = Math.max(52, (HEIGHT - height * rows) / 2); // below the view's title
+    const layer = svgEl('g', { class: 'table' }, svg);
+    scene.layers = { table: layer };
+    scene.squares = picture.nodes.map(node => {
+      const head = node.label.startsWith('head|');
+      const x = left + node.x * width, y = top + node.y * height;
+      const g = svgEl('g', head ? {} : { 'data-cell': `${node.x},${node.y}` }, layer);
+      const title = svgEl('title', {}, g);
+      svgEl('rect', { x: x + 1.5, y: y + 1.5, width: width - 3, height: height - 3, rx: 5 }, g);
+      const text = svgEl('text', { x: x + width / 2, y: y + height / 2 + 1 }, g);
+      return { g, title, text, head, last: node.x === columns - 1, room: width - 14, most: Math.min(20, height * 0.56) };
+    });
+  }
+
+  function updateTable(picture) {
+    picture.nodes.forEach((node, i) => {
+      const cell = scene.squares[i];
+      cell.g.setAttribute('class', `${cell.head ? 'tableHead' : 'tableCell'}${cell.last ? ' result' : ''} n-${node.state}`);
+      cell.title.textContent = `${node.label.split('|')[1]}: ${node.sub}`;
+      if (cell.text.textContent === node.sub) return;
+      cell.text.textContent = node.sub;
+      fitText(cell.text, node.sub, cell.room, 9, cell.most);
+    });
+  }
+
+  // Clicking a cell before a run changes it to the next value that its column uses.
+  svg.addEventListener('click', event => {
+    const target = event.target.closest && event.target.closest('[data-cell]');
+    if (state.trace || !target || !state.algo || state.algo.id !== 'dtree' || EMBED) return;
+    const [x, y] = target.dataset.cell.split(',').map(Number);
+    const rows = [];
+    for (const n of scene.picture.nodes) (rows[n.y] = rows[n.y] || [])[n.x] = n.sub;
+    const values = [...new Set(rows.slice(1).map(r => r[x]))];
+    // The first row to use a value may be the only one: keep the order stable by sorting.
+    values.sort();
+    rows[y][x] = values[(values.indexOf(rows[y][x]) + 1) % values.length];
+    state.options.data = 'custom';
+    state.options.table = rows.map(r => r.join(', ')).join('; ');
+    showError('');
+    renderAll();
+  });
+
   const LAYOUTS = {
+    table: { build: buildTable, update: updateTable, animate() {} },
     world: { build: buildWorld, update: updateWorld, animate: animateWorld },
     network: { build: buildNetwork, update: updateNetwork, animate: animateNetwork },
     plot: { build: buildPlot, update: updatePlot, animate: animatePlot },
@@ -1980,7 +2041,7 @@
     const local = table => Object.fromEntries(Object.entries(table || {}).map(([state, text]) => [state, I18N.coreWord(text)]));
     const words = { node: local(own.node), edge: local(own.edge) };
     const board = trace.views.some(view => view.layout === 'board');
-    const strip = trace.views.some(view => ['strip', 'numbers', 'pipeline', 'grids', 'tree', 'plot', 'network', 'world'].includes(view.layout));
+    const strip = trace.views.some(view => ['strip', 'numbers', 'pipeline', 'grids', 'tree', 'plot', 'network', 'world', 'table'].includes(view.layout));
     let html = '';
     for (const [name, text] of Object.entries(NODE_LEGEND)) {
       if (!nodeStates.has(name)) continue;
@@ -2203,7 +2264,8 @@
       button.disabled = tracing || !algo.usesGraph;
     }
     $('edit').hidden = !tracing;
-    $('hint').textContent = algo.id === 'qlearning' ? (tracing ? t('Go back to editing to change the grid.') : t('Click a square to make it a wall, a trap or free again. Then press “Run simulation”.'))
+    $('hint').textContent = algo.id === 'dtree' ? (tracing ? t('Go back to editing to change the table.') : t('Click a cell to change its value. Then press “Run simulation”.'))
+      : algo.id === 'qlearning' ? (tracing ? t('Go back to editing to change the grid.') : t('Click a square to make it a wall, a trap or free again. Then press “Run simulation”.'))
       : algo.id === 'minimax' ? (tracing ? t('Go back to editing to change the position.') : t('Click the squares of the board to set up a position with at most 4 free squares. Then press “Run simulation”.'))
       : ['perceptron', 'network'].includes(algo.id) ? (tracing ? t('Go back to editing to change the options.') : t('Pick the options, then press “Run simulation”.'))
       : algo.id === 'kmeans' ? (tracing ? t('Go back to editing to change the points.') : t('Click the plot to add a point, or click a point to remove it. Then press “Run simulation”.'))
