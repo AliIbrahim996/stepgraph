@@ -108,6 +108,7 @@ namespace stepgraph
 		const Option alphaOption{ "alpha", "Learning rate (alpha)", { { "0.5", "0.5" }, { "0.1", "0.1" }, { "0.9", "0.9" } } };
 		const Option gammaOption{ "gamma", "Discount (gamma)", { { "0.9", "0.9" }, { "0.5", "0.5" }, { "0.99", "0.99" } } };
 		const Option epsilonOption{ "epsilon", "Random moves (epsilon)", { { "0.2", "20%" }, { "0.05", "5%" }, { "0.5", "50%" }, { "0", "0%" } } };
+		const Option decisionDataOption{ "data", "Table", { { "tennis", "Play tennis? (14 days)" }, { "animals", "What animal is it?" }, { "custom", "Your own table" } } };
 		const Option shaRoundsOption{ "rounds", "Round detail", {
 			{ "grouped", "Group rounds 4–63 in eights" }, { "every", "Show every round" } } };
 		Option xorCribOffsetOption()
@@ -346,7 +347,14 @@ namespace stepgraph
 					"square. Good values spread back from the goal, until the arrows show the way. Nobody ever tells it the map.",
 					"O(1) per move; the table holds squares \xC3\x97 moves", Need::No, Need::No, false, "",
 					{ worldOption, alphaOption, gammaOption, epsilonOption, kMeansSeedOption }, &runQLearning },
-					{ shownForOption({ "map", "Grid rows (S start, G goal, T trap, # wall, . free)", "S... .#.T .... T..G", 48, {} }, "data", "custom") }, "world") };
+					{ shownForOption({ "map", "Grid rows (S start, G goal, T trap, # wall, . free)", "S... .#.T .... T..G", 48, {} }, "data", "custom") }, "world"),
+				numberAlgorithm({ "dtree", "Decision tree learning", "AI",
+					"Learns a list of questions from examples. For every column of a table it measures how much the answer would tell us (the information gain), "
+					"asks the best question first, and repeats that for each answer. The result is a tree that anyone can read and follow.",
+					"O(rows \xC3\x97 columns) for each question in the tree", Need::No, Need::No, false, "",
+					{ decisionDataOption }, &runDecisionTree },
+					{ shownForOption({ "table", "Table (rows separated by ; and values by commas, result last)", "Light, Paper, WiFi, Fix; off, ok, ok, Plug in; off, jam, ok, Plug in; off, ok, lost, Plug in; on, jam, ok, Clear jam; on, jam, lost, Clear jam; on, empty, ok, Add paper; on, empty, lost, Add paper; on, ok, lost, Reconnect", 900, {} }, "data", "custom"),
+					  { "example", "New example (values separated by commas; empty for a ready one)", "", 80, {} } }, "table") };
 		}
 
 		const char* needName(Need need)
@@ -535,6 +543,8 @@ namespace stepgraph
 			else if (keyword == "alpha") ok = static_cast<bool>(fields >> request.alpha);
 			else if (keyword == "gamma") ok = static_cast<bool>(fields >> request.gamma);
 			else if (keyword == "epsilon") ok = static_cast<bool>(fields >> request.epsilon);
+			else if (keyword == "table") std::getline(fields, request.table);
+			else if (keyword == "example") std::getline(fields, request.example);
 			else if (keyword == "exponent") ok = static_cast<bool>(fields >> request.exponent);
 			else if (keyword == "pad") ok = static_cast<bool>(fields >> request.pad);
 			else if (keyword == "seed") ok = static_cast<bool>(fields >> request.seed);
@@ -646,6 +656,11 @@ namespace stepgraph
 			if (info->id == "qlearning")
 			{
 				const std::string problem = qLearningProblem(request);
+				if (!problem.empty()) return problem;
+			}
+			if (info->id == "dtree")
+			{
+				const std::string problem = decisionTreeProblem(request);
 				if (!problem.empty()) return problem;
 			}
 			if (info->id == "hmac")

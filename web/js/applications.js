@@ -130,6 +130,7 @@
     rsa: withOptions,
     'diffie-hellman': withOptions,
     aes: withOptions,
+    dtree: withOptions,
     qlearning: withOptions,
     network: withOptions,
     minimax: withOptions,
@@ -1457,6 +1458,36 @@
                 ? t('<p>No way is shorter.</p>')
                 : t('<p>The shortest way has {n} moves, so it still takes a small detour.</p>', { n: o.shortest }))
               + t('<p>Real robots and game-playing programs learn in the same spirit, but a table is far too small for them: a neural network estimates the values instead.</p>');
+          },
+        },
+      ],
+    },
+
+    dtree: {
+      intro: t('A decision tree is a list of questions that leads to an answer, like a game of twenty questions. The computer works out from examples which question to ask first.'),
+      uses: [
+        {
+          id: 'printer',
+          field: t('Help desks'),
+          title: t('What is wrong with my printer?'),
+          summary: t('A help desk has notes from eight earlier calls. Can it learn which questions to ask, and in which order?'),
+          mapping: [
+            [t('Row'), t('one earlier call')],
+            [t('Column'), t('a question the help desk can ask')],
+            [t('Last column'), t('what fixed the problem')],
+            [t('Leaf'), t('the advice to give')],
+          ],
+          story: t('Each call was noted down: is the light on, is there paper, does the Wi-Fi work, and what helped in the end. The tree finds the shortest useful set of questions for the next caller.'),
+          key: [['Light', t('is the power light on?')], ['Paper', t('is there paper, or is it jammed?')], ['WiFi', t('is the printer connected?')], ['Fix', t('what helped')]],
+          tryThis: t('Type on, empty, ok as the new example and run again: after one question the tree already knows what to do.'),
+          options: { data: 'custom', table: 'Light, Paper, WiFi, Fix; off, ok, ok, Plug in; off, jam, ok, Plug in; off, ok, lost, Plug in; on, jam, ok, Clear jam; on, jam, lost, Clear jam; on, empty, ok, Add paper; on, empty, lost, Add paper; on, ok, lost, Reconnect', example: 'on, ok, lost' },
+          explain(o) {
+            const asked = o.route ? o.route.split(' → ').length : 0;
+            return t('<p>The first question is <b>{question}</b>, because its answer tells the most.</p>', { question: ltr(o.root || '–') })
+              + (o.unknown === 'true'
+                ? t('<p>No earlier call had this answer, so the best guess is <b>{answer}</b>.</p>', { answer: ltr(o.prediction) })
+                : t('<p>The advice for this caller, after {questions}, is <b>{answer}</b>: {route}.</p>', { questions: tn(asked, '{n} question', '{n} questions'), answer: ltr(o.prediction), route: ltr(o.route) }))
+              + t('<p>Unlike a neural network, a decision tree can be read and checked by a person. That is why doctors, banks and help desks like it.</p>');
           },
         },
       ],

@@ -17,6 +17,7 @@ const { graphFromSample, requestText, DEFAULT_SCALE } = window.STEPGRAPH_REQUEST
 
 // For each demo: values the outcome must have, and text the explanation must contain.
 const EXPECTED = {
+  dtree: { printer: { prediction: 'Reconnect', says: ['Reconnect', 'Paper = ok'] } },
   qlearning: { vacuum: { solved: 'true', says: ['found its charger'] } },
   network: { stairs: { learned: 'true', right: '4', says: ['has learned how the light works', 'both down: light off', 'only upstairs up: light on', 'both up: light off'] } },
   minimax: { phonegame: { move: '5', value: '1', says: ['square 5', 'That wins', 'looked at 16 positions and plain minimax at 45'] } },
@@ -77,6 +78,9 @@ function deleteNode(graph, label, ends) {
 
 // Demos as the user changes them, following a "Try this" or poking at the explanation.
 const VARIANTS = [
+  { algorithm: 'dtree', use: 'printer', options: { example: 'on, empty, ok' }, expect: { prediction: 'Add paper' }, says: ['after 1 question, is Add paper'] },
+  { algorithm: 'dtree', use: 'printer', options: { example: 'on, ok, <b>' }, expect: {}, says: ['Reconnect'], lacks: ['undefined'] },
+  { algorithm: 'dtree', use: 'printer', options: { data: 'tennis', example: '' }, expect: { prediction: 'No' }, says: ['Outlook'] },
   { algorithm: 'qlearning', use: 'vacuum', options: { data: 'maze' }, expect: { solved: 'true' }, says: ['found its charger'], lacks: ['undefined'] },
   { algorithm: 'network', use: 'stairs', options: { data: 'and' }, expect: { learned: 'true' }, says: ['both up: light on'], lacks: ['NaN'] },
   { algorithm: 'minimax', use: 'phonegame', options: { mode: 'minimax' }, expect: { move: '5' }, says: ['That wins'] },

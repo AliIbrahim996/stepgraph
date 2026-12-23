@@ -19,7 +19,7 @@ const course = [
   { chapter: 'Public keys', ids: ['rsa', 'diffie-hellman', 'signatures'] },
   { chapter: 'Hashing', ids: ['sha256', 'hmac', 'password-hashing', 'merkle'] },
   { chapter: 'Games and planning', ids: ['minimax', 'qlearning'] },
-  { chapter: 'Machine learning', ids: ['kmeans', 'perceptron', 'network'] },
+  { chapter: 'Machine learning', ids: ['kmeans', 'perceptron', 'network', 'dtree'] },
 ];
 
 const lessons = {
@@ -792,6 +792,41 @@ const lessons = {
         label: 'Recap', tag: 'Recap', from: 'end', to: 'end', focus: {},
         title: 'Learned from rewards alone',
         text: 'Nobody told the agent where the goal was. In the simulator, click squares to build your own grid, or change how often it explores.',
+      },
+    ],
+  },
+  dtree: {
+    example: { algo: 'dtree', options: { data: 'tennis', example: '' } },
+    steps: [
+      {
+        label: 'The table', tag: 'Concept', from: 0, to: 0, focus: {},
+        title: 'Fourteen days of tennis',
+        text: 'Each row is a day with its weather, and the last column says whether people played. The goal is a short list of questions that predicts it.',
+      },
+      {
+        label: 'Entropy', tag: 'Watch', from: 1, to: 1, focus: {},
+        title: 'How mixed are the results?',
+        text: 'Nine days say Yes and five say No. The entropy, 0.94 bits, measures that mix: 0 would mean that all days agree.',
+      },
+      {
+        label: 'Best question', tag: 'Watch', from: 2, to: 6, focus: {},
+        title: 'Which question tells the most?',
+        text: 'Every column is tried. Outlook sorts the days best, with a gain of 0.247 bits, so it becomes the first question.',
+      },
+      {
+        label: 'Repeat', tag: 'Watch', from: 7, to: 21, focus: {},
+        title: 'The same for every answer',
+        text: 'Overcast days are always Yes, so that branch is done. Sunny days need a question about humidity, rainy days one about the wind.',
+      },
+      {
+        label: 'Classify', tag: 'Watch', from: 22, to: 24, focus: {},
+        title: 'A new day arrives',
+        text: 'Sunny, cool, high humidity, strong wind. The tree asks about the outlook, then the humidity, and answers No.',
+      },
+      {
+        label: 'Recap', tag: 'Recap', from: 'end', to: 'end', focus: {},
+        title: 'Questions anyone can follow',
+        text: 'The tree gets all 14 days right with three questions. In the simulator you can click any cell to change it and see how the tree changes.',
       },
     ],
   },

@@ -82,7 +82,7 @@ const UI_EN = {
   pseudocode: 'Pseudocode', pseudocodeNote: name => `This is the exact pseudocode the simulator highlights, line by line, while ${name} runs.`,
   demosIntro: 'Interactive demos in Stepgraph:', faq: 'Frequently asked questions', related: 'Related algorithms',
   learnTitle: 'Learn algorithms visually: BFS, DFS, Dijkstra, A*, max flow, password hashing and more',
-  learnDescription: n => `${n} algorithms explained with step-by-step visualizations, pseudocode, complexity, real-world uses and FAQs: BFS, DFS, cycle detection, Dijkstra, A*, greedy search, max flow, disjoint paths, N-queens, TSP, the Caesar and Vigenère ciphers, AES, RSA, Diffie-Hellman, digital signatures, password hashing, Merkle trees, k-means clustering, the perceptron, minimax, a tiny neural network, and Q-learning.`,
+  learnDescription: n => `${n} algorithms explained with step-by-step visualizations, pseudocode, complexity, real-world uses and FAQs: BFS, DFS, cycle detection, Dijkstra, A*, greedy search, max flow, disjoint paths, N-queens, TSP, the Caesar and Vigenère ciphers, AES, RSA, Diffie-Hellman, digital signatures, password hashing, Merkle trees, k-means clustering, the perceptron, minimax, a tiny neural network, Q-learning, and decision trees.`,
   learnHeading: 'Graph algorithms, <span class="mark">explained</span> and visualized.',
   learnLead: 'Each page answers what the algorithm does, when to use it and how it works step by step, with the pseudocode the simulator runs, its complexity, real-world uses and common questions.',
   runIt: 'Run it →', howItWorks: 'How it works',

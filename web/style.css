@@ -701,6 +701,21 @@ kbd { font: 12px var(--font-mono); border: 1px solid var(--border); border-radiu
 .numbers .cell.n-visited .rowValue, .numbers .cell.n-idle .rowValue { fill: var(--muted); }
 .numbers .rowTag { fill: var(--muted); font: 600 11px var(--font-mono); text-anchor: end; dominant-baseline: central; text-transform: uppercase; }
 .numbers .cell .piece text { text-anchor: start; }
+.tree .off { display: none; }
+.table text { font-family: var(--font-mono); text-anchor: middle; dominant-baseline: central; fill: var(--text); pointer-events: none; }
+.table rect { fill: var(--sq-light); stroke: var(--border); stroke-width: 1; }
+.table .tableHead rect { fill: transparent; stroke: var(--muted); }
+.table .tableHead text { font-weight: 700; fill: var(--accent-ink); }
+.table .tableHead.n-current rect { fill: color-mix(in srgb, var(--current) 34%, var(--sq-light)); stroke: var(--current); stroke-width: 3; }
+.table .tableHead.n-current text { fill: var(--text); }
+.table .tableCell { cursor: pointer; }
+.table .tableCell.n-frontier rect { fill: color-mix(in srgb, var(--frontier) 26%, var(--sq-light)); stroke: var(--frontier); }
+.table .tableCell.n-idle { opacity: .28; }
+.table .tableCell.result text { font-weight: 700; }
+.table .tableCell.result.n-path0 rect { fill: color-mix(in srgb, var(--p0) 26%, var(--sq-light)); stroke: var(--p0); }
+.table .tableCell.result.n-path1 rect { fill: color-mix(in srgb, var(--p1) 26%, var(--sq-light)); stroke: var(--p1); }
+.table .tableCell.result.n-path2 rect { fill: color-mix(in srgb, var(--p2) 26%, var(--sq-light)); stroke: var(--p2); }
+.table .tableCell.result.n-path3 rect { fill: color-mix(in srgb, var(--p3) 26%, var(--sq-light)); stroke: var(--p3); }
 .world text { font-family: var(--font-mono); dominant-baseline: central; fill: var(--text); }
 .world .coord { fill: var(--muted); font-size: 14px; text-anchor: middle; }
 .world rect { fill: var(--sq-light); stroke: var(--border); stroke-width: 1.5; }
