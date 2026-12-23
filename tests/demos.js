@@ -17,6 +17,7 @@ const { graphFromSample, requestText, DEFAULT_SCALE } = window.STEPGRAPH_REQUEST
 
 // For each demo: values the outcome must have, and text the explanation must contain.
 const EXPECTED = {
+  kmeans: { customers: { settled: 'true', says: ['Group 1:', 'Group 3:'] } },
   merkle: { pieces: { valid: 'false', says: ['Throw the piece away', '3 hashes'] } },
   bfs: { friends: { found: true, distance: 3, says: ['You → Ann → Eli → Zoe', '3 links'] } },
   dfs: { garbage: { says: ['7 of the 9 objects', 'safe to free: Old, Tmp'] } },
@@ -72,6 +73,8 @@ function deleteNode(graph, label, ends) {
 
 // Demos as the user changes them, following a "Try this" or poking at the explanation.
 const VARIANTS = [
+  { algorithm: 'kmeans', use: 'customers', options: { k: '5' }, expect: { settled: 'true' }, says: ['Group 5:'], lacks: ['NaN'] },
+  { algorithm: 'kmeans', use: 'customers', options: { data: 'moons', k: '2' }, expect: { settled: 'true' }, says: ['Group 2:'], lacks: ['NaN'] },
   { algorithm: 'merkle', use: 'pieces', options: { mode: 'prove' }, expect: { valid: 'true' }, says: ['Keep the piece'] },
   { algorithm: 'merkle', use: 'pieces', options: { message2: 'piece 3' }, expect: { valid: 'true' }, says: ['Keep the piece'] },
   { algorithm: 'aes', use: 'laptop', options: { key: 'laptop password1' }, expect: { text: 'card pin is 4096' }, says: ['The key fits', 'card pin is 4096'] },

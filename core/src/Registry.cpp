@@ -85,6 +85,11 @@ namespace stepgraph
 			{ "prove", "Build and prove an item" }, { "tamper", "Change an item" } } };
 		const Option merkleItemOption{ "item", "Item", {
 			{ "3", "3" }, { "1", "1" }, { "2", "2" }, { "4", "4" }, { "5", "5" }, { "6", "6" }, { "7", "7" }, { "8", "8" } } };
+		const Option kMeansDataOption{ "data", "Data", {
+			{ "blobs", "Three clear groups" }, { "moons", "Two moons (hard for k-means)" }, { "noise", "No groups at all" }, { "custom", "Your own points" } } };
+		const Option kMeansCountOption{ "k", "Clusters (k)", { { "3", "3" }, { "2", "2" }, { "4", "4" }, { "5", "5" }, { "6", "6" } } };
+		const Option kMeansStartOption{ "init", "First centres", { { "plusplus", "k-means++ (spread out)" }, { "random", "Random points" } } };
+		const Option kMeansSeedOption{ "seed", "Seed", { { "1", "1" }, { "2", "2" }, { "3", "3" }, { "4", "4" }, { "5", "5" }, { "6", "6" }, { "7", "7" }, { "8", "8" } } };
 		const Option shaRoundsOption{ "rounds", "Round detail", {
 			{ "grouped", "Group rounds 4–63 in eights" }, { "every", "Show every round" } } };
 		Option xorCribOffsetOption()
@@ -293,7 +298,13 @@ namespace stepgraph
 					"O(n) hashes to build, O(log n) to prove or check an item", Need::No, Need::No, false, "",
 					{ merkleModeOption, merkleItemOption }, &runMerkleTree },
 					{ { "message", "Items (4 to 8, separated by commas)", "Ann, Bob, Cat, Dan, Eve, Fay, Gus, Hal", 150, {} },
-					  shownInModes({ "message2", "New text for that item", "Max", 16, {} }, { "tamper" }) }, "tree") };
+					  shownInModes({ "message2", "New text for that item", "Max", 16, {} }, { "tamper" }) }, "tree"),
+				numberAlgorithm({ "kmeans", "K-means clustering", "AI",
+					"Finds groups in points without labels. Place k centres, let every point join the nearest one, move each centre to the middle "
+					"of its points, and repeat until nothing changes. It is quick and popular, but the answer depends on where the centres start.",
+					"O(n \xC2\xB7 k) per round", Need::No, Need::No, false, "",
+					{ kMeansDataOption, kMeansCountOption, kMeansStartOption, kMeansSeedOption }, &runKMeans },
+					{ shownForOption({ "points", "Points (x y, x y, ...)", "15 10, 20 14, 18 20, 60 35, 66 40, 70 33", 480, {} }, "data", "custom") }, "plot") };
 		}
 
 		const char* needName(Need need)
@@ -471,6 +482,10 @@ namespace stepgraph
 				else request.dhEve = text;
 			}
 			else if (keyword == "item") ok = static_cast<bool>(fields >> request.item);
+			else if (keyword == "data") ok = static_cast<bool>(fields >> request.data);
+			else if (keyword == "k") ok = static_cast<bool>(fields >> request.clusters);
+			else if (keyword == "init") ok = static_cast<bool>(fields >> request.init);
+			else if (keyword == "points") std::getline(fields, request.points);
 			else if (keyword == "exponent") ok = static_cast<bool>(fields >> request.exponent);
 			else if (keyword == "pad") ok = static_cast<bool>(fields >> request.pad);
 			else if (keyword == "seed") ok = static_cast<bool>(fields >> request.seed);
@@ -557,6 +572,11 @@ namespace stepgraph
 			if (info->id == "merkle")
 			{
 				const std::string problem = merkleProblem(request);
+				if (!problem.empty()) return problem;
+			}
+			if (info->id == "kmeans")
+			{
+				const std::string problem = kMeansProblem(request);
 				if (!problem.empty()) return problem;
 			}
 			if (info->id == "hmac")

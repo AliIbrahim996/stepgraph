@@ -723,5 +723,28 @@
     '<p><b>Keep the piece.</b> Its proof of {count} leads to the root you trust.</p>': '<p><b>احتفظ بالقطعة.</b> يؤدي برهانها المكوّن من {count} إلى الجذر الذي تثق به.</p>',
     '<p><b>Throw the piece away.</b> With its proof of {count} it does not lead to the root you trust.</p>': '<p><b>تخلّص من القطعة.</b> فهي مع برهانها المكوّن من {count} لا تؤدي إلى الجذر الذي تثق به.</p>',
     '<p>You can check every piece as it arrives and ask someone else for a new one. Without a tree you would have to finish the whole download before you could check it.</p>': '<p>تستطيع فحص كل قطعة فور وصولها وطلب غيرها من شخص آخر. ومن دون شجرة كان عليك إنهاء التنزيل كله قبل أن تتمكن من فحصه.</p>',
+
+    // ---- K-means
+    'K-means finds groups in data that nobody has sorted. Give it points and a number of groups, and it places a centre in the middle of each.': 'تجد خوارزمية K-means مجموعات في بيانات لم يصنّفها أحد. أعطها نقاطًا وعدد المجموعات فتضع مركزًا في وسط كل منها.',
+    'Shops & marketing': 'المتاجر والتسويق',
+    'Which kinds of customers do we have?': 'ما أنواع الزبائن لدينا؟',
+    'A shop knows how often each customer comes and how much they spend. Are there natural groups?': 'يعرف متجر كم مرة يأتي كل زبون وكم ينفق. هل توجد مجموعات طبيعية؟',
+    'Point': 'النقطة',
+    'one customer': 'زبون واحد',
+    'x axis': 'المحور x',
+    'visits in a year': 'عدد الزيارات في السنة',
+    'y axis': 'المحور y',
+    'money spent on each visit': 'المال المنفق في كل زيارة',
+    'Centre': 'المركز',
+    'the typical customer of a group': 'الزبون النموذجي للمجموعة',
+    'Each dot is a customer. Some drop in often and buy little, some come rarely but spend a lot, and some are in between. Nobody told the computer that; it only sees the dots.': 'كل نقطة زبون. يأتي بعضهم كثيرًا ويشتري القليل، ويأتي بعضهم نادرًا لكنه ينفق الكثير، وبعضهم بين هذا وذاك. لم يخبر أحد الحاسوب بذلك؛ فهو لا يرى إلا النقاط.',
+    'Numbers in the dots': 'الأرقام داخل النقاط',
+    'the group each customer was put in': 'المجموعة التي وُضع فيها كل زبون',
+    'Diamonds': 'المعينات',
+    'the group centres': 'مراكز المجموعات',
+    'Change the number of clusters to 5 and run again. The total distance drops, but do five groups still mean something to the shop?': 'غيّر عدد العناقيد إلى 5 وشغّل من جديد. تقل المسافة الكلية، لكن هل ما زالت خمس مجموعات تعني شيئًا للمتجر؟',
+    'Group {n}: {size} customers, about {x} visits a year and {y} spent each time': 'المجموعة {n}: عدد زبائنها {size}، بنحو {x} زيارة في السنة وإنفاق {y} في كل مرة',
+    '<p>K-means settled after {rounds} rounds and found these typical customers:</p>': '<p>استقرت K-means بعد عدد من الجولات هو {rounds}، ووجدت هؤلاء الزبائن النموذجيين:</p>',
+    '<p>The shop can now treat each group differently, for example with a loyalty card for the frequent ones. The names and the reasons still have to come from people.</p>': '<p>يستطيع المتجر الآن أن يعامل كل مجموعة بطريقة مختلفة، كبطاقة ولاء لمن يأتي كثيرًا. أما الأسماء والأسباب فما زال على البشر إيجادها.</p>',
   });
 })();

@@ -527,6 +527,37 @@ module.exports = {
     ],
     related: ['sha256', 'signatures', 'hmac'],
   },
+  kmeans: {
+    slug: 'k-means-clustering',
+    title: 'K-means clustering explained step by step',
+    short: 'K-means',
+    meta: 'Watch k-means group points: place centres, assign each point to the nearest, move the centres to the mean, and repeat. See why the starting centres matter.',
+    answer: 'K-means splits points into k groups without being told what the groups are. It places k centres, lets every point join the nearest centre, moves each centre to the mean of its points, and repeats until no point changes its group. Every round makes the total squared distance to the centres smaller or keeps it the same, so the method always stops. It can stop at a poor answer, though, because the result depends on where the centres start. k-means++ spreads the first centres out and usually does better.',
+    when: [
+      'Looking for groups in data that has no labels.',
+      'Clusters that are roughly round and similar in size.',
+      'Large data sets, where a fast and simple method is needed.',
+    ],
+    steps: [
+      'Choose k, the number of clusters, and place k starting centres.',
+      'Let every point join the cluster of its nearest centre.',
+      'Move every centre to the mean of the points in its cluster.',
+      'Repeat both steps until no point changes its cluster.',
+      'Run it again from other starting centres and keep the result with the smallest total distance.',
+    ],
+    uses: [
+      'Grouping customers by how they behave.',
+      'Reducing an image to a few colours.',
+      'Sorting documents or songs into rough topics before a person looks at them.',
+      'Finding places for depots or antennas close to the people they serve.',
+    ],
+    faq: [
+      ['How do I choose k?', 'Try several values and look at the total distance. It always drops as k grows, but at some point it drops only a little; that bend is a reasonable choice. What the groups are for matters as well.'],
+      ['Why does k-means sometimes give a bad answer?', 'It only ever improves the current answer in small steps, so it can get stuck. If two centres start in the same group, they may share it forever while another centre covers two groups. Starting with k-means++ and running several times helps.'],
+      ['When does k-means fail?', 'It draws straight borders halfway between centres, so it struggles with long, curved or very uneven groups, such as the two moons. It also splits data that has no groups at all. Methods such as DBSCAN handle curved shapes better.'],
+    ],
+    related: ['greedy', 'tsp'],
+  },
   hmac: {
     slug: 'hmac',
     title: 'HMAC: how a shared key authenticates a message, step by step',

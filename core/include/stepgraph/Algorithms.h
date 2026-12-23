@@ -74,6 +74,12 @@ namespace stepgraph
 		std::string dhEve;
 		//! Merkle tree: the item (from 1) to prove or to change.
 		int item{ 1 };
+		//! Learning algorithms: the data set, typed points ("x y, x y"), and for k-means the number of
+		//! clusters and how the first centres are placed. They share `seed`.
+		std::string data;
+		std::string points;
+		int clusters{ 3 };
+		std::string init{ "random" };
 	};
 
 	//! Whether an algorithm needs a source or target vertex.
@@ -310,6 +316,12 @@ namespace stepgraph
 	void runAes(const Request& request, Tracer& tracer);
 	//! @returns "" when the AES inputs can be run, otherwise a message for the user.
 	std::string aesProblem(const Request& request);
+	//! K-means clustering: data "blobs", "moons", "noise" or "custom" (request.points), `clusters`
+	//! groups, first centres placed at random or by k-means++ from `seed`. Results: "total",
+	//! "otherTotal" (the other way to start), "totals", "rounds", "settled", "centres", "sizes".
+	void runKMeans(const Request& request, Tracer& tracer);
+	//! @returns "" when the k-means inputs can be run, otherwise a message for the user.
+	std::string kMeansProblem(const Request& request);
 	//! Merkle tree over 4 to 8 items given in `message`, separated by commas: build the root and
 	//! prove item `item` (mode "prove"), or change it to message2 (mode "tamper"). Results: "root",
 	//! "proofLength", "valid", and in "tamper" mode "newRoot".

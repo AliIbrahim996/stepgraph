@@ -699,6 +699,20 @@ kbd { font: 12px var(--font-mono); border: 1px solid var(--border); border-radiu
 .numbers .cell.n-visited .rowValue, .numbers .cell.n-idle .rowValue { fill: var(--muted); }
 .numbers .rowTag { fill: var(--muted); font: 600 11px var(--font-mono); text-anchor: end; dominant-baseline: central; text-transform: uppercase; }
 .numbers .cell .piece text { text-anchor: start; }
+.plot .axes line { stroke: var(--border); stroke-width: 1; }
+.plot .axes text { fill: var(--muted); font: 500 13px var(--font-mono); }
+.plot .axes .axisName { fill: var(--accent-ink); font-weight: 700; font-size: 15px; }
+.plot-point circle { fill: var(--c, var(--sq-light)); stroke: var(--text); stroke-width: 1.2; transition: fill .3s ease; }
+.plot-point.n-idle circle, .plot-point.n-visited circle { fill: var(--sq-light); stroke: var(--muted); }
+.plot-point.n-current circle { stroke-width: 3; }
+.plot-point text, .plot-marker text { fill: #121317; font: 700 13px var(--font-mono); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.plot-point.n-idle text, .plot-point.n-visited text { fill: var(--text); }
+.plot-marker path { fill: var(--c, var(--accent)); stroke: var(--text); stroke-width: 2.6; }
+.plot-marker text { font-size: 16px; }
+.plot-line { fill: none; stroke: var(--c, var(--muted)); stroke-width: 2; stroke-dasharray: 5 4; }
+.plot-line.n-current { stroke-width: 3.4; stroke-dasharray: none; }
+.plot-curve { fill: none; stroke: var(--c, var(--muted)); stroke-width: 2.4; opacity: .75; }
+.plot .off { display: none; }
 .grids .gridTitle { fill: var(--accent-ink); font: 700 19px var(--font-mono); dominant-baseline: central; }
 .grids .gridSign { fill: var(--text); font: 700 28px var(--font-mono); text-anchor: middle; dominant-baseline: central; }
 .pipeline .lane { fill: var(--sq-light); opacity: .35; }

@@ -916,6 +916,86 @@ namespace
 		problem("tamper", "a,b,c,d", 1, "x,y", "without a comma");
 	}
 
+	void testKMeans()
+	{
+		Request request;
+		request.algorithm = "kmeans";
+		request.data = "blobs";
+		request.seed = 1;
+		const auto runOnce = [&]()
+		{
+			expect("k-means request validates", validate(request), "");
+			Tracer tracer;
+			runKMeans(request, tracer);
+			std::istringstream totals(tracer.result("totals"));
+			double last = 1e300, total = 0;
+			bool falling = true;
+			while (totals >> total) { if (total > last + 1e-9) falling = false; last = total; }
+			expect("k-means total never goes up", falling ? "yes" : "no", "yes");
+			expect("k-means settles", tracer.result("settled"), "true");
+			checks++;
+			if (tracer.stepCount() < 15 || tracer.stepCount() > 110)
+			{
+				failures++;
+				std::printf("FAIL  k-means has %zu steps, expected 15-110\n", tracer.stepCount());
+			}
+			return tracer;
+		};
+		// Three clear groups of 8: k-means++ usually finds them, but it is still random.
+		request.init = "plusplus";
+		int found = 0;
+		for (int seed = 1; seed <= 8; seed++)
+		{
+			request.seed = seed;
+			if (runOnce().result("sizes") == "8 8 8") found++;
+		}
+		expect("k-means++ finds the three groups with at least 7 of 8 seeds", found >= 7 ? "yes" : std::to_string(found), "yes");
+		request.seed = 1;
+		const Tracer again = runOnce();
+		expect("k-means same seed, same run", again.toJson("kmeans") == runOnce().toJson("kmeans") ? "same" : "different", "same");
+		request.init = "random";
+		int poor = 0;
+		for (int seed = 1; seed <= 8; seed++)
+		{
+			request.seed = seed;
+			const Tracer tracer = runOnce();
+			if (std::stod(tracer.result("total")) > std::stod(tracer.result("otherTotal")) * 1.5) poor++;
+		}
+		expect("some random starts are poor", poor > 0 && poor < 8 ? "yes" : std::to_string(poor), "yes");
+		for (const char* data : { "moons", "noise" })
+		{
+			request.data = data;
+			for (request.clusters = 2; request.clusters <= 6; request.clusters++) for (request.seed = 1; request.seed <= 8; request.seed++) runOnce();
+		}
+		// Typed points: two pairs, so the centres are their middles.
+		request.data = "custom";
+		request.clusters = 2;
+		request.seed = 1;
+		request.init = "plusplus";
+		request.points = " 10 10, 12 10 ,80 40,82 44,";
+		const std::string centres = [&] { Tracer t; runKMeans(request, t); return t.result("centres"); }();
+		expect("k-means centres are the means", centres == "11 10; 81 42" || centres == "81 42; 11 10" ? "yes" : centres, "yes");
+
+		const auto problem = [&](const std::string& points, int clusters, const std::string& part)
+		{
+			Request r;
+			r.algorithm = "kmeans";
+			r.data = "custom"; r.points = points; r.clusters = clusters;
+			const std::string found = validate(r);
+			expect("k-means error: " + part, found.find(part) == std::string::npos ? found : part, part);
+		};
+		problem("", 3, "Click the plot");
+		problem("1 2, 3", 2, "Could not read");
+		problem("1 2 3, 4 5", 2, "Could not read");
+		problem("nan 2, 4 5", 2, "Could not read");
+		problem("1 2, 95 5", 2, "outside the plot");
+		problem("1 2, 1 2, 1 2", 2, "different places");
+		problem("1 2, 3 4", 7, "2 to 6 clusters");
+		std::string lots;
+		for (int i = 0; i < 41; i++) lots += std::to_string(i) + " 5,";
+		problem(lots, 3, "at most 40 points");
+	}
+
 	void testHmac()
 	{
 		Request request;
@@ -1124,7 +1204,7 @@ namespace
 			const std::string extra = algorithm == "maxflow" || algorithm == "vdp" ? "strategy dfs\n" : "";
 			expect("200-vertex chain (" + algorithm + ")", isError(runFromText("algorithm " + algorithm + "\n" + extra + chain)), "ok");
 		}
-		expect("catalog size", std::to_string(catalog().size()), "21");
+		expect("catalog size", std::to_string(catalog().size()), "22");
 		Request emptyHash;
 		emptyHash.algorithm = "sha256";
 		emptyHash.mode = "hash";
@@ -1185,6 +1265,7 @@ int main()
 	testDiffieHellman();
 	testSignatures();
 	testAes();
+	testKMeans();
 	testMerkleTree();
 	testTravellingSalesman();
 	testRequests();
