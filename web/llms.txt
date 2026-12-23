@@ -1,6 +1,6 @@
 # Stepgraph
 
-> Watch graph algorithms, ciphers and password hashing think, step by step. Draw a graph or a whole town, run searches, max flow, the travelling salesman, classical ciphers, an XOR one-time pad, SHA-256 hashing or password hashing, and follow every decision with its pseudocode line. Free, in the browser, powered by C++ compiled to WebAssembly.
+> Watch graph, security and AI algorithms think, step by step. Draw a graph or a whole town, run searches, max flow, classical ciphers, AES, RSA, SHA-256 hashing, k-means or a tiny neural network, and follow every decision with its pseudocode line. Free, in the browser, powered by C++ compiled to WebAssembly.
 
 Stepgraph is made by Tech with Ali (@techWithAli). Every algorithm is implemented in C++17, compiled to WebAssembly, and recorded as a trace of steps that the page plays back with the matching pseudocode line and a plain-language explanation. Users can also build real-world scenarios from 3D objects (roads, warehouses, pipes, people) and run any graph algorithm on them. Every page is also in Arabic, under https://aliibrahim996.github.io/stepgraph/ar/.
 
@@ -46,7 +46,7 @@ Stepgraph is made by Tech with Ali (@techWithAli). Every algorithm is implemente
 
 ## بالعربية
 
-> شاهد خوارزميات البيان والشيفرات وتجزئة كلمات المرور وهي تفكّر، خطوةً بخطوة. ارسم بيانًا أو مدينة كاملة، وشغّل خوارزميات البحث والتدفق الأعظمي والبائع المتجول والشيفرات الكلاسيكية ولوحة المرة الواحدة بعملية XOR وتجزئة SHA-256 وتجزئة كلمات المرور، وتابع كل قرار مع سطر الشيفرة الزائفة الخاص به. مجاني، في المتصفح، ويعمل بلغة C++ مترجمة إلى WebAssembly.
+> شاهد خوارزميات البيان والأمن والذكاء الاصطناعي وهي تفكّر، خطوةً بخطوة. ارسم بيانًا أو مدينة كاملة، وشغّل خوارزميات البحث والتدفق الأعظمي والبائع المتجول والشيفرات الكلاسيكية وAES وRSA وتجزئة SHA-256 وK-means وشبكة عصبية صغيرة، وتابع كل قرار مع سطر الشيفرة الزائفة الخاص به. مجاني، في المتصفح، ويعمل بلغة C++ مترجمة إلى WebAssembly.
 
 - [المحاكي](https://aliibrahim996.github.io/stepgraph/ar/app.html)
 - [تعلّم](https://aliibrahim996.github.io/stepgraph/ar/learn/)

@@ -236,7 +236,7 @@
   // here they only get a staggered fade-in.
 
   function fillAlgorithms() {
-    document.querySelectorAll('#algoGrid .algoCard').forEach((card, i) => {
+    document.querySelectorAll('#algoTracks .algoCard').forEach((card, i) => {
       card.classList.add('reveal');
       card.style.setProperty('--d', `${(i % 5) * 70}ms`);
     });

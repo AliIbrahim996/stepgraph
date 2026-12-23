@@ -262,6 +262,21 @@ button.big { padding: 10px 14px; font-size: 15px; }
   color: var(--faint);
 }
 .algoGroup:first-child { margin-top: 0; }
+.algoTrack > summary {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 8px 10px; border-radius: 8px; background: var(--surface-2);
+  font-weight: 700; font-size: 14px; cursor: pointer; list-style: none;
+}
+.algoTrack > summary::-webkit-details-marker { display: none; }
+.algoTrack > summary::after { content: '+'; font: 700 16px var(--font-mono); color: var(--muted); }
+.algoTrack[open] > summary::after { content: '−'; }
+.algoTrack > summary:hover { background: var(--surface-3); }
+.algoTrack > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.algoTrack[open] { padding-bottom: 8px; }
+.algoTrack[open] > summary { margin-bottom: 6px; }
+.algoTrack .algoItem { width: 100%; }
+.trackCount { margin-inline-start: 8px; margin-inline-end: auto; font: 600 12px var(--font-mono); color: var(--muted); }
+.tools[hidden] { display: none; }
 .algoItem {
   display: flex;
   align-items: center;

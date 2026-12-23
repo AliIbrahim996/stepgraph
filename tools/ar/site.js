@@ -26,22 +26,27 @@ const ui = {
   demosIntro: 'عروض تفاعلية في Stepgraph:', faq: 'أسئلة شائعة', related: 'خوارزميات ذات صلة',
   learnTitle: 'تعلّم الخوارزميات بصريًا: BFS وDFS وديكسترا وA* والتدفق الأعظمي وتجزئة كلمات المرور وغيرها',
   learnDescription: n => `${n} خوارزمية مشروحة بعروض مرئية خطوةً بخطوة، مع الشيفرة الزائفة والتعقيد والتطبيقات الواقعية والأسئلة الشائعة: BFS وDFS واكتشاف الدورات وديكسترا وA* والبحث الجشع والتدفق الأعظمي والمسارات المنفصلة والملكات الثماني والبائع المتجول وشيفرتا قيصر وفيجنير وAES وRSA وتبادل ديفي-هيلمان والتوقيعات الرقمية وتجزئة كلمات المرور وأشجار ميركل والتجميع بـK-means والبيرسبترون وMinimax وشبكة عصبية صغيرة وQ-learning وأشجار القرار.`,
-  learnHeading: 'خوارزميات البيان، <span class="mark">مشروحة</span> ومرئية.',
+  learnHeading: 'الخوارزميات، <span class="mark">مشروحة</span> ومرئية.',
   learnLead: 'تجيب كل صفحة عمّا تفعله الخوارزمية، ومتى تستخدمها، وكيف تعمل خطوةً بخطوة، مع الشيفرة الزائفة التي يشغّلها المحاكي وتعقيدها وتطبيقاتها الواقعية والأسئلة الشائعة عنها.',
+  tracks: {
+    graphs: ['البيان', 'البحث وأقصر المسارات والتدفق والألغاز.'],
+    security: ['الأمن', 'الشيفرات والمفاتيح والتجزئة والتوقيعات.'],
+    ai: ['الذكاء الاصطناعي', 'التخطيط المسبق وإيجاد المجموعات والتعلّم من الأمثلة.'],
+  },
   runIt: 'شغّلها ←', howItWorks: 'كيف تعمل',
-  landingTitle: 'Stepgraph: شاهد خوارزميات البيان تفكّر، خطوةً بخطوة',
-  simulatorTitle: 'محاكي Stepgraph: خوارزميات البيان خطوةً بخطوة',
-  simulatorDescription: 'ارسم بيانًا أو سيناريو من الواقع، وشغّل BFS وDFS وديكسترا وA* والتدفق الأعظمي والملكات الثماني والبائع المتجول والشيفرات الكلاسيكية خطوةً بخطوة، مع الشيفرة الزائفة والشرح.',
+  landingTitle: 'Stepgraph: شاهد الخوارزميات تفكّر، خطوةً بخطوة',
+  simulatorTitle: 'محاكي Stepgraph: خوارزميات البيان والأمن والذكاء الاصطناعي خطوةً بخطوة',
+  simulatorDescription: 'ارسم بيانًا أو سيناريو من الواقع، وشغّل BFS وDFS وديكسترا وA* والتدفق الأعظمي والملكات الثماني والبائع المتجول وAES وRSA وK-means وشبكة عصبية صغيرة خطوةً بخطوة، مع الشيفرة الزائفة والشرح.',
   ogAlt: 'Stepgraph: شاهد خوارزميات البيان تفكّر، خطوةً بخطوة',
   learningType: 'عرض مرئي تفاعلي وشرح', level: 'من المبتدئ إلى المتوسط',
   appOs: 'أي نظام (متصفح ويب)', appNeeds: 'يتطلب JavaScript وWebAssembly',
 };
 
 const site = {
-  description: 'شاهد خوارزميات البيان والشيفرات وتجزئة كلمات المرور وهي تفكّر، خطوةً بخطوة. ارسم بيانًا أو مدينة كاملة، وشغّل خوارزميات البحث والتدفق الأعظمي والبائع المتجول والشيفرات الكلاسيكية ولوحة المرة الواحدة بعملية XOR وتجزئة SHA-256 وتجزئة كلمات المرور، وتابع كل قرار مع سطر الشيفرة الزائفة الخاص به. مجاني، في المتصفح، ويعمل بلغة C++ مترجمة إلى WebAssembly.',
+  description: 'شاهد خوارزميات البيان والأمن والذكاء الاصطناعي وهي تفكّر، خطوةً بخطوة. ارسم بيانًا أو مدينة كاملة، وشغّل خوارزميات البحث والتدفق الأعظمي والبائع المتجول والشيفرات الكلاسيكية وAES وRSA وتجزئة SHA-256 وK-means وشبكة عصبية صغيرة، وتابع كل قرار مع سطر الشيفرة الزائفة الخاص به. مجاني، في المتصفح، ويعمل بلغة C++ مترجمة إلى WebAssembly.',
   faq: [
-    ['ما هو Stepgraph؟', 'Stepgraph أداة مجانية تعمل في المتصفح لعرض خوارزميات البيان بصريًا. ترسم بيانًا، أو سيناريو من مجسّمات ثلاثية الأبعاد مثل البيوت والطرق والمستودعات، وتختار خوارزمية، ثم تتابع كل قرار تتخذه خطوةً بخطوة، مع سطر الشيفرة الزائفة والطابور أو المكدس وشرح بلغة بسيطة.'],
-    ['ما الخوارزميات التي يغطيها Stepgraph؟', 'سبع وعشرون خوارزمية: البحث بالعرض أولًا، والبحث بالعمق أولًا، واكتشاف الدورات، وخوارزمية ديكسترا، وبحث A*، والبحث الجشع الأفضل أولًا، والتدفق الأعظمي، والمسارات المنفصلة الرؤوس، ولغز الملكات بالتراجع، ومسألة البائع المتجول، وشيفرتا قيصر وفيجنير، وعملية XOR مع لوحة المرة الواحدة، وتشفير AES، وتشفير RSA، وتبادل المفاتيح بطريقة ديفي-هيلمان، والتوقيعات الرقمية، وتجزئة SHA-256، ومصادقة الرسائل بـHMAC، وتجزئة كلمات المرور، وأشجار ميركل، والتجميع بـK-means، والبيرسبترون، وMinimax، وشبكة عصبية صغيرة، وQ-learning، وأشجار القرار. والمزيد من خوارزميات الأمن والذكاء الاصطناعي في الطريق.'],
+    ['ما هو Stepgraph؟', 'Stepgraph أداة مجانية تعمل في المتصفح لعرض الخوارزميات بصريًا: البيان والأمن والذكاء الاصطناعي. ترسم بيانًا، أو سيناريو من مجسّمات ثلاثية الأبعاد مثل البيوت والطرق والمستودعات، أو تكتب رسالة، أو تختار بيانات، ثم تتابع كل قرار تتخذه خطوةً بخطوة، مع سطر الشيفرة الزائفة والطابور أو المكدس وشرح بلغة بسيطة.'],
+    ['ما الخوارزميات التي يغطيها Stepgraph؟', 'سبع وعشرون خوارزمية: البحث بالعرض أولًا، والبحث بالعمق أولًا، واكتشاف الدورات، وخوارزمية ديكسترا، وبحث A*، والبحث الجشع الأفضل أولًا، والتدفق الأعظمي، والمسارات المنفصلة الرؤوس، ولغز الملكات بالتراجع، ومسألة البائع المتجول، وشيفرتا قيصر وفيجنير، وعملية XOR مع لوحة المرة الواحدة، وتشفير AES، وتشفير RSA، وتبادل المفاتيح بطريقة ديفي-هيلمان، والتوقيعات الرقمية، وتجزئة SHA-256، ومصادقة الرسائل بـHMAC، وتجزئة كلمات المرور، وأشجار ميركل، والتجميع بـK-means، والبيرسبترون، وMinimax، وشبكة عصبية صغيرة، وQ-learning، وأشجار القرار.'],
     ['هل Stepgraph مجاني، وهل أحتاج إلى تثبيت أي شيء؟', 'إنه مجاني ويعمل بالكامل في متصفحك. الخوارزميات مكتوبة بلغة C++ ومترجمة إلى WebAssembly، فلا تثبّت شيئًا ولا يقوم أي خادم بالعمل.'],
     ['هل أستطيع بناء سيناريو واقعي خاص بي؟', 'نعم. اسحب المجسّمات من شريط «المجسّمات» إلى اللوحة، وصِلها بطرق أو أنابيب أو ممرات، ثم شغّل عليها أي خوارزمية بيان. يُحفظ السيناريو في المتصفح، ويمكنك تنزيله أو مشاركته كرابط.'],
     ['من يصنع Stepgraph؟', 'يصنعه Tech with Ali ‏(@techWithAli)، وهي قناة تشرح تصميم الأنظمة والخوارزميات والذكاء الاصطناعي بأمثلة من الحياة الواقعية.'],
@@ -62,17 +67,17 @@ const shell = [
 
 const pages = {
   'index.html': [
-    ['<title>Stepgraph: watch graph algorithms think, step by step</title>', '<title>Stepgraph: شاهد خوارزميات البيان تفكّر، خطوةً بخطوة</title>'],
-    ['<meta name="description" content="Stepgraph turns graph algorithms into something you can watch. Draw a graph or a whole city, pick BFS, Dijkstra, A*, max flow and more, and step through every decision with the line of pseudocode behind it.">',
-      '<meta name="description" content="يحوّل Stepgraph خوارزميات البيان إلى شيء تشاهده بعينك. ارسم بيانًا أو مدينة كاملة، واختر BFS أو ديكسترا أو A* أو التدفق الأعظمي وغيرها، وتابع كل قرار مع سطر الشيفرة الزائفة الذي يقف وراءه.">'],
+    ['<title>Stepgraph: watch algorithms think, step by step</title>', '<title>Stepgraph: شاهد الخوارزميات تفكّر، خطوةً بخطوة</title>'],
+    ['<meta name="description" content="Watch graph, security and AI algorithms think, step by step: BFS, Dijkstra, A*, max flow, AES, RSA, SHA-256, k-means, neural networks and more, each with its pseudocode and a real-world demo.">',
+      '<meta name="description" content="شاهد خوارزميات البيان والأمن والذكاء الاصطناعي تفكّر خطوةً بخطوة: BFS وديكسترا وA* والتدفق الأعظمي وAES وRSA وSHA-256 وK-means والشبكات العصبية وغيرها، مع الشيفرة الزائفة وعرض من الواقع لكل منها.">'],
     ['<a class="langSwitch" href="ar/" hreflang="ar" lang="ar" title="اقرأ هذه الصفحة بالعربية" translate="no">العربية</a>',
       '<a class="langSwitch" href="../" hreflang="en" lang="en" title="Read this page in English" translate="no">English</a>'],
     ['aria-current="page">Home</a>', 'aria-current="page">الرئيسية</a>'],
     ...shell,
     ['<p class="eyebrow reveal">Tech with Ali · Stepgraph</p>', '<p class="eyebrow reveal"><span translate="no">Tech with Ali</span> · <span translate="no">Stepgraph</span></p>'],
     ['<h1 class="reveal">Watch algorithms <span class="mark">think</span>, one step at a time.</h1>', '<h1 class="reveal">شاهد الخوارزميات <span class="mark">تفكّر</span>، خطوةً بخطوة.</h1>'],
-    ['<p class="lead reveal">Stepgraph turns graph algorithms into something you can see. Draw a graph, or a whole town, pick BFS, Dijkstra, A*, max flow and more, and step through every decision with the line of pseudocode that made it.</p>',
-      '<p class="lead reveal">يحوّل Stepgraph خوارزميات البيان إلى شيء تراه بعينك. ارسم بيانًا، أو بلدة كاملة، واختر BFS أو ديكسترا أو A* أو التدفق الأعظمي وغيرها، وتابع كل قرار مع سطر الشيفرة الزائفة الذي صنعه.</p>'],
+    ['<p class="lead reveal">Stepgraph turns algorithms into something you can see: searches on a map you draw, ciphers and signatures, and machines that learn. Pick one and step through every decision, with the line of pseudocode that made it.</p>',
+      '<p class="lead reveal">يحوّل Stepgraph الخوارزميات إلى شيء تستطيع رؤيته: البحث على خريطة ترسمها، والشيفرات والتوقيعات، والآلات التي تتعلم. اختر واحدة وتابع كل قرار خطوةً بخطوة، مع سطر الشيفرة الزائفة الذي اتخذه.</p>'],
     ['>Open the simulator →</a>', '>افتح المحاكي ←</a>'],
     ['>See real-world uses</a>', '>شاهد التطبيقات الواقعية</a>'],
     ['aria-label="In numbers"', 'aria-label="بالأرقام"'],
@@ -123,7 +128,7 @@ const pages = {
   ],
 
   'app.html': [
-    ['<title>Stepgraph: graph algorithms, step by step</title>', '<title>Stepgraph: خوارزميات البيان خطوةً بخطوة</title>'],
+    ['<title>Stepgraph: algorithms, step by step</title>', '<title>Stepgraph: الخوارزميات خطوةً بخطوة</title>'],
     ['<meta name="description" content="Draw a graph and watch BFS, DFS, cycle detection, Dijkstra, A*, greedy search, max-flow, vertex-disjoint paths, N-queens and the travelling salesman run step by step, with real-world demos. The algorithms are C++ compiled to WebAssembly.">',
       '<meta name="description" content="ارسم بيانًا وشاهد BFS وDFS واكتشاف الدورات وديكسترا وA* والبحث الجشع والتدفق الأعظمي والمسارات المنفصلة الرؤوس والملكات الثماني والبائع المتجول تعمل خطوةً بخطوة، مع عروض من الواقع. الخوارزميات مكتوبة بـC++ ومترجمة إلى WebAssembly.">'],
     ['<a class="langSwitch" href="ar/app.html" hreflang="ar" lang="ar" title="اقرأ هذه الصفحة بالعربية" translate="no">العربية</a>',

@@ -102,6 +102,7 @@
     'key': 'المفتاح',
     'match': 'تطابق',
     'Rounds': 'الجولات',
+    'Graphs': 'البيان',
     'new example': 'المثال الجديد',
     'Go back to editing to change the table.': 'عد إلى التحرير لتغيير الجدول.',
     'Click a cell to change its value. Then press “Run simulation”.': 'انقر خلية لتغيير قيمتها. ثم اضغط «شغّل المحاكاة».',

@@ -47,6 +47,9 @@ here, now as one of twenty-seven simulations.
 
 ## Algorithms
 
+The menu, the home page and the Learn pages group them into three tracks: **Graphs**, **Security** and
+**AI**. The track comes from the catalogue category (see `trackOf` in `core/src/Registry.cpp`).
+
 | Algorithm | What the simulation shows |
 | --- | --- |
 | Breadth-first search | the queue, distance layers, the BFS tree, the fewest-edges path |
