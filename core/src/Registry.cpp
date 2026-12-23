@@ -95,6 +95,10 @@ namespace stepgraph
 			{ "separable", "Two separable groups" }, { "xor", "Crosswise corners (no line works)" }, { "custom", "Your own points" } }, { "perceptron" } };
 		const Option learningRateOption{ "rate", "Learning rate", {
 			{ "good", "0.05 (just right)" }, { "small", "0.005 (too small)" }, { "large", "0.14 (too large)" } }, { "descent" } };
+		const Option minimaxModeOption{ "mode", "Method", { { "minimax", "Minimax (look at everything)" }, { "alphabeta", "Alpha-beta (skip what cannot matter)" } } };
+		const Option minimaxDataOption{ "data", "Position", {
+			{ "win", "Only one move wins" }, { "draw", "A draw at best" }, { "lost", "Already lost" }, { "custom", "Your own position" } } };
+		const Option minimaxTurnOption{ "turn", "To move", { { "X", "X" }, { "O", "O" } }, {}, "data", "custom" };
 		const Option shaRoundsOption{ "rounds", "Round detail", {
 			{ "grouped", "Group rounds 4–63 in eights" }, { "every", "Show every round" } } };
 		Option xorCribOffsetOption()
@@ -315,7 +319,13 @@ namespace stepgraph
 					"time it gets one wrong. Gradient descent finds the bottom of a loss curve with small steps downhill, and shows why the size of the steps matters.",
 					"O(n) per pass over n points", Need::No, Need::No, false, "",
 					{ perceptronModeOption, perceptronDataOption, learningRateOption }, &runPerceptron },
-					{ shownInModes(shownForOption({ "points", "Points (x y +, x y -, ...)", "1 2 +, 3 1 +, 2 3 +, -2 1 -, -1 -2 -, 0 -3 -", 200, {} }, "data", "custom"), { "perceptron" }) }, "plot") };
+					{ shownInModes(shownForOption({ "points", "Points (x y +, x y -, ...)", "1 2 +, 3 1 +, 2 3 +, -2 1 -, -1 -2 -, 0 -3 -", 200, {} }, "data", "custom"), { "perceptron" }) }, "plot"),
+				numberAlgorithm({ "minimax", "Minimax and alpha-beta", "AI",
+					"How a program plays tic-tac-toe or chess. It tries every move, assumes the other side answers as well as possible, and carries the "
+					"scores back up the tree. Alpha-beta pruning finds the same move but skips branches that cannot change the decision.",
+					"O(b^d) positions for b moves and depth d; about O(b^(d/2)) with good pruning", Need::No, Need::No, false, "",
+					{ minimaxModeOption, minimaxDataOption, minimaxTurnOption }, &runMinimax },
+					{ shownForOption({ "board", "Board, row by row (X, O and . for free)", "XO. .X. O.O", 24, {} }, "data", "custom") }, "tree") };
 		}
 
 		const char* needName(Need need)
@@ -498,6 +508,8 @@ namespace stepgraph
 			else if (keyword == "init") ok = static_cast<bool>(fields >> request.init);
 			else if (keyword == "points") std::getline(fields, request.points);
 			else if (keyword == "rate") ok = static_cast<bool>(fields >> request.rate);
+			else if (keyword == "board") std::getline(fields, request.board);
+			else if (keyword == "turn") ok = static_cast<bool>(fields >> request.turn);
 			else if (keyword == "exponent") ok = static_cast<bool>(fields >> request.exponent);
 			else if (keyword == "pad") ok = static_cast<bool>(fields >> request.pad);
 			else if (keyword == "seed") ok = static_cast<bool>(fields >> request.seed);
@@ -594,6 +606,11 @@ namespace stepgraph
 			if (info->id == "perceptron")
 			{
 				const std::string problem = perceptronProblem(request);
+				if (!problem.empty()) return problem;
+			}
+			if (info->id == "minimax")
+			{
+				const std::string problem = minimaxProblem(request);
 				if (!problem.empty()) return problem;
 			}
 			if (info->id == "hmac")

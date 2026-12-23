@@ -628,7 +628,7 @@
         target: -1,
       };
     }
-    if (!state.trace && state.algo.layout === 'tree') return treePreview();
+    if (!state.trace && state.algo.layout === 'tree') return (state.algo.id !== 'merkle' && corePreview()) || treePreview();
     if (!state.trace && state.algo.layout === 'plot') return corePreview() || plotPreview();
     if (!state.trace && state.algo.layout === 'grids') {
       // The key and the block as bytes, as soon as they are 16 bytes long.
@@ -1668,6 +1668,7 @@
 
   const TREE_TAGS = {
     merkle: { path: t('proof'), cycle: t('changed'), current: t('working') },
+    minimax: { cutside: t('skipped') },
   };
 
   // What to show before a run.
@@ -1678,8 +1679,33 @@
       const items = String(state.options.message || '').split(',').slice(0, 8).map(item => item.trim());
       items.forEach((item, i) => nodes.push(box(`Item ${i + 1}`, 10 + 880 / items.length * (i + 0.5), 476, item)));
     }
+    if (state.algo.id === 'minimax') {
+      typedBoard().forEach((mark, i) => nodes.push(box('#' + (i + 1), 34 + (i % 3) * 42, 32 + Math.floor(i / 3) * 42, mark === '.' ? '' : mark)));
+    }
     return { key: `tree-preview-${state.algo.id}-${nodes.length}`, editable: false, layout: 'tree', nodes, edges: [], source: -1, target: -1 };
   }
+
+  // The nine squares of the tic-tac-toe board as typed; anything unreadable is a free square.
+  function typedBoard() {
+    const marks = [...String(state.options.board || '').replace(/[ /]/g, '').toUpperCase()].map(c => (c === '0' ? 'O' : 'XO'.includes(c) ? c : '.'));
+    return Array.from({ length: 9 }, (_, i) => marks[i] || '.');
+  }
+
+  // Clicking a square of the board before a run changes it: free, X, O, and free again.
+  svg.addEventListener('click', event => {
+    const square = event.target.closest && event.target.closest('[data-square]');
+    if (state.trace || !square || !state.algo || state.algo.id !== 'minimax' || EMBED) return;
+    const marks = scene.picture.nodes.filter(n => n.label.startsWith('#')).map(n => n.sub || '.');
+    const at = Number(square.dataset.square) - 1;
+    marks[at] = { '.': 'X', X: 'O', O: '.' }[marks[at]];
+    const count = mark => marks.filter(m => m === mark).length;
+    state.options.data = 'custom';
+    state.options.board = [0, 3, 6].map(r => marks.slice(r, r + 3).join('')).join(' ');
+    // Whoever has fewer marks moves next; with equal marks the choice stays.
+    if (count('X') !== count('O')) state.options.turn = count('X') < count('O') ? 'X' : 'O';
+    showError('');
+    renderAll();
+  });
 
   function buildTree(picture) {
     svg.textContent = '';
@@ -1688,17 +1714,27 @@
     scene.layers = { tree: layer };
     // Boxes are as wide as the closest neighbour on their row allows, and as high as the rows allow.
     const rows = new Map();
-    for (const n of picture.nodes) rows.set(n.y, [...(rows.get(n.y) || []), n.x]);
+    // Names that start with # are squares of a small board beside the tree.
+    const onBoard = n => n.label.startsWith('#');
+    for (const n of picture.nodes) if (!onBoard(n)) rows.set(n.y, [...(rows.get(n.y) || []), n.x]);
     const closest = list => list.sort((a, b) => a - b).reduce((least, v, i) => (i ? Math.min(least, v - list[i - 1]) : least), Infinity);
     const height = Math.min(58, closest([...rows.keys()]) * 0.62);
     const widths = new Map([...rows].map(([y, xs]) => [y, Math.min(170, closest(xs) - 8)]));
     scene.squares = picture.nodes.map(node => {
+      if (onBoard(node)) {
+        const g = svgEl('g', { 'data-square': node.label.slice(1), class: 'cell' }, boxes);
+        const title = svgEl('title', {}, g);
+        svgEl('rect', { x: node.x - 20, y: node.y - 20, width: 40, height: 40, rx: 5 }, g);
+        svgEl('text', { class: 'squareNumber', x: node.x - 16, y: node.y - 12 }, g).textContent = node.label.slice(1);
+        const piece = svgEl('g', { class: 'piece' }, g);
+        return { g, title, piece, text: svgEl('text', { x: node.x, y: node.y + 2 }, piece), tag: null, room: 36, most: 26, x: node.x, top: node.y - 20, bottom: node.y + 20 };
+      }
       const width = widths.get(node.y), x = node.x - width / 2, y = node.y - height / 2;
       const g = svgEl('g', {}, boxes);
       const title = svgEl('title', {}, g);
       svgEl('rect', { x, y, width, height, rx: Math.min(8, height / 5) }, g);
       const roomy = height >= 40;
-      if (roomy) svgEl('text', { class: 'cellName', x: x + 7, y: y + 13 }, g).textContent = node.label;
+      if (roomy) svgEl('text', { class: 'cellName', x: x + Math.min(7, width / 6), y: y + 13 }, g).textContent = node.label;
       const tag = svgEl('text', { class: 'cellTag', x: x + width - 7, y: y + 13 }, g);
       const piece = svgEl('g', { class: 'piece' }, g);
       const text = svgEl('text', { x: node.x, y: roomy ? y + height * 0.66 : node.y + 1 }, piece);
@@ -2007,7 +2043,8 @@
       button.disabled = tracing || !algo.usesGraph;
     }
     $('edit').hidden = !tracing;
-    $('hint').textContent = algo.id === 'perceptron' ? (tracing ? t('Go back to editing to change the options.') : t('Pick a mode and the options, then press “Run simulation”.'))
+    $('hint').textContent = algo.id === 'minimax' ? (tracing ? t('Go back to editing to change the position.') : t('Click the squares of the board to set up a position with at most 4 free squares. Then press “Run simulation”.'))
+      : algo.id === 'perceptron' ? (tracing ? t('Go back to editing to change the options.') : t('Pick a mode and the options, then press “Run simulation”.'))
       : algo.id === 'kmeans' ? (tracing ? t('Go back to editing to change the points.') : t('Click the plot to add a point, or click a point to remove it. Then press “Run simulation”.'))
       : algo.id === 'merkle' ? (tracing ? t('Go back to editing to change the items.') : t('Type the items, pick one and press “Run simulation”.'))
       : algo.layout === 'grids' ? (tracing ? t('Go back to editing to change the message.') : t('Type a block and a key of 16 letters each, pick the options and press “Run simulation”.'))

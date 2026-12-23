@@ -82,6 +82,9 @@ namespace stepgraph
 		std::string init{ "random" };
 		//! Gradient descent: the learning rate, "small", "good" or "large".
 		std::string rate;
+		//! Minimax: a tic-tac-toe board typed row by row (X, O and . for a free square), and whose turn it is.
+		std::string board;
+		std::string turn{ "X" };
 	};
 
 	//! Whether an algorithm needs a source or target vertex.
@@ -318,6 +321,12 @@ namespace stepgraph
 	void runAes(const Request& request, Tracer& tracer);
 	//! @returns "" when the AES inputs can be run, otherwise a message for the user.
 	std::string aesProblem(const Request& request);
+	//! Minimax (mode "minimax") or alpha-beta (mode "alphabeta") on a tic-tac-toe position with at
+	//! most 4 free squares: data "win", "draw", "lost" or "custom" (`board` and `turn`). Results:
+	//! "move" (1 to 9), "value", "player", "positions", "visited", "minimaxVisited", "alphaBetaVisited".
+	void runMinimax(const Request& request, Tracer& tracer);
+	//! @returns "" when the position can be searched, otherwise a message for the user.
+	std::string minimaxProblem(const Request& request);
 	//! The perceptron on labelled points (mode "perceptron"; data "separable", "xor" or "custom"
 	//! with points "x y +, x y -"), or gradient descent on a loss curve (mode "descent"; `rate`).
 	//! Results: "separated", "updates", "passes", "w1", "w2", "b"; or "w", "best", "loss", "steps", "outcome".

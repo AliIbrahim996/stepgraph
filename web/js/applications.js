@@ -130,6 +130,7 @@
     rsa: withOptions,
     'diffie-hellman': withOptions,
     aes: withOptions,
+    minimax: withOptions,
     perceptron: withOptions,
     kmeans: withOptions,
     merkle: withOptions,
@@ -1366,6 +1367,35 @@
               ? t('<p><b>The machine has learned the rule.</b> It needed {updates} and now sorts every example correctly.</p>', { updates: tn(Number(o.updates), '{n} correction', '{n} corrections') })
                 + t('<p>For a new mango it only has to look at which side of the line it falls. Whether it is right depends on how good the examples were.</p>')
               : t('<p><b>The machine has not found a rule.</b> After {passes} it still makes mistakes, so either the examples contradict each other or a straight line is too simple.</p>', { passes: tn(Number(o.passes), '{n} pass', '{n} passes') });
+          },
+        },
+      ],
+    },
+
+    minimax: {
+      intro: t('Minimax lets a program plan ahead against someone who wants the opposite. It assumes the other side always answers as well as possible, and picks the move whose worst case is best.'),
+      uses: [
+        {
+          id: 'phonegame',
+          field: t('Video games'),
+          title: t('The phone game that never loses'),
+          summary: t('You play tic-tac-toe against your phone. How does it find the one move that saves the game?'),
+          mapping: [
+            [t('Position'), t('the board as it is now')],
+            [t('Branch'), t('one possible move')],
+            [t('Score'), t('+1 when the phone wins, 0 for a draw, −1 when you win')],
+            [t('Result'), t('the move with the best worst case')],
+          ],
+          story: t('The phone plays X. You (O) already have two in a row and threaten to win. The phone looks at every way the game can end, and skips the branches that cannot change its mind.'),
+          key: [['X', t('the phone')], ['O', t('you')], [t('Dashed boxes'), t('skipped, because they cannot matter')]],
+          tryThis: t('Change the method to plain minimax and run again: the same move, but with almost three times as much work.'),
+          options: { mode: 'alphabeta', data: 'win' },
+          explain(o) {
+            const square = Number(o.move);
+            const outcome = Number(o.value) * (o.player === 'X' ? 1 : -1);
+            return t('<p>{player} should take <b>square {square}</b>.</p>', { player: o.player, square })
+              + (outcome > 0 ? t('<p>That wins, whatever the other side answers.</p>') : outcome < 0 ? t('<p>Even the best move loses if the other side plays well, but it still hopes for a mistake.</p>') : t('<p>That holds a draw, which is the best possible here.</p>'))
+              + t('<p>Alpha-beta looked at {few} positions and plain minimax at {all}. In chess the same trick lets a program look roughly twice as many moves ahead.</p>', { few: o.alphaBetaVisited, all: o.minimaxVisited });
           },
         },
       ],

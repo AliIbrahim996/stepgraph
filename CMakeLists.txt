@@ -33,7 +33,8 @@ add_library(stepgraph_core STATIC
   core/src/algorithms/Aes.cpp
   core/src/algorithms/MerkleTree.cpp
   core/src/algorithms/KMeans.cpp
-  core/src/algorithms/Perceptron.cpp)
+  core/src/algorithms/Perceptron.cpp
+  core/src/algorithms/Minimax.cpp)
 target_include_directories(stepgraph_core PUBLIC core/include)
 if(MSVC)
   target_compile_options(stepgraph_core PRIVATE /W4 /utf-8)

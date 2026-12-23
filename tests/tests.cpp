@@ -1062,6 +1062,78 @@ namespace
 		problem("perceptron", "1 1 +,1 1 +,1 1 +,1 1 +,1 1 +,1 1 +,1 1 +,1 1 +,1 1 +,1 1 +,1 1 +,1 1 +,1 1 -", "", "at most 12");
 	}
 
+	void testMinimax()
+	{
+		Request request;
+		request.algorithm = "minimax";
+		const auto runOnce = [&](const std::string& mode, const std::string& board, const std::string& turn)
+		{
+			request.mode = mode;
+			request.data = board.size() > 5 ? "custom" : board;
+			request.board = board;
+			request.turn = turn;
+			expect("minimax request validates (" + board + ")", validate(request), "");
+			Tracer tracer;
+			runMinimax(request, tracer);
+			return tracer;
+		};
+		const Tracer win = runOnce("minimax", "win", "X");
+		expect("minimax finds the only winning move", win.result("move") + " " + win.result("value"), "5 1");
+		expect("minimax looks at every position", win.result("visited"), win.result("positions"));
+		expect("forced draw scores 0", runOnce("minimax", "draw", "X").result("value"), "0");
+		expect("lost position scores -1", runOnce("minimax", "lost", "X").result("value"), "-1");
+		// An immediate win is taken, for X and for O.
+		expect("X takes the win", runOnce("minimax", "XX. OO. .O.", "X").result("move"), "3");
+		expect("O takes the win", runOnce("minimax", "XX. OO. X..", "O").result("move") + " " + runOnce("minimax", "XX. OO. X..", "O").result("value"), "6 -1");
+
+		// Every position with 1 to 4 free squares: alpha-beta agrees with minimax and never looks at more.
+		int positions = 0, differ = 0, more = 0, fewer = 0, longest = 0;
+		for (int code = 0; code < 19683; code++)
+		{
+			std::string board;
+			for (int i = 0, rest = code; i < 9; i++, rest /= 3) board += ".XO"[rest % 3];
+			if (code % 7) continue; // a sample keeps the test quick
+			for (const char* turn : { "X", "O" })
+			{
+				request.data = "custom";
+				request.board = board;
+				request.turn = turn;
+				request.mode = "minimax";
+				if (!validate(request).empty()) continue;
+				positions++;
+				Tracer plain, pruned;
+				runMinimax(request, plain);
+				request.mode = "alphabeta";
+				runMinimax(request, pruned);
+				if (plain.result("move") != pruned.result("move") || plain.result("value") != pruned.result("value")) differ++;
+				if (std::stoi(pruned.result("visited")) > std::stoi(plain.result("visited"))) more++;
+				if (std::stoi(pruned.result("visited")) < std::stoi(plain.result("visited"))) fewer++;
+				longest = std::max(longest, static_cast<int>(plain.stepCount()));
+			}
+		}
+		expect("alpha-beta and minimax agree", positions > 200 && differ == 0 && more == 0 && fewer > positions / 2 ? "yes"
+			: std::to_string(positions) + " " + std::to_string(differ) + " " + std::to_string(more) + " " + std::to_string(fewer), "yes");
+		expect("minimax runs stay short", longest <= 130 ? "yes" : std::to_string(longest), "yes");
+		const Tracer pruned = runOnce("alphabeta", "win", "X");
+		expect("alpha-beta saves work on the default position", std::stoi(pruned.result("visited")) < std::stoi(win.result("visited")) ? "yes" : "no", "yes");
+
+		const auto problem = [&](const std::string& board, const std::string& turn, const std::string& part)
+		{
+			Request r;
+			r.algorithm = "minimax";
+			r.mode = "minimax"; r.data = "custom"; r.board = board; r.turn = turn;
+			const std::string found = validate(r);
+			expect("minimax error: " + part, found.find(part) == std::string::npos ? found : part, part);
+		};
+		problem("", "X", "nine squares");
+		problem("XO. .X. O.Z", "X", "nine squares");
+		problem("XXX OO. ...", "O", "already won");
+		problem("XOX XOO OXX", "O", "The board is full");
+		problem("XO. .X. O..", "X", "5 free");
+		problem("XXX XX. O..", "X", "as many marks");
+		problem("XO. .X. O.O", "Z", "whose turn");
+	}
+
 	void testHmac()
 	{
 		Request request;
@@ -1270,7 +1342,7 @@ namespace
 			const std::string extra = algorithm == "maxflow" || algorithm == "vdp" ? "strategy dfs\n" : "";
 			expect("200-vertex chain (" + algorithm + ")", isError(runFromText("algorithm " + algorithm + "\n" + extra + chain)), "ok");
 		}
-		expect("catalog size", std::to_string(catalog().size()), "23");
+		expect("catalog size", std::to_string(catalog().size()), "24");
 		Request emptyHash;
 		emptyHash.algorithm = "sha256";
 		emptyHash.mode = "hash";
@@ -1331,6 +1403,7 @@ int main()
 	testDiffieHellman();
 	testSignatures();
 	testAes();
+	testMinimax();
 	testPerceptron();
 	testKMeans();
 	testMerkleTree();

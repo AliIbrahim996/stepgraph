@@ -770,5 +770,28 @@
     '<p><b>The machine has learned the rule.</b> It needed {updates} and now sorts every example correctly.</p>': '<p><b>تعلّمت الآلة القاعدة.</b> احتاجت إلى {updates}، وهي الآن تفرز كل الأمثلة على نحو صحيح.</p>',
     '<p>For a new mango it only has to look at which side of the line it falls. Whether it is right depends on how good the examples were.</p>': '<p>ومع حبة جديدة يكفيها أن تنظر في أي جهة من الخط تقع. أما صحة جوابها فتعتمد على جودة الأمثلة.</p>',
     '<p><b>The machine has not found a rule.</b> After {passes} it still makes mistakes, so either the examples contradict each other or a straight line is too simple.</p>': '<p><b>لم تجد الآلة قاعدة.</b> بعد {passes} ما زالت تخطئ، فإما أن الأمثلة يناقض بعضها بعضًا، وإما أن الخط المستقيم أبسط من اللازم.</p>',
+
+    // ---- Minimax
+    'Minimax lets a program plan ahead against someone who wants the opposite. It assumes the other side always answers as well as possible, and picks the move whose worst case is best.': 'تتيح خوارزمية Minimax لبرنامج أن يخطط مسبقًا ضد من يريد العكس. تفترض أن الطرف الآخر يجيب دائمًا بأفضل ما يمكن، وتختار النقلة التي تكون أسوأ نتائجها هي الأفضل.',
+    'The phone game that never loses': 'لعبة الهاتف التي لا تخسر أبدًا',
+    'You play tic-tac-toe against your phone. How does it find the one move that saves the game?': 'تلعب إكس-أو ضد هاتفك. كيف يجد النقلة الوحيدة التي تنقذ اللعبة؟',
+    'Position': 'الوضعية',
+    'the board as it is now': 'اللوحة كما هي الآن',
+    'Branch': 'الفرع',
+    'one possible move': 'نقلة ممكنة واحدة',
+    'Score': 'النتيجة العددية',
+    '+1 when the phone wins, 0 for a draw, −1 when you win': '1 موجب حين يفوز الهاتف، و0 للتعادل، و1 سالب حين تفوز أنت',
+    'the move with the best worst case': 'النقلة التي أسوأ نتائجها هي الأفضل',
+    'The phone plays X. You (O) already have two in a row and threaten to win. The phone looks at every way the game can end, and skips the branches that cannot change its mind.': 'يلعب الهاتف بـX. ولديك أنت (O) علامتان في صف واحد وتهدد بالفوز. ينظر الهاتف في كل الطرق التي قد تنتهي بها اللعبة، ويتخطى الفروع التي لا يمكن أن تغيّر رأيه.',
+    'the phone': 'الهاتف',
+    'you': 'أنت',
+    'Dashed boxes': 'المربعات المتقطعة',
+    'skipped, because they cannot matter': 'تخطّاها لأنها لا تؤثر',
+    'Change the method to plain minimax and run again: the same move, but with almost three times as much work.': 'غيّر الطريقة إلى Minimax العادية وشغّل من جديد: النقلة نفسها، لكن بنحو ثلاثة أضعاف العمل.',
+    '<p>{player} should take <b>square {square}</b>.</p>': '<p>على {player} أن يأخذ <b>المربع {square}</b>.</p>',
+    '<p>That wins, whatever the other side answers.</p>': '<p>هذه النقلة تفوز مهما كان جواب الطرف الآخر.</p>',
+    '<p>Even the best move loses if the other side plays well, but it still hopes for a mistake.</p>': '<p>حتى أفضل نقلة تخسر إذا لعب الطرف الآخر جيدًا، لكن يبقى الأمل في أن يخطئ.</p>',
+    '<p>That holds a draw, which is the best possible here.</p>': '<p>هذه النقلة تحفظ التعادل، وهو أفضل الممكن هنا.</p>',
+    '<p>Alpha-beta looked at {few} positions and plain minimax at {all}. In chess the same trick lets a program look roughly twice as many moves ahead.</p>': '<p>نظرت ألفا-بيتا في {few} وضعية، ونظرت Minimax العادية في {all}. وفي الشطرنج تتيح الحيلة نفسها للبرنامج أن يستبق ضعف عدد النقلات تقريبًا.</p>',
   });
 })();
