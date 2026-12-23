@@ -622,6 +622,38 @@ module.exports = {
     ],
     related: ['queens', 'dfs'],
   },
+  network: {
+    slug: 'neural-network-backpropagation',
+    title: 'A tiny neural network and backpropagation, step by step',
+    short: 'Neural network',
+    meta: 'Follow every number in a tiny neural network: the forward pass, the loss, backpropagation to each weight, and training until it has learned XOR.',
+    answer: 'A neural network passes numbers through layers of simple units. Each unit adds up its inputs times their weights, adds a shift, and squeezes the result between 0 and 1. To train it, you compare the output with the right answer (the loss) and work backwards: backpropagation finds how much each weight contributed to the error, and gradient descent moves every weight a little the other way. Repeated over many examples, the network learns. With a hidden layer it can learn XOR, which a single perceptron cannot.',
+    when: [
+      'Understanding what happens inside a neural network, number by number.',
+      'Checking a backpropagation exercise by hand.',
+      'Seeing why hidden units matter, and why training sometimes gets stuck.',
+    ],
+    steps: [
+      'Start with small random weights.',
+      'Forward: each hidden unit takes the weighted sum of the inputs plus its shift, then the sigmoid. The output unit does the same with the hidden values.',
+      'Compare the output with the right answer: that is the loss.',
+      'Backward: compute the delta of the output, then send it back through the weights to get the delta of each hidden unit.',
+      'The gradient of a weight is the delta of the unit it leads to, times what flows through it.',
+      'Move every weight against its gradient by the learning rate, and repeat with all examples until the answers are right.',
+    ],
+    uses: [
+      'Recognising pictures, speech and handwriting, with far larger networks.',
+      'Language models and translation.',
+      'Recommending films, music and products.',
+      'Predicting demand, weather or faults from measurements.',
+    ],
+    faq: [
+      ['Why does the network need a hidden layer?', 'Without one it can only draw a single straight line between the answers. The two "yes" cases of XOR lie on opposite corners, so no line works. Hidden units create new in-between values in which the answers can be separated.'],
+      ['What does backpropagation actually compute?', 'For every weight, how much the loss would change if that weight changed a little. It uses the chain rule from the output back to the inputs, so all gradients come out of one backward pass instead of testing the weights one by one.'],
+      ['Why does training sometimes fail?', 'It starts at random weights and only walks downhill, so it can stop in a flat or poor place. More hidden units, other starting weights or another learning rate usually help.'],
+    ],
+    related: ['perceptron', 'kmeans'],
+  },
   hmac: {
     slug: 'hmac',
     title: 'HMAC: how a shared key authenticates a message, step by step',

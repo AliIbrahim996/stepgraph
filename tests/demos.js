@@ -17,6 +17,7 @@ const { graphFromSample, requestText, DEFAULT_SCALE } = window.STEPGRAPH_REQUEST
 
 // For each demo: values the outcome must have, and text the explanation must contain.
 const EXPECTED = {
+  network: { stairs: { learned: 'true', right: '4', says: ['has learned how the light works', 'both down: light off', 'only upstairs up: light on', 'both up: light off'] } },
   minimax: { phonegame: { move: '5', value: '1', says: ['square 5', 'That wins', 'looked at 16 positions and plain minimax at 45'] } },
   perceptron: { ripe: { separated: 'true', says: ['has learned the rule'] } },
   kmeans: { customers: { settled: 'true', says: ['Group 1:', 'Group 3:'] } },
@@ -75,6 +76,7 @@ function deleteNode(graph, label, ends) {
 
 // Demos as the user changes them, following a "Try this" or poking at the explanation.
 const VARIANTS = [
+  { algorithm: 'network', use: 'stairs', options: { data: 'and' }, expect: { learned: 'true' }, says: ['both up: light on'], lacks: ['NaN'] },
   { algorithm: 'minimax', use: 'phonegame', options: { mode: 'minimax' }, expect: { move: '5' }, says: ['That wins'] },
   { algorithm: 'minimax', use: 'phonegame', options: { data: 'lost' }, expect: { value: '-1' }, says: ['Even the best move loses'] },
   { algorithm: 'minimax', use: 'phonegame', options: { data: 'draw' }, expect: { value: '0' }, says: ['holds a draw'] },

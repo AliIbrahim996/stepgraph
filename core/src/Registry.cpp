@@ -99,6 +99,10 @@ namespace stepgraph
 		const Option minimaxDataOption{ "data", "Position", {
 			{ "win", "Only one move wins" }, { "draw", "A draw at best" }, { "lost", "Already lost" }, { "custom", "Your own position" } } };
 		const Option minimaxTurnOption{ "turn", "To move", { { "X", "X" }, { "O", "O" } }, {}, "data", "custom" };
+		const Option networkTaskOption{ "data", "Learn", { { "xor", "XOR (needs hidden units)" }, { "and", "AND" }, { "or", "OR" } } };
+		const Option networkSizeOption{ "k", "Hidden units", { { "3", "3" }, { "2", "2" }, { "4", "4" } } };
+		const Option networkRateOption{ "rate", "Learning rate", { { "2", "2" }, { "1", "1" }, { "0.5", "0.5" } } };
+		const Option networkExampleOption{ "item", "Example shown in detail", { { "3", "1, 0" }, { "1", "0, 0" }, { "2", "0, 1" }, { "4", "1, 1" } } };
 		const Option shaRoundsOption{ "rounds", "Round detail", {
 			{ "grouped", "Group rounds 4–63 in eights" }, { "every", "Show every round" } } };
 		Option xorCribOffsetOption()
@@ -325,7 +329,13 @@ namespace stepgraph
 					"scores back up the tree. Alpha-beta pruning finds the same move but skips branches that cannot change the decision.",
 					"O(b^d) positions for b moves and depth d; about O(b^(d/2)) with good pruning", Need::No, Need::No, false, "",
 					{ minimaxModeOption, minimaxDataOption, minimaxTurnOption }, &runMinimax },
-					{ shownForOption({ "board", "Board, row by row (X, O and . for free)", "XO. .X. O.O", 24, {} }, "data", "custom") }, "tree") };
+					{ shownForOption({ "board", "Board, row by row (X, O and . for free)", "XO. .X. O.O", 24, {} }, "data", "custom") }, "tree"),
+				numberAlgorithm({ "network", "Tiny neural network", "AI",
+					"A network with two inputs, a few hidden units and one output learns XOR, which a single perceptron cannot. Watch numbers flow forward, "
+					"the error flow back to every weight (backpropagation), and the loss fall as it trains.",
+					"O(weights) per example, forward and backward", Need::No, Need::No, false, "",
+					{ networkTaskOption, networkSizeOption, networkRateOption, kMeansSeedOption, networkExampleOption }, &runNeuralNetwork },
+					{}, "network") };
 		}
 
 		const char* needName(Need need)
@@ -611,6 +621,11 @@ namespace stepgraph
 			if (info->id == "minimax")
 			{
 				const std::string problem = minimaxProblem(request);
+				if (!problem.empty()) return problem;
+			}
+			if (info->id == "network")
+			{
+				const std::string problem = neuralNetworkProblem(request);
 				if (!problem.empty()) return problem;
 			}
 			if (info->id == "hmac")

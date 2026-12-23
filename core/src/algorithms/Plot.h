@@ -88,10 +88,14 @@ namespace stepgraph
 		int marker(const std::string& name) { return graph.addNode("marker|" + name); }
 		int line(const std::string& name) { return graph.addNode("line|" + name); }
 		int curve(const std::string& name) { return graph.addNode("curve|" + name); }
-		void addTo(Tracer& tracer, const std::string& title)
+		//! Adds the plot as a view and makes that view the active one.
+		//! @returns the view's index, for useView().
+		int addTo(Tracer& tracer, const std::string& title)
 		{
-			tracer.addView(title, graph, -1, -1, false, "plot");
+			const int index = tracer.addView(title, graph, -1, -1, false, "plot");
+			tracer.useView(index);
 			tracer.nodeLabel(0, axes);
+			return index;
 		}
 	private:
 		Graph graph;

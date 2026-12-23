@@ -80,7 +80,8 @@ namespace stepgraph
 		std::string points;
 		int clusters{ 3 };
 		std::string init{ "random" };
-		//! Gradient descent: the learning rate, "small", "good" or "large".
+		//! Gradient descent: the learning rate, "small", "good" or "large"; for the neural network "0.5",
+		//! "1" or "2". The network also reads its number of hidden units from `clusters`.
 		std::string rate;
 		//! Minimax: a tic-tac-toe board typed row by row (X, O and . for a free square), and whose turn it is.
 		std::string board;
@@ -321,6 +322,12 @@ namespace stepgraph
 	void runAes(const Request& request, Tracer& tracer);
 	//! @returns "" when the AES inputs can be run, otherwise a message for the user.
 	std::string aesProblem(const Request& request);
+	//! A 2-n-1 network learns data "xor", "and" or "or" with `clusters` hidden units (2 to 4), the
+	//! learning rate `rate` and `seed`; example `item` (1 to 4) is shown in detail. Results: "learned",
+	//! "epochs", "right", "outputs", "firstLoss", "secondLoss".
+	void runNeuralNetwork(const Request& request, Tracer& tracer);
+	//! @returns "" when the network can be trained, otherwise a message for the user.
+	std::string neuralNetworkProblem(const Request& request);
 	//! Minimax (mode "minimax") or alpha-beta (mode "alphabeta") on a tic-tac-toe position with at
 	//! most 4 free squares: data "win", "draw", "lost" or "custom" (`board` and `turn`). Results:
 	//! "move" (1 to 9), "value", "player", "positions", "visited", "minimaxVisited", "alphaBetaVisited".
