@@ -80,8 +80,10 @@ namespace stepgraph
 		//!                           grid of squares, vertex i at column x, row y), "strip"
 		//!                           (rows of character cells), "numbers" (one row per named
 		//!                           value), "pipeline" (columns of cells with messages
-		//!                           travelling along the edges; row 0 holds the headings), or
-		//!                           "grids" (three 4 x 4 byte grids and a row of rounds, for AES).
+		//!                           travelling along the edges; row 0 holds the headings), "grids"
+		//!                           (three 4 x 4 byte grids and a row of rounds, for AES) or
+		//!                           "tree" (boxes centred at x, y in canvas units, parent to child
+		//!                           edges; text after a line break in a label is the tooltip).
 		//! @returns the view index, for useView().
 		int addView(const std::string& title, const Graph& graph, int source, int target, bool showEdgeLabels,
 			const std::string& layout = "graph");

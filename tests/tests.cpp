@@ -839,6 +839,83 @@ namespace
 		problem("decrypt", plain, secret, "ciphertext as 32 hex digits");
 	}
 
+	void testMerkleTree()
+	{
+		const auto raw = [](const std::array<std::uint8_t, 32>& hash) { return std::string(hash.begin(), hash.end()); };
+		const auto hexOf = [](const std::string& bytes)
+		{
+			std::ostringstream out;
+			for (char c : bytes) out << std::hex << std::setw(2) << std::setfill('0') << static_cast<int>(static_cast<unsigned char>(c));
+			return out.str();
+		};
+		Request request;
+		request.algorithm = "merkle";
+		request.mode = "prove";
+		request.message = "a, b,c ,d";
+		const auto runOnce = [&]()
+		{
+			expect("Merkle request validates (" + request.message + ")", validate(request), "");
+			Tracer tracer;
+			runMerkleTree(request, tracer);
+			return tracer;
+		};
+		const std::string h1 = raw(sha256("a")), h2 = raw(sha256("b")), h3 = raw(sha256("c")), h4 = raw(sha256("d"));
+		const std::string root = hexOf(raw(sha256(raw(sha256(h1 + h2)) + raw(sha256(h3 + h4)))));
+		for (int item = 1; item <= 4; item++)
+		{
+			request.item = item;
+			const Tracer tracer = runOnce();
+			expect("Merkle root of 4 items", tracer.result("root"), root);
+			expect("Merkle proof verifies", tracer.result("valid"), "true");
+			expect("Merkle proof length", tracer.result("proofLength"), "2");
+		}
+		// Five items: the last hash pairs with itself on two levels.
+		request.message = "a,b,c,d,e";
+		const std::string h5 = raw(sha256("e")), top5 = raw(sha256(h5 + h5));
+		const std::string left = raw(sha256(raw(sha256(h1 + h2)) + raw(sha256(h3 + h4))));
+		for (int item = 1; item <= 5; item++)
+		{
+			request.item = item;
+			const Tracer tracer = runOnce();
+			expect("Merkle root of 5 items", tracer.result("root"), hexOf(raw(sha256(left + raw(sha256(top5 + top5))))));
+			expect("Merkle proof with an odd count verifies", tracer.result("valid"), "true");
+		}
+		request.mode = "tamper";
+		for (const char* list : { "a,b,c,d", "a,b,c,d,e", "a,b,c,d,e,f", "a,b,c,d,e,f,g", "a,b,c,d,e,f,g,h" })
+		{
+			request.message = list;
+			for (int item = 1; item <= static_cast<int>(splitItems(list).size()); item++)
+			{
+				request.item = item;
+				request.message2 = "x";
+				const Tracer tracer = runOnce();
+				expect("Merkle change alters the root", tracer.result("newRoot") == tracer.result("root") ? "same" : "changed", "changed");
+				expect("Merkle old proof fails", tracer.result("valid"), "false");
+			}
+		}
+		request.item = 1;
+		request.message2 = "a";
+		expect("Merkle same text keeps the proof", runOnce().result("valid"), "true");
+
+		const auto problem = [&](const std::string& mode, const std::string& list, int item, const std::string& changed, const std::string& part)
+		{
+			Request r;
+			r.algorithm = "merkle";
+			r.mode = mode; r.message = list; r.item = item; r.message2 = changed;
+			const std::string found = validate(r);
+			expect("Merkle error: " + part, found.find(part) == std::string::npos ? found : part, part);
+		};
+		problem("other", "a,b,c,d", 1, "x", "prove an item");
+		problem("prove", "a,b,c", 1, "x", "has 3");
+		problem("prove", "", 1, "x", "has 1");
+		problem("prove", "a,b,c,d,e,f,g,h,i", 1, "x", "has 9");
+		problem("prove", "a,,c,d", 1, "x", "Item 2 is empty");
+		problem("prove", "a,b,c,12345678901234567", 1, "x", "Item 4 is too long");
+		problem("prove", "a,b,c,d", 5, "x", "from 1 to 4");
+		problem("tamper", "a,b,c,d", 1, "", "new text");
+		problem("tamper", "a,b,c,d", 1, "x,y", "without a comma");
+	}
+
 	void testHmac()
 	{
 		Request request;
@@ -1047,7 +1124,7 @@ namespace
 			const std::string extra = algorithm == "maxflow" || algorithm == "vdp" ? "strategy dfs\n" : "";
 			expect("200-vertex chain (" + algorithm + ")", isError(runFromText("algorithm " + algorithm + "\n" + extra + chain)), "ok");
 		}
-		expect("catalog size", std::to_string(catalog().size()), "20");
+		expect("catalog size", std::to_string(catalog().size()), "21");
 		Request emptyHash;
 		emptyHash.algorithm = "sha256";
 		emptyHash.mode = "hash";
@@ -1108,6 +1185,7 @@ int main()
 	testDiffieHellman();
 	testSignatures();
 	testAes();
+	testMerkleTree();
 	testTravellingSalesman();
 	testRequests();
 	std::printf("%d checks, %d failed\n", checks, failures);

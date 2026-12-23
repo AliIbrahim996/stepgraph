@@ -130,6 +130,7 @@
     rsa: withOptions,
     'diffie-hellman': withOptions,
     aes: withOptions,
+    merkle: withOptions,
     signatures: (trace, run, options) => ({ ...trace.result, options, valid: trace.result.valid === 'true' }),
   };
   window.STEPGRAPH_OUTCOMES.greedy = window.STEPGRAPH_OUTCOMES.astar;
@@ -1277,6 +1278,35 @@
               ? t('<p><b>The key fits.</b> The block reads <b>{text}</b>.</p>', { text: ltr(o.text) })
               : t('<p><b>The key does not fit.</b> The thief gets <b>{hex}</b>, which means nothing. An almost right key helps no more than a random one.</p>', { hex: ltr(o.output) }))
               + t('<p>So the weak point is the password, not AES. Real disk encryption makes the key with a slow password hash and uses a different tweak for every place on the disk.</p>');
+          },
+        },
+      ],
+    },
+
+    merkle: {
+      intro: t('A Merkle tree sums up a large set in one short hash. Later, a handful of hashes is enough to prove that one piece belongs to it, without having the rest.'),
+      uses: [
+        {
+          id: 'pieces',
+          field: t('File sharing'),
+          title: t('Getting a big file from strangers'),
+          summary: t('You download a film in pieces from people you do not know. How do you notice a fake piece at once?'),
+          mapping: [
+            [t('Item'), t('one piece of the file')],
+            [t('Root'), t('a short hash from a source you trust')],
+            [t('Proof'), t('a few hashes sent with each piece')],
+            [t('Result'), t('keep the piece only when it leads to the root')],
+          ],
+          story: t('You trust only the root, which came with the link. Each stranger sends a piece and its proof. Piece 3 was swapped for something else on the way.'),
+          key: [['Item 1 … Item 8', t('the pieces')], ['Root', t('the hash you trust')]],
+          tryThis: t('Change the mode to build and prove an item and run again: the real piece leads to the root, so you keep it.'),
+          options: { mode: 'tamper', item: '3', message: 'piece 1, piece 2, piece 3, piece 4, piece 5, piece 6, piece 7, piece 8', message2: 'virus' },
+          explain(o) {
+            const count = tn(Number(o.proofLength), '{n} hash', '{n} hashes');
+            return (o.valid === 'true'
+              ? t('<p><b>Keep the piece.</b> Its proof of {count} leads to the root you trust.</p>', { count })
+              : t('<p><b>Throw the piece away.</b> With its proof of {count} it does not lead to the root you trust.</p>', { count }))
+              + t('<p>You can check every piece as it arrives and ask someone else for a new one. Without a tree you would have to finish the whole download before you could check it.</p>');
           },
         },
       ],
