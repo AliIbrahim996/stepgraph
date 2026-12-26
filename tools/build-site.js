@@ -85,6 +85,7 @@ const UI_EN = {
   learnDescription: n => `${n} algorithms explained with step-by-step visualizations, pseudocode, complexity, real-world uses and FAQs: BFS, DFS, cycle detection, Dijkstra, A*, greedy search, max flow, disjoint paths, N-queens, TSP, the Caesar and Vigenère ciphers, AES, RSA, Diffie-Hellman, digital signatures, password hashing, Merkle trees, k-means clustering, the perceptron, minimax, a tiny neural network, Q-learning, and decision trees.`,
   learnHeading: 'Algorithms, <span class="mark">explained</span> and visualized.',
   tracks: {
+    foundations: ['Foundations', 'Start here: what graphs and trees are, and the types you will meet.'],
     graphs: ['Graphs', 'Searches, shortest paths, flow and puzzles.'],
     security: ['Security', 'Ciphers, keys, hashes and signatures.'],
     ai: ['AI', 'Planning ahead, finding groups and learning from examples.'],
@@ -463,12 +464,12 @@ ${apps ? `        <a class="button" href="${w.up}app.html#uses">${esc(S.seeUses)
         <div><dt>${esc(S.inOneLine)}</dt><dd>${esc(firstSentence(algo.description))}.</dd></div>
       </dl>
 
-      <h2>${esc(S.whenTo(my.short))}</h2>
+      <h2>${esc(my.whenTitle || S.whenTo(my.short))}</h2>
       <ul>
           ${my.when.map(x => `<li>${esc(x)}</li>`).join('\n          ')}
       </ul>
 
-      <h2>${esc(S.howWorks(my.short))}</h2>
+      <h2>${esc(my.howTitle || S.howWorks(my.short))}</h2>
       <ol>
           ${my.steps.map(x => `<li>${esc(x)}</li>`).join('\n          ')}
       </ol>
@@ -512,9 +513,9 @@ ${apps ? `      <p>${esc(S.demosIntro)}</p>
   return { file: w.href, html: page(L, w, { title: `${my.title} | ${site.name}`, description: my.meta, graph, body, active: 'learn', extraHead }) };
 }
 
-// The algorithms under their three tracks: a heading, one line about it, and a grid of cards.
+// The catalogue under its four tracks: a heading, one line about it, and a grid of cards.
 function tracks(L, catalog, gridClass, card) {
-  return ['graphs', 'security', 'ai'].map(track => {
+  return ['foundations', 'graphs', 'security', 'ai'].map(track => {
     const [name, about] = L.ui.tracks[track];
     const algos = catalog.filter(a => a.track === track);
     if (!algos.length) throw new Error(`no algorithm in the track "${track}"`);
@@ -529,7 +530,7 @@ function learnIndex(L, catalog) {
   const S = L.ui;
   const w = where(L, 'learn/');
   const title = S.learnTitle;
-  const description = S.learnDescription(catalog.length);
+  const description = S.learnDescription(catalog.filter(a => a.track !== 'foundations').length);
   const cards = tracks(L, catalog, 'algoGrid learnGrid', a => {
     const my = words(L, a.id);
     return `<a class="algoCard learnCard" href="${w.up}learn/${my.slug}/">

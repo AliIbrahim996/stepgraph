@@ -104,6 +104,24 @@ same word. Add a term here before using a new one. Digits stay 0-9 everywhere.
 | entropy | الإنتروبيا |  |
 | information gain | كسب المعلومات |  |
 | overfitting | فرط التخصيص |  |
+| foundations | الأساسيات |  |
+| neighbour | جار |  |
+| degree | درجة |  |
+| directed / undirected | موجّه / غير موجّه |  |
+| weighted | موزون |  |
+| connected | متصل |  |
+| connected component | مكوّن متصل |  |
+| DAG | بيان موجّه بلا دورات (DAG) |  |
+| bipartite | ثنائي التجزئة |  |
+| complete graph | بيان تام |  |
+| child | ابن |  |
+| depth / height | العمق / الارتفاع |  |
+| subtree | شجرة فرعية |  |
+| binary tree | شجرة ثنائية |  |
+| full / complete / perfect (tree) | ممتلئة / مكتملة / مثالية |  |
+| balanced | متوازنة |  |
+| binary search tree | شجرة البحث الثنائية |  |
+| heap | كومة |  |
 
 Kept in English on Arabic pages: vertex labels on the canvas (Port, J1, Ann, ...), the step
 messages, panels and pseudocode the C++ core writes, code, hex and hashes, and the names

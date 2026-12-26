@@ -130,6 +130,10 @@
     rsa: withOptions,
     'diffie-hellman': withOptions,
     aes: withOptions,
+    graph: withOptions,
+    'graph-types': withOptions,
+    tree: withOptions,
+    'tree-types': withOptions,
     dtree: withOptions,
     qlearning: withOptions,
     network: withOptions,
@@ -1488,6 +1492,140 @@
                 ? t('<p>No earlier call had this answer, so the best guess is <b>{answer}</b>.</p>', { answer: ltr(o.prediction) })
                 : t('<p>The advice for this caller, after {questions}, is <b>{answer}</b>: {route}.</p>', { questions: tn(asked, '{n} question', '{n} questions'), answer: ltr(o.prediction), route: ltr(o.route) }))
               + t('<p>Unlike a neural network, a decision tree can be read and checked by a person. That is why doctors, banks and help desks like it.</p>');
+          },
+        },
+      ],
+    },
+
+    graph: {
+      intro: t('Many everyday things are graphs in disguise. Once you see what the vertices and the edges are, simple counting already answers useful questions.'),
+      uses: [
+        {
+          id: 'metro',
+          field: t('Public transport'),
+          title: t('Reading a metro map'),
+          summary: t('A metro map is a graph. Which station is the busiest junction, and is there a way round when a tunnel closes?'),
+          mapping: [
+            [t('Vertex'), t('a station')],
+            [t('Edge'), t('a tunnel between two stations')],
+            [t('Degree'), t('how many tunnels meet at a station')],
+            [t('Cycle'), t('a ring: if one tunnel closes, trains can go the other way round')],
+          ],
+          story: t('Every station is a vertex and every tunnel an edge. The run counts the tunnels at each station, walks one path, looks for a ring and checks that you can reach every station.'),
+          key: [['Cen', t('the central station')], ['Air, Mkt, Mus, Uni', t('stations next to the centre')], ['Zoo, Hbr, Std', t('last stops')]],
+          tryThis: t('Delete the edge Air–Cen and run again: the airport is cut off, and the map falls into two pieces.'),
+          look: { nodes: { '*': 'station' }, edges: 'link' },
+          graph: {
+            directed: false, source: -1, target: -1,
+            nodes: [['Air', 100, 130], ['Cen', 350, 220], ['Mkt', 560, 100], ['Zoo', 790, 110], ['Mus', 590, 290], ['Hbr', 800, 330], ['Uni', 290, 400], ['Std', 530, 450]],
+            edges: [[0, 1, 1], [1, 2, 1], [1, 4, 1], [1, 6, 1], [2, 3, 1], [2, 4, 1], [4, 5, 1], [6, 7, 1]],
+          },
+          explain(o) {
+            return t('<p>The busiest junction is <b>{station}</b>, where {tunnels} meet. It is the best place for a big station, and the worst place for a breakdown.</p>', { station: esc(o.busiest), tunnels: tn(Number(o.degree), '{n} tunnel', '{n} tunnels') })
+              + (o.cycle === 'true' ? t('<p>The map has a ring, so on that part trains can go round a closed tunnel.</p>') : t('<p>The map has no ring: closing any tunnel cuts some stations off.</p>'))
+              + (o.pieces === '1' ? t('<p>Every station can be reached from every other.</p>') : t('<p>The map is in <b>{n}</b> pieces: some stations cannot be reached by metro.</p>', { n: o.pieces }));
+          },
+        },
+      ],
+    },
+
+    'graph-types': {
+      intro: t('Knowing the type of a graph often answers the question by itself. A list of tasks can be finished exactly when its graph is a DAG.'),
+      uses: [
+        {
+          id: 'courses',
+          field: t('Studying'),
+          title: t('Can these courses be taken in some order?'),
+          summary: t('Some courses need others first. If the rules go round in a circle, nobody can ever finish.'),
+          mapping: [
+            [t('Vertex'), t('a course')],
+            [t('Edge'), t('A → B: take A before B')],
+            [t('DAG'), t('the courses can be taken in some order')],
+            [t('Cycle'), t('courses that each need the next one first: impossible')],
+          ],
+          story: t('Each arrow says which course comes first. The run asks what type of graph this is. The answer that matters is whether it has a cycle.'),
+          key: [['Math, Code', t('courses you can start with')], ['Algo, Stat, Data, AI', t('courses that need others first')], ['Final', t('the final project')]],
+          tryThis: t('Add an edge from AI to Math and run again: now Math needs AI, AI needs Math, and nobody can start either.'),
+          look: { nodes: { '*': 'desk', Final: 'flag' }, edges: 'link' },
+          graph: {
+            directed: true, source: -1, target: -1,
+            nodes: [['Math', 110, 150], ['Code', 110, 380], ['Stat', 330, 90], ['Algo', 340, 260], ['Data', 360, 430], ['AI', 580, 180], ['Final', 800, 280]],
+            edges: [[0, 2, 1], [0, 3, 1], [1, 3, 1], [1, 4, 1], [2, 5, 1], [3, 5, 1], [5, 6, 1], [4, 6, 1]],
+          },
+          explain(o) {
+            if (o.options.mode === 'tour') return t('<p>This was the tour of all types. Choose “Check my graph” to look at the courses.</p>');
+            if (o.directed !== 'true') return t('<p>Without arrows the drawing does not say which course comes first. Tick “Directed edges” and run again.</p>');
+            return o.cyclic === 'true'
+              ? t('<p><b>These rules cannot work.</b> {cycle} is a circle: each of these courses needs the one before it first.</p>', { cycle: ltr(o.cycle) })
+              : t('<p>The graph is a <b>DAG</b>, so there is an order in which every course can be taken. Schools, build tools and spreadsheets make this check before they start.</p>');
+          },
+        },
+      ],
+    },
+
+    tree: {
+      intro: t('A tree is the shape of everything that is sorted into boxes inside boxes. There is one way in and exactly one way to every item.'),
+      uses: [
+        {
+          id: 'folders',
+          field: t('Computers & phones'),
+          title: t('The folders on your disk'),
+          summary: t('Every file has exactly one address. Why does that always work, and what would a shortcut change?'),
+          mapping: [
+            [t('Root'), t('the disk itself')],
+            [t('Child'), t('something inside a folder')],
+            [t('Leaf'), t('a file or an empty folder')],
+            [t('Depth'), t('how many folders you open to get there')],
+          ],
+          story: t('Start at the disk and open one folder after another. Because folders form a tree, there is only one way to each file, and that way is its address.'),
+          key: [['Disk', t('the disk, the root of the tree')], ['Docs, Pics, Trip', t('folders')], ['CV, Tax, Cat, Day1, Game', t('files')]],
+          tryThis: t('Add an edge between CV and Trip, like a shortcut, and run again: now there are two ways to the same place, and it is no longer a tree.'),
+          graph: {
+            directed: false, source: 0, target: -1,
+            nodes: [['Disk', 450, 70], ['Docs', 200, 190], ['Pics', 470, 190], ['Game', 740, 190], ['CV', 110, 320], ['Tax', 290, 320], ['Trip', 400, 320], ['Cat', 580, 320], ['Day1', 400, 450]],
+            edges: [[0, 1, 1], [0, 2, 1], [0, 3, 1], [1, 4, 1], [1, 5, 1], [2, 6, 1], [2, 7, 1], [6, 8, 1]],
+          },
+          explain(o) {
+            if (o.tree !== 'true') return t('<p>This is <b>not a tree</b> any more. Some item has two addresses, or none at all, so a program that counts files could count one twice or miss it.</p>');
+            return t('<p>The longest address is <b>{path}</b>, and it is the only way there.</p>', { path: ltr(o.deepest.split(' → ').join('/')) })
+              + t('<p>There are <b>{leaves}</b> at the ends of the tree: {list}. To find a file, a program walks this tree with depth-first or breadth-first search.</p>', { leaves: tn(Number(o.leaves), '{n} item', '{n} items'), list: ltr(o.leafList) });
+          },
+        },
+      ],
+    },
+
+    'tree-types': {
+      intro: t('The rules of a tree decide what it is good at. A search tree is good at finding things, because every step rules out a whole side.'),
+      uses: [
+        {
+          id: 'guess',
+          field: t('Games'),
+          title: t('Guess my number in four questions'),
+          summary: t('A friend picks one of fifteen numbers and only answers “smaller” or “larger”. How do you always find it in four guesses?'),
+          mapping: [
+            [t('Root'), t('your first guess, the middle number')],
+            [t('Left child'), t('the next guess after “smaller”')],
+            [t('Right child'), t('the next guess after “larger”')],
+            [t('Height'), t('how many more guesses you may need')],
+          ],
+          story: t('Always guess the middle of what is left. Written down, those guesses form a binary search tree: smaller numbers are on the left, larger ones on the right.'),
+          key: [['8', t('the first guess')], ['4, 12', t('the second guess')], ['1, 3, 5 …', t('the last guess')]],
+          tryThis: t('Rename 6 to 9 and run again: 9 is now on the smaller side of 8, so it is not a search tree, and you would never find 9.'),
+          graph: {
+            directed: false, source: 0, target: -1,
+            nodes: [['8', 450, 80], ['4', 230, 190], ['12', 670, 190], ['2', 120, 310], ['6', 340, 310], ['10', 560, 310], ['14', 780, 310],
+              ['1', 65, 440], ['3', 175, 440], ['5', 285, 440], ['7', 395, 440], ['9', 505, 440], ['11', 615, 440], ['13', 725, 440], ['15', 835, 440]],
+            edges: [[0, 1, 1], [0, 2, 1], [1, 3, 1], [1, 4, 1], [2, 5, 1], [2, 6, 1], [3, 7, 1], [3, 8, 1], [4, 9, 1], [4, 10, 1], [5, 11, 1], [5, 12, 1], [6, 13, 1], [6, 14, 1]],
+          },
+          explain(o) {
+            if (o.options.mode === 'tour') return t('<p>This was the tour of all types. Choose “Check my tree” to look at the guesses.</p>');
+            if (o.tree !== 'true') return t('<p>This is no longer a tree, so it is not a plan for guessing: from some number there is no clear next question.</p>');
+            if (o.search !== 'true') return t('<p><b>This is not a search tree.</b> Some number is on the wrong side, and “smaller” or “larger” would lead you away from it.</p>');
+            const guesses = Number(o.height) + 1;
+            return t('<p>This is a <b>search tree</b>. You find any number after at most <b>{guesses}</b>.</p>', { guesses: tn(guesses, '{n} guess', '{n} guesses') })
+              + (o.balanced === 'true'
+                ? t('<p>It is balanced, so every answer rules out about half of the numbers. With 20 guesses you could find one number in a million.</p>')
+                : t('<p>It is not balanced: some numbers take many more guesses than others.</p>'));
           },
         },
       ],

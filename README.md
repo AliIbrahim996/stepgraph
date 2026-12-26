@@ -52,6 +52,10 @@ The menu, the home page and the Learn pages group them into three tracks: **Grap
 
 | Algorithm | What the simulation shows |
 | --- | --- |
+| Graph basics | vertices, edges, neighbours, degrees, a path, a cycle and connected pieces, on the graph you draw |
+| Types of graphs | which types your graph is (directed, weighted, connected, cyclic, DAG, bipartite, complete), or a tour with an example of each |
+| Tree basics | whether your drawing is a tree and why not, then root, parents, children, leaves, height and subtrees |
+| Types of trees | which types your tree is (binary, full, complete, perfect, balanced, search tree, heap), or a tour with an example of each |
 | Breadth-first search | the queue, distance layers, the BFS tree, the fewest-edges path |
 | Depth-first search | the call stack, discovery/finish times, tree / back / forward / cross edges |
 | Cycle detection | white-grey-black colouring, the cycle found, or a topological order if there is none |
@@ -170,6 +174,10 @@ edge that carries flow. In the A* demos, a car, hero or robot drives the route o
 
 | Algorithm | Demo |
 | --- | --- |
+| Graph basics | reading a metro map |
+| Types of graphs | can these courses be taken in some order? |
+| Tree basics | the folders on your disk |
+| Types of trees | guess my number in four questions |
 | Breadth-first search | the shortest chain of friends between two people |
 | Depth-first search | finding memory a program no longer needs (garbage collection) |
 | Cycle detection | tasks that wait for each other forever (deadlock) |

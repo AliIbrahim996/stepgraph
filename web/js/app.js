@@ -3003,7 +3003,7 @@
   // The language switch (js/i18n.js) opens the other language on the same algorithm.
   window.STEPGRAPH_LANG_QUERY = () => (state.algo ? '?algo=' + encodeURIComponent(state.algo.id) : '');
 
-  const TRACKS = { graphs: t('Graphs'), security: t('Security'), ai: t('AI') };
+  const TRACKS = { foundations: t('Foundations'), graphs: t('Graphs'), security: t('Security'), ai: t('AI') };
   const openTracks = new Set();
 
   function selectAlgorithm(id) {
@@ -3233,7 +3233,7 @@
       + `<option value="custom">${escapeHtml(t('Custom'))}</option><option value="demo">${escapeHtml(t('From the demo'))}</option>`;
 
     bind();
-    selectAlgorithm(state.catalog[0].id);
+    selectAlgorithm('bfs');
     if (EMBED) {
       showView('simulator');
       window.STEPGRAPH_EMBED = embedApi();
