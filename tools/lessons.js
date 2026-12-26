@@ -11,6 +11,7 @@
 'use strict';
 
 const course = [
+  { chapter: 'Foundations', ids: ['graph', 'graph-types', 'tree', 'tree-types'] },
   { chapter: 'Graph search', ids: ['bfs', 'dfs', 'cycle'] },
   { chapter: 'Shortest paths', ids: ['dijkstra', 'astar', 'greedy'] },
   { chapter: 'Flow and paths', ids: ['maxflow', 'vdp'] },
@@ -23,6 +24,176 @@ const course = [
 ];
 
 const lessons = {
+  graph: {
+    example: { algo: 'graph', sample: 'basic' },
+    steps: [
+      {
+        label: 'The idea', tag: 'Concept', from: 0, to: 0, focus: {},
+        title: 'Things and links',
+        text: 'A graph is a drawing of what is linked to what. The things could be cities, people or web pages. The links could be roads, friendships or hyperlinks. Almost every lesson in this course starts from a picture like this one.',
+      },
+      {
+        label: 'Vertices', tag: 'Watch', from: 1, to: 1, focus: {},
+        title: 'The things are vertices',
+        text: 'Each named shape is a vertex. Many books say node instead: it means the same. This graph has 8 vertices, A to H. Where they are drawn does not matter.',
+      },
+      {
+        label: 'Edges', tag: 'Watch', from: 2, to: 3, focus: {},
+        title: 'The links are edges',
+        text: 'Each line is an edge and links two vertices. The vertices one edge away are called neighbours: the neighbours of B are A, D and E.',
+      },
+      {
+        label: 'Degree', tag: 'Watch', from: 4, to: 12, focus: {},
+        title: 'Count the edges at a vertex',
+        text: 'The degree of a vertex is the number of edges that touch it. A has degree 2 and B has degree 3. Add them all up and you get 20, twice the 10 edges, because every edge has two ends.',
+      },
+      {
+        label: 'Path', tag: 'Watch', from: 13, to: 15, focus: { labels: ['A', 'B', 'D', 'G'] },
+        title: 'Walk from edge to edge',
+        text: 'A path goes from vertex to vertex along the edges. A → B → D → G uses 3 edges, so its length is 3. Finding good paths is what many graph algorithms do.',
+      },
+      {
+        label: 'Cycle', tag: 'Watch', from: 16, to: 16, focus: { labels: ['B', 'D', 'E', 'G'] },
+        title: 'Walk in a circle',
+        text: 'B → D → G → E → B comes back to where it started. That is a cycle. Algorithms have to notice cycles, or they would walk round forever.',
+      },
+      {
+        label: 'Recap', tag: 'Recap', from: 'end', to: 'end', focus: {},
+        title: 'Now you can read a graph',
+        text: 'You can get from any vertex to any other, so this graph is connected. Vertex, edge, neighbour, degree, path, cycle and connected: with these words you can follow every graph lesson. Next: the types of graphs.',
+      },
+    ],
+  },
+  'graph-types': {
+    example: { algo: 'graph-types', sample: 'basic', options: { mode: 'tour' } },
+    steps: [
+      {
+        label: 'No arrows', tag: 'Concept', from: 0, to: 1, focus: {},
+        title: 'Undirected: both ways',
+        text: 'Graphs come in types, and the type decides which algorithms you can use. First question: do the edges have a direction? In an undirected graph they do not. If Ann is a friend of Bob, Bob is a friend of Ann.',
+      },
+      {
+        label: 'Arrows', tag: 'Watch', from: 2, to: 3, focus: {},
+        title: 'Directed: one way',
+        text: 'In a directed graph every edge is an arrow. Ann follows Bob, but Bob does not follow Ann back. One-way streets and links between web pages are like this.',
+      },
+      {
+        label: 'Weights', tag: 'Watch', from: 4, to: 5, focus: {},
+        title: 'Weighted: edges with numbers',
+        text: 'In a weighted graph every edge carries a number: minutes, kilometres or money. Home → Shop → School takes 3 + 2 = 5 minutes, less than the direct road with 9. Dijkstra works on graphs like this.',
+      },
+      {
+        label: 'Pieces', tag: 'Watch', from: 6, to: 7, focus: {},
+        title: 'Connected or not',
+        text: 'A graph is connected when you can get from any vertex to any other. This one falls into two pieces, so it is disconnected. Each piece is called a connected component.',
+      },
+      {
+        label: 'Cycles', tag: 'Watch', from: 8, to: 11, focus: {},
+        title: 'Cyclic graphs and DAGs',
+        text: 'If some walk returns to its start, the graph is cyclic. A directed graph without any cycle is called a DAG. Plans are DAGs: you wash before you dress, and you never have to go back.',
+      },
+      {
+        label: 'Two groups', tag: 'Watch', from: 12, to: 13, focus: {},
+        title: 'Bipartite: two sides',
+        text: 'In a bipartite graph the vertices form two groups, and every edge goes from one group to the other. People and the jobs they can do is a typical example.',
+      },
+      {
+        label: 'All pairs', tag: 'Watch', from: 14, to: 15, focus: {},
+        title: 'Complete: everyone with everyone',
+        text: 'In a complete graph every pair of vertices has an edge. Five teams that all play each other need 5 × 4 / 2 = 10 games.',
+      },
+      {
+        label: 'Recap', tag: 'Recap', from: 'end', to: 'end', focus: {},
+        title: 'Types can be combined',
+        text: 'The types answer different questions, so one graph can have several. This road map is undirected, weighted, connected and cyclic. Draw your own graph in the simulator and let it tell you the types.',
+      },
+    ],
+  },
+  tree: {
+    example: { algo: 'tree', sample: 'tree' },
+    steps: [
+      {
+        label: 'The idea', tag: 'Concept', from: 0, to: 0, focus: {},
+        title: 'A graph without a circle',
+        text: 'A tree is a graph that is connected and has no cycle. Folders on a computer, the chapters of a book and a family tree all have this shape.',
+      },
+      {
+        label: 'Is it one?', tag: 'Watch', from: 1, to: 3, focus: {},
+        title: 'Three things to check',
+        text: 'Count: 9 vertices and 8 edges, always one edge fewer. Everything is connected. And there is no cycle. So this drawing is a tree.',
+      },
+      {
+        label: 'Root', tag: 'Watch', from: 4, to: 5, focus: { labels: ['A', 'B', 'C', 'D'] },
+        title: 'Start at the root',
+        text: 'Choose one vertex as the root, here A. Its depth is 0. Its neighbours B, C and D are its children, at depth 1, and A is their parent. Trees in computing grow downwards.',
+      },
+      {
+        label: 'Levels', tag: 'Watch', from: 6, to: 8, focus: {},
+        title: 'Parents and children',
+        text: 'B is the parent of E and F, D is the parent of G and H, and F is the parent of I. Every vertex except the root has exactly one parent. The numbers show the depth.',
+      },
+      {
+        label: 'Leaves', tag: 'Watch', from: 9, to: 10, focus: {},
+        title: 'Leaves and height',
+        text: 'Vertices without children are the leaves: C, E, G, H and I. The deepest leaf is I at depth 3, so the height of the tree is 3.',
+      },
+      {
+        label: 'Subtree', tag: 'Watch', from: 11, to: 11, focus: { labels: ['B', 'E', 'F', 'I'] },
+        title: 'A tree inside the tree',
+        text: 'Take B with everything below it, and you have a smaller tree. This is why many algorithms on trees are short: solve the small trees first, then put the answers together.',
+      },
+      {
+        label: 'Recap', tag: 'Recap', from: 'end', to: 'end', focus: {},
+        title: 'Only one way',
+        text: 'Between any two vertices of a tree there is exactly one path. Remove any edge and the tree falls apart; add one and you get a cycle. Next: the types of trees.',
+      },
+    ],
+  },
+  'tree-types': {
+    example: { algo: 'tree-types', sample: 'numbers', options: { mode: 'tour' } },
+    steps: [
+      {
+        label: 'General', tag: 'Concept', from: 0, to: 1, focus: {},
+        title: 'Any number of children',
+        text: 'Trees also come in types. Some rules are about the shape, others about the order of the values. A general tree has no rule at all: here Tech has 3 children, Sales has 2 and Money has none.',
+      },
+      {
+        label: 'Binary', tag: 'Watch', from: 2, to: 3, focus: {},
+        title: 'At most two children',
+        text: 'In a binary tree every vertex has at most two children: a left one and a right one. Most trees inside programs are binary, because every step is then a simple choice: left or right.',
+      },
+      {
+        label: 'Full, complete', tag: 'Watch', from: 4, to: 7, focus: {},
+        title: 'Two words people mix up',
+        text: 'Full is about children: two or none, never one. Complete is about levels: each one is filled before the next begins, and the last one from the left. The second tree here is complete but not full, because C has one child.',
+      },
+      {
+        label: 'Perfect', tag: 'Watch', from: 8, to: 9, focus: {},
+        title: 'Every level full',
+        text: 'In a perfect tree every level is full: 1, 2, 4, 8 and so on. Every level doubles, so 20 levels hold more than a million vertices. That is what makes trees so fast.',
+      },
+      {
+        label: 'Balanced', tag: 'Watch', from: 10, to: 13, focus: {},
+        title: 'Low is fast, long is slow',
+        text: 'A balanced tree has almost the same height on both sides of every vertex. The opposite is a chain: only 5 vertices, but E is already 4 steps away.',
+      },
+      {
+        label: 'Search tree', tag: 'Watch', from: 14, to: 17, focus: {},
+        title: 'Smaller left, larger right',
+        text: 'A binary search tree keeps its numbers in order. To find 60: it is larger than 50, go right; smaller than 70, go left; found. Three looks were enough for seven numbers.',
+      },
+      {
+        label: 'Heap', tag: 'Watch', from: 18, to: 19, focus: {},
+        title: 'The largest on top',
+        text: 'In a heap no parent is smaller than its children, so the largest number is always at the root. A heap can also keep the smallest on top. That is how Dijkstra always finds the nearest place quickly.',
+      },
+      {
+        label: 'Recap', tag: 'Recap', from: 'end', to: 'end', focus: {},
+        title: 'You are ready to search',
+        text: 'One tree can have several types: this one is binary, full, complete, perfect, balanced and a search tree. You now know graphs and trees. Next: breadth-first search, the first algorithm that walks through them.',
+      },
+    ],
+  },
   bfs: {
     example: { algo: 'bfs', sample: 'basic' },
     steps: [

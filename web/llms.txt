@@ -6,6 +6,10 @@ Stepgraph is made by Tech with Ali (@techWithAli). Every algorithm is implemente
 
 ## Learn: one page per algorithm
 
+- [Graph basics](https://aliibrahim996.github.io/stepgraph/learn/what-is-a-graph/): A graph is a set of things, called vertices or nodes, and the links between them, called edges.
+- [Types of graphs](https://aliibrahim996.github.io/stepgraph/learn/types-of-graphs/): Graphs are sorted by a few yes-or-no questions.
+- [Tree basics](https://aliibrahim996.github.io/stepgraph/learn/what-is-a-tree/): A tree is a connected graph without a cycle.
+- [Types of trees](https://aliibrahim996.github.io/stepgraph/learn/types-of-trees/): Types of trees are rules about shape or about order.
 - [Breadth-first search (BFS)](https://aliibrahim996.github.io/stepgraph/learn/breadth-first-search/): Breadth-first search (BFS) explores a graph in rings around a starting vertex: first every vertex one edge away, then every vertex two edges away, and so on.
 - [Depth-first search (DFS)](https://aliibrahim996.github.io/stepgraph/learn/depth-first-search/): Depth-first search (DFS) explores a graph by following one path as deep as it can go, then backing up to the most recent vertex with an unexplored edge.
 - [Cycle detection](https://aliibrahim996.github.io/stepgraph/learn/cycle-detection/): To detect a cycle in a directed graph, run depth-first search and colour each vertex white (unvisited), grey (on the current path) or black (finished).
@@ -42,7 +46,7 @@ Stepgraph is made by Tech with Ali (@techWithAli). Every algorithm is implemente
 ## Facts
 
 - Free, no sign-up, nothing to install; runs in any modern browser.
-- Algorithms: Breadth-first search (BFS), Depth-first search (DFS), Cycle detection, Dijkstra's algorithm, A* search, Greedy best-first search, Maximum flow, Vertex-disjoint paths, Eight queens (backtracking), Travelling salesman problem (TSP), Caesar cipher, Vigenère cipher, XOR and one-time pad, SHA-256, Password hashing, HMAC, RSA, Diffie-Hellman, Digital signatures, AES, Merkle tree, K-means, Perceptron, Minimax, Neural network, Q-learning, Decision tree.
+- Algorithms: Graph basics, Types of graphs, Tree basics, Types of trees, Breadth-first search (BFS), Depth-first search (DFS), Cycle detection, Dijkstra's algorithm, A* search, Greedy best-first search, Maximum flow, Vertex-disjoint paths, Eight queens (backtracking), Travelling salesman problem (TSP), Caesar cipher, Vigenère cipher, XOR and one-time pad, SHA-256, Password hashing, HMAC, RSA, Diffie-Hellman, Digital signatures, AES, Merkle tree, K-means, Perceptron, Minimax, Neural network, Q-learning, Decision tree.
 
 ## بالعربية
 
@@ -50,6 +54,10 @@ Stepgraph is made by Tech with Ali (@techWithAli). Every algorithm is implemente
 
 - [المحاكي](https://aliibrahim996.github.io/stepgraph/ar/app.html)
 - [تعلّم](https://aliibrahim996.github.io/stepgraph/ar/learn/)
+- [أساسيات البيان](https://aliibrahim996.github.io/stepgraph/ar/learn/what-is-a-graph/): البيان مجموعة من الأشياء، تسمى الرؤوس أو العقد، والروابط بينها، وتسمى الحواف.
+- [أنواع البيان](https://aliibrahim996.github.io/stepgraph/ar/learn/types-of-graphs/): يُصنَّف البيان ببضعة أسئلة جوابها نعم أو لا.
+- [أساسيات الشجرة](https://aliibrahim996.github.io/stepgraph/ar/learn/what-is-a-tree/): الشجرة بيان متصل بلا دورات.
+- [أنواع الأشجار](https://aliibrahim996.github.io/stepgraph/ar/learn/types-of-trees/): أنواع الأشجار قواعد تخص الشكل أو الترتيب.
 - [البحث بالعرض أولًا (BFS)](https://aliibrahim996.github.io/stepgraph/ar/learn/breadth-first-search/): يستكشف البحث بالعرض أولًا (BFS) البيان في حلقات حول رأس البداية: أولًا كل رأس يبعد حافة واحدة، ثم كل رأس يبعد حافتين، وهكذا.
 - [البحث بالعمق أولًا (DFS)](https://aliibrahim996.github.io/stepgraph/ar/learn/depth-first-search/): يستكشف البحث بالعمق أولًا (DFS) البيان باتباع مسار واحد إلى أعمق نقطة ممكنة، ثم يتراجع إلى أحدث رأس لديه حافة لم تُستكشف.
 - [اكتشاف الدورات](https://aliibrahim996.github.io/stepgraph/ar/learn/cycle-detection/): لاكتشاف دورة في بيان موجّه، شغّل البحث بالعمق أولًا ولوّن كل رأس بالأبيض (لم يُزر) أو الرمادي (على المسار الحالي) أو الأسود (منتهٍ).

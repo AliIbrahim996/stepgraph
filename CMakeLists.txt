@@ -21,6 +21,7 @@ add_library(stepgraph_core STATIC
   core/src/algorithms/MaxFlow.cpp
   core/src/algorithms/VertexDisjointPaths.cpp
   core/src/algorithms/EightQueens.cpp
+  core/src/algorithms/Foundations.cpp
   core/src/algorithms/TravellingSalesman.cpp
   core/src/algorithms/Ciphers.cpp
   core/src/algorithms/Xor.cpp

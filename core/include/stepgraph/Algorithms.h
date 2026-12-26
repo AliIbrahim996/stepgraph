@@ -212,6 +212,34 @@ namespace stepgraph
 	// The algorithms. Each one assumes a validated request and records its steps on `tracer`.
 	// Besides the steps, each sets a summary and results that the tests check.
 
+	//! What a graph is, on the drawn graph: vertices, edges, neighbours, degrees, a path, a cycle, pieces.
+	//! Results: "vertices", "edges", "busiest", "degree", "path", "cycle" ("true"/"false"), "pieces".
+	//! @param[in]     request The validated request.
+	//! @param[in,out] tracer  Receives the steps.
+	void runGraphBasics(const Request& request, Tracer& tracer);
+
+	//! Types of graphs. Mode "tour" shows an example of each type; any other mode checks the drawn graph.
+	//! Results of a check: "directed", "weighted", "connected", "cyclic", "bipartite", "complete"
+	//! ("true"/"false"), "pieces", "cycle" (the walk, if there is one) and "types" (as a sentence).
+	//! @param[in]     request The validated request.
+	//! @param[in,out] tracer  Receives the steps.
+	void runGraphTypes(const Request& request, Tracer& tracer);
+
+	//! What a tree is: check that the drawn graph is one, then hang it from `source` as the root.
+	//! Results: "tree" ("true"/"false"), "reason" when it is not one, otherwise "height", "leaves",
+	//! "leafList", "deepest" (path from the root) and "path" (between two leaves).
+	//! @param[in]     request The validated request.
+	//! @param[in,out] tracer  Receives the steps.
+	void runTreeBasics(const Request& request, Tracer& tracer);
+
+	//! Types of trees. Mode "tour" shows an example of each type; any other mode checks the drawn tree
+	//! with `source` as the root. Left and right are read from the drawing.
+	//! Results of a check: "tree", "height", "binary", "full", "complete", "perfect", "balanced", "search", "heap"
+	//! ("true"/"false"; the later ones only where they apply) and "types" (as a sentence).
+	//! @param[in]     request The validated request.
+	//! @param[in,out] tracer  Receives the steps.
+	void runTreeTypes(const Request& request, Tracer& tracer);
+
 	//! Breadth-first search from `source`, stopping at `target` if one is set.
 	//! Results: "visited"; with a target also "found", "distance" (edges) and "path".
 	//! @param[in]     request The validated request.

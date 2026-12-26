@@ -109,6 +109,10 @@ namespace stepgraph
 		const Option gammaOption{ "gamma", "Discount (gamma)", { { "0.9", "0.9" }, { "0.5", "0.5" }, { "0.99", "0.99" } } };
 		const Option epsilonOption{ "epsilon", "Random moves (epsilon)", { { "0.2", "20%" }, { "0.05", "5%" }, { "0.5", "50%" }, { "0", "0%" } } };
 		const Option decisionDataOption{ "data", "Table", { { "tennis", "Play tennis? (14 days)" }, { "animals", "What animal is it?" }, { "custom", "Your own table" } } };
+		const Option graphTypesModeOption{ "mode", "Mode", {
+			{ "check", "Check my graph" }, { "tour", "Tour: an example of each type" } } };
+		const Option treeTypesModeOption{ "mode", "Mode", {
+			{ "check", "Check my tree" }, { "tour", "Tour: an example of each type" } } };
 		const Option shaRoundsOption{ "rounds", "Round detail", {
 			{ "grouped", "Group rounds 4–63 in eights" }, { "every", "Show every round" } } };
 		Option xorCribOffsetOption()
@@ -177,6 +181,22 @@ namespace stepgraph
 		std::vector<AlgorithmInfo> buildCatalog()
 		{
 			return {
+				{ "graph", "Graph basics", "Foundations",
+					"A graph is a set of things, the vertices, and the links between them, the edges. Learn the words every graph algorithm uses: "
+					"neighbour, degree, path, cycle and connected, shown one by one on the graph you draw.",
+					"O(V + E) time, O(V) space", Need::No, Need::No, false, "", {}, &runGraphBasics },
+				{ "graph-types", "Types of graphs", "Foundations",
+					"Graphs come in types: directed or undirected, weighted or not, connected, cyclic or acyclic, bipartite, complete. "
+					"Check which ones your own drawing is, or take a tour with a small example of each.",
+					"O(V\xC2\xB2 + E): a few searches, then every pair", Need::No, Need::No, true, "weight", { graphTypesModeOption }, &runGraphTypes },
+				{ "tree", "Tree basics", "Foundations",
+					"A tree is a connected graph without a cycle. Pick a root and it gets levels: parents, children, leaves and a height. "
+					"Checks that your drawing is a tree, and says why when it is not.",
+					"O(V + E) time, O(V) space", Need::Required, Need::No, false, "", {}, &runTreeBasics },
+				{ "tree-types", "Types of trees", "Foundations",
+					"Trees come in types: general, binary, full, complete, perfect, balanced, search tree and heap. "
+					"Check which ones your own tree is, or take a tour with a small example of each.",
+					"O(V + E) time, O(V) space", Need::Required, Need::No, false, "", { treeTypesModeOption }, &runTreeTypes },
 				{ "bfs", "Breadth-first search", "Traversal",
 					"Explores the graph in rings around the source: first every vertex one edge away, then two edges away, and so on. "
 					"A queue keeps the vertices in the order they were discovered, which is why BFS finds the path with the fewest edges.",
@@ -357,10 +377,10 @@ namespace stepgraph
 					  { "example", "New example (values separated by commas; empty for a ready one)", "", 80, {} } }, "table") };
 		}
 
-		//! The top level of the menu: "graphs", "security" or "ai".
+		//! The top level of the menu: "foundations", "graphs", "security" or "ai".
 		std::string trackOf(const std::string& category)
 		{
-			return category == "Security" ? "security" : category == "AI" ? "ai" : "graphs";
+			return category == "Foundations" ? "foundations" : category == "Security" ? "security" : category == "AI" ? "ai" : "graphs";
 		}
 
 		const char* needName(Need need)

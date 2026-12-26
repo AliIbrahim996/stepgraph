@@ -100,6 +100,22 @@ window.STEPGRAPH_SAMPLES = [
     nodes: [['A', 110, 260], ['B', 280, 100], ['C', 300, 420], ['D', 470, 260], ['E', 640, 100], ['F', 650, 420], ['G', 810, 260]],
     edges: [[0, 1], [0, 2], [0, 3], [1, 3], [1, 4], [2, 3], [2, 5], [3, 4], [3, 5], [4, 6], [5, 6], [3, 6]],
   },
+  {
+    id: 'tree',
+    name: window.STEPGRAPH_I18N.t('Tree with nine vertices'),
+    directed: false,
+    source: 0, target: -1,
+    nodes: [['A', 450, 70], ['B', 210, 190], ['C', 450, 190], ['D', 710, 190], ['E', 110, 320], ['F', 310, 320], ['G', 610, 320], ['H', 810, 320], ['I', 310, 450]],
+    edges: [[0, 1, 1], [0, 2, 1], [0, 3, 1], [1, 4, 1], [1, 5, 1], [3, 6, 1], [3, 7, 1], [5, 8, 1]],
+  },
+  {
+    id: 'numbers',
+    name: window.STEPGRAPH_I18N.t('Binary tree of numbers'),
+    directed: false,
+    source: 0, target: -1,
+    nodes: [['50', 450, 90], ['30', 240, 240], ['70', 660, 240], ['20', 130, 400], ['40', 350, 400], ['60', 560, 400]],
+    edges: [[0, 1, 1], [0, 2, 1], [1, 3, 1], [1, 4, 1], [2, 5, 1]],
+  },
 ];
 
 function completeGraph(n) {
@@ -110,5 +126,6 @@ function completeGraph(n) {
 
 // The example that shows each algorithm at its most instructive.
 window.STEPGRAPH_DEFAULT_SAMPLE = {
+  graph: 'basic', 'graph-types': 'basic', tree: 'tree', 'tree-types': 'numbers',
   bfs: 'basic', dfs: 'basic', cycle: 'cycle', dijkstra: 'map', astar: 'map', greedy: 'trap', maxflow: 'flow', vdp: 'hub', tsp: 'cities',
 };

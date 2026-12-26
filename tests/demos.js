@@ -17,6 +17,10 @@ const { graphFromSample, requestText, DEFAULT_SCALE } = window.STEPGRAPH_REQUEST
 
 // For each demo: values the outcome must have, and text the explanation must contain.
 const EXPECTED = {
+  graph: { metro: { busiest: 'Cen', degree: '4', says: ['4 tunnels', 'has a ring', 'Every station can be reached'] } },
+  'graph-types': { courses: { cyclic: 'false', says: ['DAG'] } },
+  tree: { folders: { tree: 'true', height: '3', says: ['Disk/Pics/Trip/Day1', '5 items'] } },
+  'tree-types': { guess: { search: 'true', perfect: 'true', says: ['at most 4 guesses', 'It is balanced'] } },
   dtree: { printer: { prediction: 'Reconnect', says: ['Reconnect', 'Paper = ok'] } },
   qlearning: { vacuum: { solved: 'true', says: ['found its charger'] } },
   network: { stairs: { learned: 'true', right: '4', says: ['has learned how the light works', 'both down: light off', 'only upstairs up: light on', 'both up: light off'] } },
@@ -78,6 +82,15 @@ function deleteNode(graph, label, ends) {
 
 // Demos as the user changes them, following a "Try this" or poking at the explanation.
 const VARIANTS = [
+  { algorithm: 'graph', use: 'metro', edit: g => deleteEdge(g, 'Air', 'Cen'), expect: { pieces: '2' }, says: ['in 2 pieces'] },
+  { algorithm: 'graph', use: 'metro', edit: g => deleteEdge(g, 'Mkt', 'Mus'), expect: { cycle: 'false' }, says: ['has no ring'] },
+  { algorithm: 'graph-types', use: 'courses', edit: g => g.edges.push({ u: byLabel(g, 'AI'), v: byLabel(g, 'Math'), w: 1 }), expect: { cyclic: 'true' }, says: ['These rules cannot work', 'Math'] },
+  { algorithm: 'graph-types', use: 'courses', edit: g => { g.directed = false; }, expect: {}, says: ['Without arrows'] },
+  { algorithm: 'graph-types', use: 'courses', options: { mode: 'tour' }, expect: { examples: '8' }, says: ['the tour of all types'] },
+  { algorithm: 'tree', use: 'folders', edit: g => g.edges.push({ u: byLabel(g, 'CV'), v: byLabel(g, 'Trip'), w: 1 }), expect: { tree: 'false' }, says: ['not a tree'], lacks: ['undefined'] },
+  { algorithm: 'tree-types', use: 'guess', edit: g => { g.nodes[byLabel(g, '6')].label = '9'; }, expect: { search: 'false' }, says: ['not a search tree'] },
+  { algorithm: 'tree-types', use: 'guess', edit: g => deleteEdge(g, '8', '4'), expect: { tree: 'false' }, says: ['no longer a tree'], lacks: ['undefined'] },
+  { algorithm: 'tree-types', use: 'guess', options: { mode: 'tour' }, expect: { examples: '9' }, says: ['the tour of all types'] },
   { algorithm: 'dtree', use: 'printer', options: { example: 'on, empty, ok' }, expect: { prediction: 'Add paper' }, says: ['after 1 question, is Add paper'] },
   { algorithm: 'dtree', use: 'printer', options: { example: 'on, ok, <b>' }, expect: {}, says: ['Reconnect'], lacks: ['undefined'] },
   { algorithm: 'dtree', use: 'printer', options: { data: 'tennis', example: '' }, expect: { prediction: 'No' }, says: ['Outlook'] },

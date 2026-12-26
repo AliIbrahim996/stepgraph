@@ -299,6 +299,12 @@
     'The share link is damaged or incomplete.': 'رابط المشاركة تالف أو غير مكتمل.',
 
     // ---- Catalogue words from the C++ core
+    'Foundations': 'الأساسيات',
+    'Tree with nine vertices': 'شجرة بتسعة رؤوس',
+    'Binary tree of numbers': 'شجرة ثنائية من الأرقام',
+    'Check my graph': 'افحص بياني',
+    'Check my tree': 'افحص شجرتي',
+    'Tour: an example of each type': 'جولة: مثال على كل نوع',
     'Traversal': 'الاجتياز',
     'Shortest path': 'أقصر مسار',
     'Network flow': 'تدفق الشبكات',
@@ -394,6 +400,14 @@
   };
 
   const catalog = {
+    graph: { name: 'أساسيات البيان', complexity: 'زمن O(V + E)، وذاكرة O(V)',
+      description: 'البيان مجموعة من الأشياء، هي الرؤوس، والروابط بينها، هي الحواف. تعلّم الكلمات التي تستخدمها كل خوارزميات البيان: الجار والدرجة والمسار والدورة والمتصل، واحدة بعد أخرى على البيان الذي ترسمه.' },
+    'graph-types': { name: 'أنواع البيان', complexity: 'O(V² + E): بضع عمليات بحث، ثم كل الأزواج',
+      description: 'للبيان أنواع: موجّه أو غير موجّه، وموزون أو لا، ومتصل، ودوري أو بلا دورات، وثنائي التجزئة، وتام. افحص أيها ينطبق على رسمك، أو خذ جولة فيها مثال صغير على كل نوع.' },
+    tree: { name: 'أساسيات الشجرة', complexity: 'زمن O(V + E)، وذاكرة O(V)',
+      description: 'الشجرة بيان متصل بلا دورات. اختر جذرًا فتصبح لها مستويات: آباء وأبناء وأوراق وارتفاع. يتحقق من أن رسمك شجرة، ويقول السبب إن لم يكن كذلك.' },
+    'tree-types': { name: 'أنواع الأشجار', complexity: 'زمن O(V + E)، وذاكرة O(V)',
+      description: 'للأشجار أنواع: عامة وثنائية وممتلئة ومكتملة ومثالية ومتوازنة وشجرة بحث وكومة. افحص أيها ينطبق على شجرتك، أو خذ جولة فيها مثال صغير على كل نوع.' },
     bfs: { name: 'البحث بالعرض أولًا', complexity: 'زمن O(V + E)، وذاكرة O(V)',
       description: 'يستكشف البيان في حلقات حول المنبع: أولًا كل رأس يبعد حافة واحدة، ثم حافتين، وهكذا. ويحتفظ الطابور بالرؤوس بترتيب اكتشافها، ولهذا يجد BFS المسار ذا أقل عدد من الحواف.' },
     dfs: { name: 'البحث بالعمق أولًا', complexity: 'زمن O(V + E)، وذاكرة O(V)',
@@ -453,6 +467,15 @@
   // The legend words some algorithms give their colours in the C++ core (nodeLegend / edgeLegend).
   // tools/build-site.js reads them from core/src and stops when one has no Arabic here.
   const legend = {
+    'Parent to child': 'من الأب إلى الابن',
+    'On the cycle': 'على الدورة',
+    'Breaks the rule': 'يخالف القاعدة',
+    'Highlighted example': 'المثال المميَّز',
+    'Passes the check': 'يجتاز الفحص',
+    'Child': 'ابن',
+    'Neighbour': 'جار',
+    'Edge in focus': 'الحافة التي ننظر إليها',
+    'Vertex in focus': 'الرأس الذي ننظر إليه',
     'Road swapped out': 'طريق أُخرج من الجولة',
     'Tour': 'الجولة',
     'Path being built': 'المسار قيد البناء',

@@ -95,6 +95,101 @@ namespace
 		expect("dfs full traversal", simulate("dfs", g, 0, -1).result("visited"), "5");
 	}
 
+	Tracer foundation(const std::string& algorithm, const std::string& mode, const Graph& g, int root = 0)
+	{
+		Request request;
+		request.algorithm = algorithm;
+		request.mode = mode;
+		request.graph = g;
+		request.source = root;
+		expect(algorithm + " " + mode + " validates", validate(request), "");
+		Tracer tracer;
+		for (const AlgorithmInfo& info : catalog()) if (info.id == algorithm) info.run(request, tracer);
+		return tracer;
+	}
+
+	//! A binary tree given level by level ("" for a free place), drawn with left children to the left.
+	Graph binaryTree(const std::vector<std::string>& places)
+	{
+		Graph g;
+		g.directed = false;
+		std::vector<int> at(places.size(), -1);
+		std::vector<double> x(places.size(), 512);
+		std::vector<double> step(places.size(), 256);
+		for (std::size_t i = 0; i < places.size(); i++)
+		{
+			if (i)
+			{
+				const std::size_t up = (i - 1) / 2;
+				x[i] = x[up] + (i % 2 ? -step[up] : step[up]);
+				step[i] = step[up] / 2;
+			}
+			if (places[i].empty()) continue;
+			at[i] = g.addNode(places[i], x[i], 0);
+			if (i) g.addEdge(at[(i - 1) / 2], at[i]);
+		}
+		return g;
+	}
+
+	void testFoundations()
+	{
+		const auto isError = [](const std::string& result) { return result.rfind("{\"error\"", 0) == 0 ? "error" : "ok"; };
+		// Graph basics.
+		const Graph house = makeGraph(5, false, { {0,1,1}, {1,2,1}, {2,0,1}, {2,3,1} });
+		Tracer a = foundation("graph", "check", house);
+		expect("graph vertices", a.result("vertices"), "5");
+		expect("graph edges", a.result("edges"), "4");
+		expect("graph busiest vertex", a.result("busiest") + a.result("degree"), "C3");
+		expect("graph cycle", a.result("cycle"), "true");
+		expect("graph pieces", a.result("pieces"), "2");
+		expect("graph longest shortest path", a.result("path"), "A \xE2\x86\x92 C \xE2\x86\x92 D");
+		expect("one vertex is a graph", foundation("graph", "check", makeGraph(1, true, {})).result("pieces"), "1");
+
+		// Types of graphs.
+		const auto graphTypes = [&](const Graph& g) { return foundation("graph-types", "check", g).result("types"); };
+		expect("types of a mixed graph", graphTypes(house), "undirected, unweighted, disconnected, cyclic, not bipartite and not complete");
+		expect("types of a DAG", graphTypes(makeGraph(4, true, { {0,1,2}, {0,2,1}, {1,3,1}, {2,3,1} })), "directed, weighted, connected, acyclic (a DAG), bipartite and not complete");
+		expect("types of a triangle", graphTypes(makeGraph(3, false, { {0,1,1}, {1,2,1}, {2,0,1} })), "undirected, unweighted, connected, cyclic, not bipartite and complete");
+		expect("types of a two-way street", graphTypes(makeGraph(2, true, { {0,1,1}, {1,0,1} })), "directed, unweighted, connected, cyclic, bipartite and complete");
+		expect("types of a single vertex", graphTypes(makeGraph(1, false, {})), "undirected, unweighted, connected, acyclic, bipartite and complete");
+		expect("graph cycle found", foundation("graph-types", "check", makeGraph(4, true, { {0,1,1}, {1,2,1}, {2,1,1}, {2,3,1} })).result("cycle"), "B \xE2\x86\x92 C \xE2\x86\x92 B");
+		expect("graph tour", foundation("graph-types", "tour", house).result("examples"), "8");
+		expect("graph types check without a mode", isError(runFromText("algorithm graph-types\nnode 0 0 A\n")), "ok");
+
+		// Tree basics.
+		const Graph tree = makeGraph(6, false, { {0,1,1}, {0,2,1}, {0,3,1}, {1,4,1}, {4,5,1} });
+		Tracer t = foundation("tree", "check", tree);
+		expect("tree found", t.result("tree"), "true");
+		expect("tree height", t.result("height"), "3");
+		expect("tree leaves", t.result("leafList"), "C, D, F");
+		expect("tree path between leaves", t.result("path"), "C \xE2\x86\x92 A \xE2\x86\x92 B \xE2\x86\x92 E \xE2\x86\x92 F");
+		expect("another root, another height", foundation("tree", "check", tree, 5).result("height"), "4");
+		expect("a cycle is not a tree", foundation("tree", "check", makeGraph(3, false, { {0,1,1}, {1,2,1}, {2,0,1} })).result("reason"),
+			"it has the cycle A \xE2\x86\x92 B \xE2\x86\x92 C \xE2\x86\x92 A");
+		expect("two pieces are not a tree", foundation("tree", "check", makeGraph(4, false, { {0,1,1}, {2,3,1} })).result("reason"), "it is in 2 pieces");
+		// Five vertices and four edges, yet no tree: the count alone does not decide.
+		expect("right count, still not a tree", foundation("tree", "check", house).result("reason"),
+			"it is in 2 pieces and it has the cycle A \xE2\x86\x92 B \xE2\x86\x92 C \xE2\x86\x92 A");
+		expect("arrows into one vertex can still be a tree", foundation("tree", "check", makeGraph(3, true, { {0,1,1}, {2,1,1} })).result("height"), "2");
+		expect("a single vertex is a tree", foundation("tree", "check", makeGraph(1, false, {})).result("height"), "0");
+		expect("tree needs a root", isError(runFromText("algorithm tree\nnode 0 0 A\n")), "error");
+
+		// Types of trees.
+		const auto treeTypes = [&](const std::vector<std::string>& places) { return foundation("tree-types", "check", binaryTree(places)).result("types"); };
+		expect("general tree", foundation("tree-types", "check", tree).result("types"), "general");
+		expect("perfect search tree", treeTypes({ "4", "2", "6", "1", "3", "5", "7" }), "binary, full, complete, perfect, balanced and a search tree");
+		expect("complete max-heap", treeTypes({ "9", "7", "8", "3", "6", "5" }), "binary, complete, balanced and a max-heap");
+		expect("min-heap", treeTypes({ "1", "3", "2" }), "binary, full, complete, perfect, balanced and a min-heap");
+		expect("full but uneven", treeTypes({ "A", "B", "C", "", "", "D", "E" }), "binary, full and balanced");
+		expect("chain to the right", treeTypes({ "1", "", "2", "", "", "", "3" }), "binary and a search tree");
+		expect("gap in the last level", treeTypes({ "A", "B", "C", "", "D" }), "binary and balanced");
+		// 6 is a right child and larger than its parent 3, but it is left of 5.
+		expect("a grandchild can break the order", foundation("tree-types", "check", binaryTree({ "5", "3", "8", "2", "6" })).result("search"), "false");
+		expect("equal numbers are not a search tree", foundation("tree-types", "check", binaryTree({ "5", "5" })).result("search"), "false");
+		expect("types of a non-tree", foundation("tree-types", "check", house).result("tree"), "false");
+		expect("tree tour", foundation("tree-types", "tour", tree).result("examples"), "9");
+	}
+
 	void testCycles()
 	{
 		const Graph dag = makeGraph(4, true, { {0,1,1}, {0,2,1}, {1,3,1}, {2,3,1} });
@@ -1547,7 +1642,7 @@ namespace
 			const std::string extra = algorithm == "maxflow" || algorithm == "vdp" ? "strategy dfs\n" : "";
 			expect("200-vertex chain (" + algorithm + ")", isError(runFromText("algorithm " + algorithm + "\n" + extra + chain)), "ok");
 		}
-		expect("catalog size", std::to_string(catalog().size()), "27");
+		expect("catalog size", std::to_string(catalog().size()), "31");
 		const std::string menu = catalogJson();
 		const auto inTrack = [&](const std::string& track)
 		{
@@ -1555,7 +1650,7 @@ namespace
 			for (std::size_t at = 0; (at = menu.find("\"track\":\"" + track + "\"", at)) != std::string::npos; at++) count++;
 			return std::to_string(count);
 		};
-		expect("algorithms in each track", inTrack("graphs") + " " + inTrack("security") + " " + inTrack("ai"), "10 11 6");
+		expect("algorithms in each track", inTrack("foundations") + " " + inTrack("graphs") + " " + inTrack("security") + " " + inTrack("ai"), "4 10 11 6");
 		Request emptyHash;
 		emptyHash.algorithm = "sha256";
 		emptyHash.mode = "hash";
@@ -1603,6 +1698,7 @@ int main()
 {
 	testTraversal();
 	testCycles();
+	testFoundations();
 	testShortestPaths();
 	testMaxFlow();
 	testVertexDisjointPaths();
