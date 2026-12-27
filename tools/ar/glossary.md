@@ -148,6 +148,15 @@ same word. Add a term here before using a new one. Digits stay 0-9 everywhere.
 | quicksort | الترتيب السريع |  |
 | pivot | محور |  |
 | swap | تبديل |  |
+| bit | بت |  |
+| byte | بايت |  |
+| hexadecimal | النظام الست عشري |  |
+| remainder, modulo | باقي القسمة |  |
+| prime number | عدد أولي |  |
+| feature | سمة |  |
+| nearest neighbours | أقرب الجيران |  |
+| learning rate | معدل التعلم |  |
+| weight (of a model) | وزن |  |
 
 Kept in English on Arabic pages: vertex labels on the canvas (Port, J1, Ann, ...), the step
 messages, panels and pseudocode the C++ core writes, code, hex and hashes, and the names

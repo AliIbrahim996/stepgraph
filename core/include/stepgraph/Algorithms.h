@@ -455,6 +455,24 @@ namespace stepgraph
 	void runQuicksort(const Request& request, Tracer& tracer);
 	//! @returns "" when the list can be used, otherwise a message for the user.
 	std::string quicksortProblem(const Request& request);
+	//! One byte in bits and hex: `message` is a number from 0 to 255 or one ASCII character.
+	//! Results: "number", "bits", "hex", "ones", "character".
+	void runBinary(const Request& request, Tracer& tracer);
+	//! @returns "" when the byte can be read, otherwise a message for the user.
+	std::string binaryProblem(const Request& request);
+	//! Mode "remainder": the number in `message` divided by `size` (5 to 12). Results: "number", "by", "quotient",
+	//! "remainder", "same". Mode "primes": the primes up to 50. Results: "count", "primes".
+	void runModulo(const Request& request, Tracer& tracer);
+	//! @returns "" when the numbers can be used, otherwise a message for the user.
+	std::string moduloProblem(const Request& request);
+	//! k nearest neighbours: classifies the fruit "size sweetness" in `points` with `clusters` (1, 3 or 5) neighbours.
+	//! Results: "answer", "lemons", "apples", "nearest", "k".
+	void runDataPoints(const Request& request, Tracer& tracer);
+	//! @returns "" when the fruit can be used, otherwise a message for the user.
+	std::string dataPointsProblem(const Request& request);
+	//! A one-number model learns a price from three examples; `rate` is "good", "small" or "large".
+	//! Results: "w", "rounds", "updates", "guess", "rate", "outcome" ("learned", "slow" or "worse").
+	void runLearning(const Request& request, Tracer& tracer);
 	//! Merkle tree over 4 to 8 items given in `message`, separated by commas: build the root and
 	//! prove item `item` (mode "prove"), or change it to message2 (mode "tamper"). Results: "root",
 	//! "proofLength", "valid", and in "tamper" mode "newRoot".

@@ -117,6 +117,10 @@ namespace stepgraph
 		const Option recursionModeOption{ "mode", "Work out", { { "factorial", "Factorial" }, { "fibonacci", "Fibonacci number" } } };
 		const Option recursionSizeOption{ "item", "n =", { { "4", "4" }, { "1", "1" }, { "2", "2" }, { "3", "3" }, { "5", "5" } } };
 		const Option pivotOption{ "mode", "Pivot", { { "last", "The last number" }, { "middle", "The middle number" } } };
+		const Option moduloModeOption{ "mode", "Mode", { { "remainder", "Remainders" }, { "primes", "Primes up to 50" } } };
+		const Option divisorOption{ "size", "Divide by", { { "12", "12 (a clock)" }, { "7", "7 (a week)" }, { "5", "5" }, { "8", "8" }, { "10", "10" } }, { "remainder" } };
+		const Option neighboursOption{ "k", "Neighbours to ask (k)", { { "3", "3" }, { "1", "1" }, { "5", "5" } } };
+		const Option correctionOption{ "rate", "Size of the corrections", { { "good", "0.1 (just right)" }, { "small", "0.02 (too small)" }, { "large", "0.5 (too large)" } } };
 		const Option algorithmModeOption{ "mode", "Work out", {
 			{ "largest", "The largest number" }, { "smallest", "The smallest number" }, { "sum", "The sum" } } };
 		const Option bigOSizeOption{ "size", "Compare at n =", {
@@ -261,6 +265,21 @@ namespace stepgraph
 					"Trees come in types: general, binary, full, complete, perfect, balanced, search tree and heap. "
 					"Check which ones your own tree is, or take a tour with a small example of each.",
 					"O(V + E) time, O(V) space", Need::Required, Need::No, false, "", { treeTypesModeOption }, &runTreeTypes },
+				numberAlgorithm({ "binary", "Bits, bytes and hex", "Foundations",
+					"Computers store everything as bits: zeros and ones. See how a number or a letter becomes eight bits, one byte, and how hex writes it with just two signs.",
+					"O(1) for one byte", Need::No, Need::No, false, "", {}, &runBinary },
+					{ { "message", "A number from 0 to 255, or one letter", "M", 3, {} } }, "tree"),
+				numberAlgorithm({ "modulo", "Remainders and primes", "Foundations",
+					"What is left over after dividing is the remainder. Primes are the numbers that nothing divides evenly except 1 and themselves. Modern encryption is built on these two ideas.",
+					"Remainder: O(1). Primes up to n: O(n log log n)", Need::No, Need::No, false, "", { moduloModeOption, divisorOption }, &runModulo },
+					{ shownInModes({ "message", "Number", "29", 3, {} }, { "remainder" }) }, "tree"),
+				numberAlgorithm({ "data-points", "Data points and features", "Foundations",
+					"AI needs numbers. Every fruit becomes a point with two features, its size and its sweetness. A new fruit is recognised by asking its nearest neighbours.",
+					"O(n) for n examples", Need::No, Need::No, false, "", { neighboursOption }, &runDataPoints },
+					{ { "points", "New fruit: size and sweetness (0 to 10)", "6 6", 12, {} } }, "plot"),
+				numberAlgorithm({ "learning", "Learning from mistakes", "Foundations",
+					"How does a machine learn? It guesses, measures its mistake and corrects itself a little, again and again. Watch a tiny model find the price of a taxi kilometre.",
+					"O(n) per round over n examples", Need::No, Need::No, false, "", { correctionOption }, &runLearning }, {}, "plot"),
 				{ "bfs", "Breadth-first search", "Traversal",
 					"Explores the graph in rings around the source: first every vertex one edge away, then two edges away, and so on. "
 					"A queue keeps the vertices in the order they were discovered, which is why BFS finds the path with the fewest edges.",
@@ -756,6 +775,21 @@ namespace stepgraph
 			if (info->id == "quicksort")
 			{
 				const std::string problem = quicksortProblem(request);
+				if (!problem.empty()) return problem;
+			}
+			if (info->id == "binary")
+			{
+				const std::string problem = binaryProblem(request);
+				if (!problem.empty()) return problem;
+			}
+			if (info->id == "modulo")
+			{
+				const std::string problem = moduloProblem(request);
+				if (!problem.empty()) return problem;
+			}
+			if (info->id == "data-points")
+			{
+				const std::string problem = dataPointsProblem(request);
 				if (!problem.empty()) return problem;
 			}
 			if (info->id == "rsa")

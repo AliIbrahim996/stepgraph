@@ -17,6 +17,10 @@ const { graphFromSample, requestText, DEFAULT_SCALE } = window.STEPGRAPH_REQUEST
 
 // For each demo: values the outcome must have, and text the explanation must contain.
 const EXPECTED = {
+  binary: { colour: { hex: 'F2', says: ['The byte 242 is F2', '11110010'] } },
+  modulo: { weekday: { remainder: '5', says: ['Full weeks: 5', 'Saturday'] } },
+  'data-points': { checkout: { answer: 'apple', says: ['The till suggests: apple', 'Votes for apple: 2'] } },
+  learning: { taxi: { outcome: 'learned', says: ['10.47', 'only 6 corrections'] } },
   recursion: { photo: { answer: '24', says: ['Different photos: 24', '3,628,800'] } },
   'insertion-sort': { cards: { sorted: '2, 4, 5, 6, 9, 10, 12', says: ['2, 4, 5, 6, 9, 10, 12', 'Comparisons'] } },
   'merge-sort': { exams: { merges: '7', says: ['120, 156, 203', 'only 3 rounds'] } },
@@ -94,6 +98,12 @@ function deleteNode(graph, label, ends) {
 
 // Demos as the user changes them, following a "Try this" or poking at the explanation.
 const VARIANTS = [
+  { algorithm: 'binary', use: 'colour', options: { message: '165' }, expect: { hex: 'A5' }, says: ['The byte 165 is A5'] },
+  { algorithm: 'modulo', use: 'weekday', options: { message: '14' }, expect: { remainder: '0' }, says: ['Days left over: 0', 'Monday'] },
+  { algorithm: 'modulo', use: 'weekday', options: { mode: 'primes' }, expect: { count: '15' }, says: ['Choose remainders'] },
+  { algorithm: 'data-points', use: 'checkout', options: { k: '1' }, expect: { answer: 'lemon' }, says: ['The till suggests: lemon'] },
+  { algorithm: 'learning', use: 'taxi', options: { rate: 'large' }, expect: { outcome: 'worse' }, says: ['every one overshoots'] },
+  { algorithm: 'learning', use: 'taxi', options: { rate: 'small' }, expect: { outcome: 'slow' }, says: ['many more rounds'] },
   { algorithm: 'recursion', use: 'photo', options: { item: '5' }, expect: { answer: '120' }, says: ['Friends: 5', '120'] },
   { algorithm: 'insertion-sort', use: 'cards', options: { message: '2, 4, 5, 6, 9, 10, 12' }, expect: { moves: '0' }, says: ['Cards pushed along: 0'] },
   { algorithm: 'merge-sort', use: 'exams', options: { message: '2, 1' }, expect: { merges: '1' }, says: ['1, 2'] },

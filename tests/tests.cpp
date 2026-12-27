@@ -315,6 +315,75 @@ namespace
 		expect("sorts reject words", runs("algorithm quicksort\nmode last\nmessage 1,x\n"), "error");
 	}
 
+	void testNumbersAndLearning()
+	{
+		const auto runs = [](const std::string& text) { return runFromText(text).rfind("{\"error\"", 0) != 0 ? "ok" : "error"; };
+		const auto run = [](void (*algorithm)(const Request&, Tracer&), const Request& request)
+		{
+			Tracer tracer;
+			algorithm(request, tracer);
+			return tracer;
+		};
+		bool same = true;
+		for (int value = 0; value < 256; value++)
+		{
+			Request request;
+			request.message = std::to_string(value);
+			const Tracer tracer = run(runBinary, request);
+			char hex[8];
+			std::snprintf(hex, sizeof hex, "%02X", value);
+			same = same && tracer.result("hex") == hex && std::stoi(tracer.result("bits"), nullptr, 2) == value && tracer.result("bits").size() == 8;
+		}
+		expect("bits and hex of every byte", same ? "true" : "false", "true");
+		Request letter;
+		letter.message = "M";
+		expect("a letter is a number", run(runBinary, letter).result("number") + " " + run(runBinary, letter).result("bits") + " " + run(runBinary, letter).result("hex"), "77 01001101 4D");
+		expect("a byte ends at 255", runs("algorithm binary\nmessage 256\n"), "error");
+		expect("one character only", runs("algorithm binary\nmessage Mo\n"), "error");
+
+		same = true;
+		for (int n = 5; n <= 12; n++) for (int number = 0; number < 6 * n; number++)
+		{
+			Request request;
+			request.mode = "remainder";
+			request.size = n;
+			request.message = std::to_string(number);
+			const Tracer tracer = run(runModulo, request);
+			same = same && tracer.result("remainder") == std::to_string(number % n) && tracer.result("quotient") == std::to_string(number / n);
+		}
+		expect("remainders", same ? "true" : "false", "true");
+		expect("remainders fit the picture", runs("algorithm modulo\nmode remainder\nsize 5\nmessage 30\n"), "error");
+		expect("remainders need a number", runs("algorithm modulo\nmode remainder\nsize 7\nmessage -1\n"), "error");
+		Request sieve;
+		sieve.mode = "primes";
+		expect("primes up to 50", run(runModulo, sieve).result("count") + ": " + run(runModulo, sieve).result("primes"), "15: 2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47");
+
+		const auto fruit = [&](const std::string& at, int k)
+		{
+			Request request;
+			request.points = at;
+			request.clusters = k;
+			const Tracer tracer = run(runDataPoints, request);
+			return tracer.result("answer") + " " + tracer.result("lemons") + " " + tracer.result("apples");
+		};
+		expect("one neighbour is misled", fruit("6 6", 1), "lemon 1 0");
+		expect("three neighbours vote", fruit("6 6", 3), "apple 1 2");
+		expect("a clear lemon", fruit("3 3", 5), "lemon 5 0");
+		expect("one fruit only", runs("algorithm data-points\nk 3\npoints 1 1, 2 2\n"), "error");
+		expect("a fruit inside the plot", runs("algorithm data-points\nk 3\npoints 11 2\n"), "error");
+
+		const auto learn = [&](const std::string& rate)
+		{
+			Request request;
+			request.rate = rate;
+			const Tracer tracer = run(runLearning, request);
+			return tracer.result("w") + " " + tracer.result("rounds") + " " + tracer.result("outcome");
+		};
+		expect("learning finds the price", learn("good"), "2.993 2 learned");
+		expect("small corrections are slow", learn("small").substr(learn("small").size() - 6), "4 slow");
+		expect("large corrections overshoot", learn("large").substr(learn("large").size() - 5), "worse");
+	}
+
 	void testFoundations()
 	{
 		const auto isError = [](const std::string& result) { return result.rfind("{\"error\"", 0) == 0 ? "error" : "ok"; };
@@ -1826,7 +1895,7 @@ namespace
 			const std::string extra = algorithm == "maxflow" || algorithm == "vdp" ? "strategy dfs\n" : "";
 			expect("200-vertex chain (" + algorithm + ")", isError(runFromText("algorithm " + algorithm + "\n" + extra + chain)), "ok");
 		}
-		expect("catalog size", std::to_string(catalog().size()), "43");
+		expect("catalog size", std::to_string(catalog().size()), "47");
 		const std::string menu = catalogJson();
 		const auto inTrack = [&](const std::string& track)
 		{
@@ -1834,7 +1903,7 @@ namespace
 			for (std::size_t at = 0; (at = menu.find("\"track\":\"" + track + "\"", at)) != std::string::npos; at++) count++;
 			return std::to_string(count);
 		};
-		expect("algorithms in each track", inTrack("foundations") + " " + inTrack("graphs") + " " + inTrack("security") + " " + inTrack("ai"), "16 10 11 6");
+		expect("algorithms in each track", inTrack("foundations") + " " + inTrack("graphs") + " " + inTrack("security") + " " + inTrack("ai"), "20 10 11 6");
 		Request emptyHash;
 		emptyHash.algorithm = "sha256";
 		emptyHash.mode = "hash";
@@ -1885,6 +1954,7 @@ int main()
 	testFirstSteps();
 	testDataStructures();
 	testSorting();
+	testNumbersAndLearning();
 	testFoundations();
 	testShortestPaths();
 	testMaxFlow();

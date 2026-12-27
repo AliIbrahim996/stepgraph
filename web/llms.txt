@@ -22,6 +22,10 @@ Stepgraph is made by Tech with Ali (@techWithAli). Every algorithm is implemente
 - [Types of graphs](https://aliibrahim996.github.io/stepgraph/learn/types-of-graphs/): Graphs are sorted by a few yes-or-no questions.
 - [Tree basics](https://aliibrahim996.github.io/stepgraph/learn/what-is-a-tree/): A tree is a connected graph without a cycle.
 - [Types of trees](https://aliibrahim996.github.io/stepgraph/learn/types-of-trees/): Types of trees are rules about shape or about order.
+- [Bits, bytes and hex](https://aliibrahim996.github.io/stepgraph/learn/binary-and-hexadecimal/): A bit is a 0 or a 1, and eight bits are a byte.
+- [Remainders and primes](https://aliibrahim996.github.io/stepgraph/learn/modulo-and-prime-numbers/): The remainder is what is left over after dividing: 29 divided by 12 is 2 with 5 left, so 29 mod 12 = 5.
+- [Data points and features](https://aliibrahim996.github.io/stepgraph/learn/data-points-and-features/): A feature is a number that describes something, such as the size of a fruit.
+- [Learning from mistakes](https://aliibrahim996.github.io/stepgraph/learn/how-machines-learn/): A machine learns by guessing, measuring its mistake and correcting itself a little, over and over.
 - [Breadth-first search (BFS)](https://aliibrahim996.github.io/stepgraph/learn/breadth-first-search/): Breadth-first search (BFS) explores a graph in rings around a starting vertex: first every vertex one edge away, then every vertex two edges away, and so on.
 - [Depth-first search (DFS)](https://aliibrahim996.github.io/stepgraph/learn/depth-first-search/): Depth-first search (DFS) explores a graph by following one path as deep as it can go, then backing up to the most recent vertex with an unexplored edge.
 - [Cycle detection](https://aliibrahim996.github.io/stepgraph/learn/cycle-detection/): To detect a cycle in a directed graph, run depth-first search and colour each vertex white (unvisited), grey (on the current path) or black (finished).
@@ -58,7 +62,7 @@ Stepgraph is made by Tech with Ali (@techWithAli). Every algorithm is implemente
 ## Facts
 
 - Free, no sign-up, nothing to install; runs in any modern browser.
-- Algorithms: What is an algorithm?, How fast is it? (Big-O), Arrays and linked lists, Linear and binary search, Stack, Queue, Priority queue (heap), Hash table, Recursion, Insertion sort, Merge sort, Quicksort, Graph basics, Types of graphs, Tree basics, Types of trees, Breadth-first search (BFS), Depth-first search (DFS), Cycle detection, Dijkstra's algorithm, A* search, Greedy best-first search, Maximum flow, Vertex-disjoint paths, Eight queens (backtracking), Travelling salesman problem (TSP), Caesar cipher, Vigenère cipher, XOR and one-time pad, SHA-256, Password hashing, HMAC, RSA, Diffie-Hellman, Digital signatures, AES, Merkle tree, K-means, Perceptron, Minimax, Neural network, Q-learning, Decision tree.
+- Algorithms: What is an algorithm?, How fast is it? (Big-O), Arrays and linked lists, Linear and binary search, Stack, Queue, Priority queue (heap), Hash table, Recursion, Insertion sort, Merge sort, Quicksort, Graph basics, Types of graphs, Tree basics, Types of trees, Bits, bytes and hex, Remainders and primes, Data points and features, Learning from mistakes, Breadth-first search (BFS), Depth-first search (DFS), Cycle detection, Dijkstra's algorithm, A* search, Greedy best-first search, Maximum flow, Vertex-disjoint paths, Eight queens (backtracking), Travelling salesman problem (TSP), Caesar cipher, Vigenère cipher, XOR and one-time pad, SHA-256, Password hashing, HMAC, RSA, Diffie-Hellman, Digital signatures, AES, Merkle tree, K-means, Perceptron, Minimax, Neural network, Q-learning, Decision tree.
 
 ## بالعربية
 
@@ -82,6 +86,10 @@ Stepgraph is made by Tech with Ali (@techWithAli). Every algorithm is implemente
 - [أنواع البيان](https://aliibrahim996.github.io/stepgraph/ar/learn/types-of-graphs/): يُصنَّف البيان ببضعة أسئلة جوابها نعم أو لا.
 - [أساسيات الشجرة](https://aliibrahim996.github.io/stepgraph/ar/learn/what-is-a-tree/): الشجرة بيان متصل بلا دورات.
 - [أنواع الأشجار](https://aliibrahim996.github.io/stepgraph/ar/learn/types-of-trees/): أنواع الأشجار قواعد تخص الشكل أو الترتيب.
+- [البتات والبايتات وhex](https://aliibrahim996.github.io/stepgraph/ar/learn/binary-and-hexadecimal/): البت (bit) هو 0 أو 1، وكل ثماني بتات بايت (byte).
+- [البواقي والأعداد الأولية](https://aliibrahim996.github.io/stepgraph/ar/learn/modulo-and-prime-numbers/): الباقي هو ما يتبقى بعد القسمة: 29 على 12 يساوي 2 ويتبقى 5، فيكون 29 mod 12 = 5.
+- [نقاط البيانات والسمات](https://aliibrahim996.github.io/stepgraph/ar/learn/data-points-and-features/): السمة (feature) رقم يصف شيئًا ما، مثل حجم فاكهة.
+- [التعلم من الأخطاء](https://aliibrahim996.github.io/stepgraph/ar/learn/how-machines-learn/): تتعلم الآلة بأن تخمّن وتقيس خطأها وتصحّح نفسها قليلًا، مرة بعد مرة.
 - [البحث بالعرض أولًا (BFS)](https://aliibrahim996.github.io/stepgraph/ar/learn/breadth-first-search/): يستكشف البحث بالعرض أولًا (BFS) البيان في حلقات حول رأس البداية: أولًا كل رأس يبعد حافة واحدة، ثم كل رأس يبعد حافتين، وهكذا.
 - [البحث بالعمق أولًا (DFS)](https://aliibrahim996.github.io/stepgraph/ar/learn/depth-first-search/): يستكشف البحث بالعمق أولًا (DFS) البيان باتباع مسار واحد إلى أعمق نقطة ممكنة، ثم يتراجع إلى أحدث رأس لديه حافة لم تُستكشف.
 - [اكتشاف الدورات](https://aliibrahim996.github.io/stepgraph/ar/learn/cycle-detection/): لاكتشاف دورة في بيان موجّه، شغّل البحث بالعمق أولًا ولوّن كل رأس بالأبيض (لم يُزر) أو الرمادي (على المسار الحالي) أو الأسود (منتهٍ).
