@@ -417,6 +417,26 @@ namespace stepgraph
 	void runSearching(const Request& request, Tracer& tracer);
 	//! @returns "" when the list and the target can be used, otherwise a message for the user.
 	std::string searchingProblem(const Request& request);
+	//! Stack: `message` lists items to push, and the word "remove" pops one (at most 14 entries, 6 on the
+	//! stack at a time). Results: "taken", "left", "top", "added", "removed", "most", "misses" (pops of an empty stack).
+	void runStack(const Request& request, Tracer& tracer);
+	//! @returns "" when the list can be shown, otherwise a message for the user.
+	std::string stackProblem(const Request& request);
+	//! Queue: like the stack, first in first out, at most 8 items in all.
+	//! Results: "taken", "left", "front", "added", "removed", "waiting", "misses".
+	void runQueue(const Request& request, Tracer& tracer);
+	//! @returns "" when the list can be shown, otherwise a message for the user.
+	std::string queueProblem(const Request& request);
+	//! Priority queue as a binary min-heap: numbers are added, "remove" takes the smallest.
+	//! Results: "taken", "heap" (in array order), "next", "removed", "left", "swaps", "misses".
+	void runHeap(const Request& request, Tracer& tracer);
+	//! @returns "" when the list can be shown, otherwise a message for the user.
+	std::string heapProblem(const Request& request);
+	//! Hash table with chains: adds the words in `message` to `size` buckets, then looks for `key`.
+	//! Results: "found", "looks", "bucket", "collisions", "longest", "count", "size", "target".
+	void runHashTable(const Request& request, Tracer& tracer);
+	//! @returns "" when the words can be used, otherwise a message for the user.
+	std::string hashTableProblem(const Request& request);
 	//! Merkle tree over 4 to 8 items given in `message`, separated by commas: build the root and
 	//! prove item `item` (mode "prove"), or change it to message2 (mode "tamper"). Results: "root",
 	//! "proofLength", "valid", and in "tamper" mode "newRoot".

@@ -23,6 +23,7 @@ add_library(stepgraph_core STATIC
   core/src/algorithms/EightQueens.cpp
   core/src/algorithms/Foundations.cpp
   core/src/algorithms/FirstSteps.cpp
+  core/src/algorithms/DataStructures.cpp
   core/src/algorithms/TravellingSalesman.cpp
   core/src/algorithms/Ciphers.cpp
   core/src/algorithms/Xor.cpp

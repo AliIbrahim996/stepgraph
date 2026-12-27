@@ -201,6 +201,8 @@
 /* ---- Phones ---- */
 
 @media (max-width: 640px) {
+  /* On a small screen the button would cover the picture: it moves between the step number and the tag. */
+  .lessonReplay { right: auto; bottom: auto; left: 50%; top: calc(100% + 11px); transform: translateX(-50%); z-index: 1; }
   .lessonBar { flex-wrap: wrap; }
   .learnPage .lessonBar h2 { order: 3; flex: 1 0 100%; }
   .lessonNav { flex-wrap: wrap; }

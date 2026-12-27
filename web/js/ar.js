@@ -300,6 +300,11 @@
 
     // ---- Catalogue words from the C++ core
     'Foundations': 'الأساسيات',
+    'Items to add; write remove to take one off': 'عناصر للإضافة؛ اكتب remove لسحب عنصر',
+    'Items to add; write remove to take one out': 'عناصر للإضافة؛ اكتب remove لإخراج عنصر',
+    'Numbers to add; write remove to take the smallest': 'أرقام للإضافة؛ اكتب remove لأخذ الأصغر',
+    'Words (2 to 8, separated by commas)': 'كلمات (من 2 إلى 8، تفصل بينها فواصل)',
+    'Buckets': 'الدلاء',
     'Work out': 'احسب',
     'The largest number': 'أكبر رقم',
     'The smallest number': 'أصغر رقم',
@@ -412,6 +417,14 @@
   };
 
   const catalog = {
+    'stack': { name: 'المكدس', complexity: 'الإضافة O(1) والسحب O(1)',
+      description: 'المكدس كومة: العنصر الذي تضيفه أخيرًا هو أول ما تأخذه. وتستخدمه أزرار التراجع وزر الرجوع في المتصفح والبحث بالعمق أولًا.' },
+    'queue': { name: 'الطابور', complexity: 'الانضمام O(1) والخروج O(1)',
+      description: 'الطابور صف انتظار: العنصر الذي جاء أولًا يخرج أولًا. وتستخدمه الطابعات والخوادم والبحث بالعرض أولًا.' },
+    'heap': { name: 'طابور الأولوية (الكومة)', complexity: 'الإضافة O(log n)، وأخذ الأصغر O(log n)، والنظر إليه O(1)',
+      description: 'يعطي طابور الأولوية أصغر رقم أولًا مهما كان وقت إضافته. وتفعل الكومة ذلك بسرعة: فهي شجرة لا يكون فيها أي أب أكبر من أبنائه. وتستخدمها خوارزمية ديكسترا لاختيار أقرب مكان.' },
+    'hash-table': { name: 'جدول التجزئة', complexity: 'الإضافة والبحث O(1) في المتوسط، وO(n) في أسوأ حالة',
+      description: 'يجد جدول التجزئة الكلمة فورًا تقريبًا مهما كان عدد الكلمات فيه. تُحوَّل حروف الكلمة إلى رقم، ويقول ذلك الرقم في أي دلو تبحث.' },
     'algorithm-basics': { name: 'ما الخوارزمية؟', complexity: 'O(n): نظرة واحدة إلى كل رقم',
       description: 'الخوارزمية قائمة من الخطوات الواضحة تحوّل مُدخلًا إلى مُخرج. شاهد خوارزمية صغيرة جدًا تجد أكبر رقم في قائمة: تنظر إلى رقم بعد آخر ولا تتذكر إلا الأفضل حتى الآن.' },
     'big-o': { name: 'ما سرعتها؟ (Big-O)', complexity: 'من الأسرع إلى الأبطأ: O(1) ثم O(log n) ثم O(n) ثم O(n log n) ثم O(n²)',
@@ -487,6 +500,19 @@
   // The legend words some algorithms give their colours in the C++ core (nodeLegend / edgeLegend).
   // tools/build-site.js reads them from core/src and stops when one has no Arabic here.
   const legend = {
+    'Followed now': 'نتبعه الآن',
+    'Next word in the same bucket': 'الكلمة التالية في الدلو نفسه',
+    'Word being added or compared': 'الكلمة التي تُضاف أو تُقارن',
+    'Bucket chosen by the sum': 'الدلو الذي اختاره المجموع',
+    'Parent and child': 'أب وابن',
+    'Smallest number, at the root': 'أصغر رقم، في الجذر',
+    'Compared with it': 'يُقارن به',
+    'Number that moves': 'الرقم المتحرك',
+    'Has left': 'خرج',
+    'Front of the queue': 'مقدمة الطابور',
+    'Just taken out': 'أُخذ للتو',
+    'Top of the stack': 'قمة المكدس',
+    'Just added': 'أضيف للتو',
     'Found': 'وُجد',
     'Ruled out': 'مستبعد',
     'Target can still be here': 'قد يكون الهدف هنا',

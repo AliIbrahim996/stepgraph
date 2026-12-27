@@ -56,6 +56,10 @@ The menu, the home page and the Learn pages group them into three tracks: **Grap
 | How fast is it? (Big-O) | the growth curves from O(1) to O(n²), and the steps each needs for up to a million items |
 | Arrays and linked lists | reading and adding an item in both, side by side |
 | Linear and binary search | both searches on the same numbers, with the parts binary search rules out |
+| Stack | pushing and popping your own items, with the empty stack |
+| Queue | joining at the back and leaving at the front |
+| Priority queue (heap) | adding numbers and taking the smallest, as a tree and as an array |
+| Hash table | words in 2 to 7 buckets, collisions, and finding a word |
 | Graph basics | vertices, edges, neighbours, degrees, a path, a cycle and connected pieces, on the graph you draw |
 | Types of graphs | which types your graph is (directed, weighted, connected, cyclic, DAG, bipartite, complete), or a tour with an example of each |
 | Tree basics | whether your drawing is a tree and why not, then root, parents, children, leaves, height and subtrees |
@@ -182,6 +186,10 @@ edge that carries flow. In the A* demos, a car, hero or robot drives the route o
 | How fast is it? (Big-O) | why did the app become slow? |
 | Arrays and linked lists | adding a song to the playlist |
 | Linear and binary search | finding a book by its number |
+| Stack | how does Undo work? |
+| Queue | whose document is printed next? |
+| Priority queue (heap) | who is treated first in the emergency room? |
+| Hash table | how does your phone find a contact at once? |
 | Graph basics | reading a metro map |
 | Types of graphs | can these courses be taken in some order? |
 | Tree basics | the folders on your disk |

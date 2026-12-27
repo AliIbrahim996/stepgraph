@@ -17,6 +17,10 @@ const { graphFromSample, requestText, DEFAULT_SCALE } = window.STEPGRAPH_REQUEST
 
 // For each demo: values the outcome must have, and text the explanation must contain.
 const EXPECTED = {
+  stack: { undo: { taken: 'picture, bold', says: ['picture, bold', 'typing, color'] } },
+  queue: { printer: { taken: 'letter, essay', says: ['letter, essay', 'photos', 'waiting: 2'] } },
+  heap: { emergency: { taken: '8, 12', says: ['8, 12', 'number 27'] } },
+  'hash-table': { contacts: { found: 'true', says: ['Omar', 'bucket'] } },
   'algorithm-basics': { cheapest: { answer: '45', says: ['45', 'in shop 4', '7 comparisons'] } },
   'big-o': { growingapp: { logarithmic: '20', says: ['1,000,000,000,000', 'about 17 minutes'] } },
   arrays: { playlist: { moves: '4', says: ['Rain, Moon, Sun', '4 songs', '3 nodes'] } },
@@ -86,6 +90,10 @@ function deleteNode(graph, label, ends) {
 
 // Demos as the user changes them, following a "Try this" or poking at the explanation.
 const VARIANTS = [
+  { algorithm: 'stack', use: 'undo', options: { message: 'typing, bold, remove, remove' }, expect: { left: '' }, says: ['bold, typing'] },
+  { algorithm: 'queue', use: 'printer', options: { message: 'letter, remove' }, expect: { waiting: '0' }, says: ['Nothing is waiting'] },
+  { algorithm: 'heap', use: 'emergency', options: { message: '30, 12, 45, 1, remove' }, expect: { taken: '1' }, says: ['number 12'] },
+  { algorithm: 'hash-table', use: 'contacts', options: { key: 'Zain' }, expect: { found: 'false' }, says: ['not in your contacts'] },
   { algorithm: 'algorithm-basics', use: 'cheapest', options: { mode: 'sum' }, expect: { answer: '445' }, says: ['445', '8 prices'] },
   { algorithm: 'big-o', use: 'growingapp', options: { size: '100' }, expect: { quadratic: '10000' }, says: ['less than a second'] },
   { algorithm: 'arrays', use: 'playlist', options: { item: '5' }, expect: { moves: '1' }, says: ['1 song', '6 nodes'] },
