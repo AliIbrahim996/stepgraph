@@ -113,6 +113,7 @@ namespace stepgraph
 			{ "check", "Check my graph" }, { "tour", "Tour: an example of each type" } } };
 		const Option treeTypesModeOption{ "mode", "Mode", {
 			{ "check", "Check my tree" }, { "tour", "Tour: an example of each type" } } };
+		const Option bucketsOption{ "size", "Buckets", { { "7", "7" }, { "5", "5" }, { "3", "3" }, { "2", "2" } } };
 		const Option algorithmModeOption{ "mode", "Work out", {
 			{ "largest", "The largest number" }, { "smallest", "The smallest number" }, { "sum", "The sum" } } };
 		const Option bigOSizeOption{ "size", "Compare at n =", {
@@ -208,6 +209,24 @@ namespace stepgraph
 					"Linear: O(n). Binary: O(log n)", Need::No, Need::No, false, "", {}, &runSearching },
 					{ { "message", "Numbers (2 to 12, separated by commas)", "42, 7, 61, 19, 88, 3, 34, 70, 12, 55, 25", 80, {} },
 					  { "key", "Look for", "70", 5, {} } }, "tree"),
+				numberAlgorithm({ "stack", "Stack", "Foundations",
+					"A stack is a pile: the item you add last is the first one you take off. Undo buttons, the Back button of a browser and depth-first search all use one.",
+					"Push O(1), pop O(1)", Need::No, Need::No, false, "", {}, &runStack },
+					{ { "message", "Items to add; write remove to take one off", "A, B, C, remove, D, remove, remove", 120, {} } }, "tree"),
+				numberAlgorithm({ "queue", "Queue", "Foundations",
+					"A queue is a waiting line: the item that came first leaves first. Printers, servers and breadth-first search all use one.",
+					"Enqueue O(1), dequeue O(1)", Need::No, Need::No, false, "", {}, &runQueue },
+					{ { "message", "Items to add; write remove to take one out", "Ann, Bob, Cat, remove, Dan, remove", 120, {} } }, "tree"),
+				numberAlgorithm({ "heap", "Priority queue (heap)", "Foundations",
+					"A priority queue hands out the smallest number first, whenever it was added. A heap does this quickly: it is a tree in which no parent is larger than its children. "
+					"Dijkstra's algorithm uses one to pick the closest place.",
+					"Add O(log n), remove the smallest O(log n), look at it O(1)", Need::No, Need::No, false, "", {}, &runHeap },
+					{ { "message", "Numbers to add; write remove to take the smallest", "7, 4, 9, 2, 5, remove, remove", 120, {} } }, "tree"),
+				numberAlgorithm({ "hash-table", "Hash table", "Foundations",
+					"A hash table finds a word almost at once, however many words it holds. The letters of the word are turned into a number, and that number says in which bucket to look.",
+					"Add and find O(1) on average, O(n) at worst", Need::No, Need::No, false, "", { bucketsOption }, &runHashTable },
+					{ { "message", "Words (2 to 8, separated by commas)", "Ann, Bob, Cat, Dan, Eve, Max", 90, {} },
+					  { "key", "Look for", "Dan", 10, {} } }, "tree"),
 				{ "graph", "Graph basics", "Foundations",
 					"A graph is a set of things, the vertices, and the links between them, the edges. Learn the words every graph algorithm uses: "
 					"neighbour, degree, path, cycle and connected, shown one by one on the graph you draw.",
@@ -679,6 +698,26 @@ namespace stepgraph
 			if (info->id == "searching")
 			{
 				const std::string problem = searchingProblem(request);
+				if (!problem.empty()) return problem;
+			}
+			if (info->id == "stack")
+			{
+				const std::string problem = stackProblem(request);
+				if (!problem.empty()) return problem;
+			}
+			if (info->id == "queue")
+			{
+				const std::string problem = queueProblem(request);
+				if (!problem.empty()) return problem;
+			}
+			if (info->id == "heap")
+			{
+				const std::string problem = heapProblem(request);
+				if (!problem.empty()) return problem;
+			}
+			if (info->id == "hash-table")
+			{
+				const std::string problem = hashTableProblem(request);
 				if (!problem.empty()) return problem;
 			}
 			if (info->id == "rsa")

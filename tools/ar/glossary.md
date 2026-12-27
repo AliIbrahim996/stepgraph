@@ -133,6 +133,13 @@ same word. Add a term here before using a new one. Digits stay 0-9 everywhere.
 | index | فهرس |  |
 | linear search | البحث الخطي |  |
 | binary search | البحث الثنائي |  |
+| stack | مكدس |  |
+| queue | طابور |  |
+| priority queue | طابور أولوية |  |
+| heap | كومة |  |
+| hash table | جدول تجزئة |  |
+| bucket | دلو |  |
+| collision | تصادم |  |
 
 Kept in English on Arabic pages: vertex labels on the canvas (Port, J1, Ann, ...), the step
 messages, panels and pseudocode the C++ core writes, code, hex and hashes, and the names

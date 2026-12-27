@@ -2,17 +2,14 @@
 //! @author Ali Ibrahim
 //!
 //! The first lessons of the course: what an algorithm is, how fast one is (Big-O), arrays and linked
-//! lists, and linear and binary search.
-//!
-//! Lists are drawn with the "tree" layout: a row of boxes named by their index. A vertex whose name
-//! starts with @ is a heading, drawn as text from its x. Boxes without a value and idle edges are hidden.
+//! lists, and linear and binary search. Lists are drawn as boxes (see Basics.h).
 
 #include <algorithm>
 #include <cmath>
-#include <cstdlib>
 #include <string>
 #include <vector>
 
+#include "Basics.h"
 #include "Plot.h"
 #include "stepgraph/Algorithms.h"
 
@@ -20,54 +17,8 @@ namespace stepgraph
 {
 	namespace
 	{
-		const std::size_t mostNumbers = 12, leastArrayItems = 3, mostArrayItems = 8, mostItemCharacters = 10;
-		const double left = 10.0, width = 880.0;
-
-		//! The middle of slot `i` when the canvas is split into `count` slots.
-		double slotX(std::size_t i, std::size_t count) { return left + width / static_cast<double>(count) * (static_cast<double>(i) + 0.5); }
-
-		std::string amount(std::size_t n, const std::string& one, const std::string& many) { return std::to_string(n) + " " + (n == 1 ? one : many); }
-
-		//! 1234567 as "1,234,567".
-		std::string grouped(long long value)
-		{
-			std::string text = std::to_string(value);
-			for (int at = static_cast<int>(text.size()) - 3; at > 0; at -= 3) text.insert(static_cast<std::size_t>(at), ",");
-			return text;
-		}
-
-		//! Read one whole number from -9999 to 9999.
-		bool readNumber(const std::string& text, int& out)
-		{
-			char* end = nullptr;
-			const long value = std::strtol(text.c_str(), &end, 10);
-			if (text.empty() || *end != '\0' || value < -9999 || value > 9999) return false;
-			out = static_cast<int>(value);
-			return true;
-		}
-
-		//! Read a comma-separated list of 2 to 12 whole numbers.
-		//! @returns "" when it was read, otherwise a message for the user.
-		std::string readNumbers(const std::string& text, std::vector<int>& out)
-		{
-			out.clear();
-			const std::vector<std::string> items = splitItems(text);
-			if (items.size() < 2 || items.size() > mostNumbers) return "Type 2 to 12 numbers separated by commas; this list has " + std::to_string(items.size()) + ".";
-			for (const std::string& item : items)
-			{
-				int value = 0;
-				if (!readNumber(item, value)) return "Could not read \"" + item + "\". Type whole numbers from -9999 to 9999, separated by commas.";
-				out.push_back(value);
-			}
-			return "";
-		}
-
-		std::string joined(const std::vector<std::string>& items)
-		{
-			std::string out;
-			for (const std::string& item : items) out += (out.empty() ? "" : ", ") + item;
-			return out;
-		}
+		const std::size_t leastArrayItems = 3, mostArrayItems = 8, mostItemCharacters = 10;
+		const double left = 10.0;
 
 		//! How long `steps` steps take at a billion steps a second.
 		std::string duration(double steps)

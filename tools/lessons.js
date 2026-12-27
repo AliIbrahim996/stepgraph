@@ -12,6 +12,7 @@
 
 const course = [
   { chapter: 'First steps', ids: ['algorithm-basics', 'big-o', 'arrays', 'searching'] },
+  { chapter: 'Data structures', ids: ['stack', 'queue', 'heap', 'hash-table'] },
   { chapter: 'Graphs and trees', ids: ['graph', 'graph-types', 'tree', 'tree-types'] },
   { chapter: 'Graph search', ids: ['bfs', 'dfs', 'cycle'] },
   { chapter: 'Shortest paths', ids: ['dijkstra', 'astar', 'greedy'] },
@@ -166,7 +167,137 @@ const lessons = {
       {
         label: 'Recap', tag: 'Recap', from: 'end', to: 'end', focus: {},
         title: '20 looks for a million',
-        text: 'Every look throws away half, so binary search is O(log n). It only works on a sorted list. You know the first steps now. Next: graphs, which show how things are connected.',
+        text: 'Every look throws away half, so binary search is O(log n). It only works on a sorted list. You know the first steps now. Next: the stack, a simple way to store things that many algorithms use.',
+      },
+    ],
+  },
+  'stack': {
+    example: { algo: 'stack', options: { message: 'A, B, C, remove, D, remove, remove' } },
+    steps: [
+      {
+        label: 'The idea', tag: 'Concept', from: 0, to: 0, focus: {},
+        title: 'A pile of plates',
+        text: 'You put a clean plate on top of the pile, and you take the next plate from the top. A stack works the same way: you only ever touch the top.',
+      },
+      {
+        label: 'Push', tag: 'Watch', from: 1, to: 3, focus: {},
+        title: 'Add on top',
+        text: 'Adding is called push. We push A, then B, then C. C is on top now.',
+      },
+      {
+        label: 'Pop', tag: 'Watch', from: 4, to: 4, focus: {},
+        title: 'Take from the top',
+        text: 'Taking an item off is called pop. We get C, the newest item. To reach A we would have to take B off first.',
+      },
+      {
+        label: 'Mix them', tag: 'Watch', from: 5, to: 7, focus: {},
+        title: 'Push and pop as you need',
+        text: 'D goes on top of B and leaves again at once. Then B follows. Only A is left, the first one we added.',
+      },
+      {
+        label: 'Recap', tag: 'Recap', from: 'end', to: 'end', focus: {},
+        title: 'Last in, first out',
+        text: 'Push and pop take one step each, however tall the stack is. Your Undo button works like this: it takes back the newest change first. Next: the queue, which does it the other way round.',
+      },
+    ],
+  },
+  'queue': {
+    example: { algo: 'queue', options: { message: 'Ann, Bob, Cat, remove, Dan, remove' } },
+    steps: [
+      {
+        label: 'The idea', tag: 'Concept', from: 0, to: 0, focus: {},
+        title: 'A line at the checkout',
+        text: 'Whoever comes first is served first, and new people join at the end. A queue in a computer is just as fair.',
+      },
+      {
+        label: 'Enqueue', tag: 'Watch', from: 1, to: 3, focus: {},
+        title: 'Join at the back',
+        text: 'Joining is called enqueue. Ann comes first, so Ann is at the front. Bob and Cat wait behind Ann.',
+      },
+      {
+        label: 'Dequeue', tag: 'Watch', from: 4, to: 4, focus: {},
+        title: 'Leave at the front',
+        text: 'Leaving is called dequeue. Ann is served first, and now Bob is at the front. Nobody has to move: the program only remembers where the front is.',
+      },
+      {
+        label: 'Carry on', tag: 'Watch', from: 5, to: 6, focus: {},
+        title: 'Come and go',
+        text: 'Dan joins at the back, and Bob is served next. Dan came last, so Dan leaves last.',
+      },
+      {
+        label: 'Recap', tag: 'Recap', from: 'end', to: 'end', focus: {},
+        title: 'First in, first out',
+        text: 'Joining and leaving take one step each. Printers and web servers handle their work this way, and breadth-first search does too. Next: what if someone is more urgent than the others?',
+      },
+    ],
+  },
+  'heap': {
+    example: { algo: 'heap', options: { message: '7, 4, 9, 2, 5, remove, remove' } },
+    steps: [
+      {
+        label: 'The idea', tag: 'Concept', from: 0, to: 0, focus: {},
+        title: 'The most urgent one first',
+        text: 'In an emergency room, the most urgent patient is seen first, not the one who came first. A priority queue does this. Here a small number means urgent. A heap is a tree that keeps the smallest number at the root.',
+      },
+      {
+        label: 'Add', tag: 'Watch', from: 1, to: 3, focus: {},
+        title: 'Climb up',
+        text: 'A new number goes in the next free place. 4 is smaller than its parent 7, so they swap places. Now 4 is the root.',
+      },
+      {
+        label: 'Add more', tag: 'Watch', from: 4, to: 8, focus: {},
+        title: 'As far as it needs',
+        text: '9 may stay where it is. 2 is the smallest number so far, so it climbs all the way to the root. That took only two swaps.',
+      },
+      {
+        label: 'Take the smallest', tag: 'Watch', from: 9, to: 13, focus: {},
+        title: 'The root leaves',
+        text: 'After adding 5, we take the root, 2. The last number, 5, fills the gap and moves down until no child is smaller.',
+      },
+      {
+        label: 'Once more', tag: 'Watch', from: 14, to: 15, focus: {},
+        title: 'Now 4 is next',
+        text: 'We take 4, the smallest of what was left. 7 goes to the root and swaps with 5. The rule holds again.',
+      },
+      {
+        label: 'Recap', tag: 'Recap', from: 'end', to: 'end', focus: {},
+        title: 'About 20 steps for a million',
+        text: 'A number moves only along one path of the tree, so adding and removing are O(log n). Dijkstra’s algorithm uses this to pick the closest place. Next: finding any word at once.',
+      },
+    ],
+  },
+  'hash-table': {
+    example: { algo: 'hash-table', options: { size: '7', message: 'Ann, Bob, Cat, Dan, Eve, Max', key: 'Dan' } },
+    steps: [
+      {
+        label: 'The idea', tag: 'Concept', from: 0, to: 0, focus: {},
+        title: 'The word says where it is',
+        text: 'Imagine seven drawers. If the name itself tells you which drawer to open, you never have to search through all of them. A hash table works like this. Its drawers are called buckets.',
+      },
+      {
+        label: 'Do the sum', tag: 'Watch', from: 1, to: 2, focus: {},
+        title: 'From a word to a number',
+        text: 'A counts 1, B counts 2 and so on. Ann gives 1 + 14 + 14 = 29. We divide by 7, the number of buckets, and 1 is left over. So Ann goes into bucket 1.',
+      },
+      {
+        label: 'Add more', tag: 'Watch', from: 3, to: 6, focus: {},
+        title: 'Everyone gets a bucket',
+        text: 'Bob goes into bucket 5 and Cat into bucket 3. The same word always gives the same bucket.',
+      },
+      {
+        label: 'Collision', tag: 'Watch', from: 7, to: 12, focus: {},
+        title: 'Two in one bucket',
+        text: 'Dan has the same sum as Bob, so both belong in bucket 5. This is called a collision. The bucket simply keeps both, one after the other. Max and Cat share a bucket too.',
+      },
+      {
+        label: 'Find', tag: 'Watch', from: 13, to: 15, focus: {},
+        title: 'Open just one drawer',
+        text: 'Where is Dan? The sum says bucket 5. We compare with Bob, then with Dan: found. The other six buckets were never opened.',
+      },
+      {
+        label: 'Recap', tag: 'Recap', from: 'end', to: 'end', focus: {},
+        title: 'Fast for any number of words',
+        text: 'With enough buckets, finding a word takes about the same few steps for ten words or for a million. You now know the containers that most algorithms use.',
       },
     ],
   },

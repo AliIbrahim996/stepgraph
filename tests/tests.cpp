@@ -213,6 +213,50 @@ namespace
 		expect("search rejects a word", runs("algorithm searching\nmessage 1,2,3\nkey two\n"), "error");
 	}
 
+	void testDataStructures()
+	{
+		const auto runs = [](const std::string& text) { return runFromText(text).rfind("{\"error\"", 0) != 0 ? "ok" : "error"; };
+		const auto run = [](void (*algorithm)(const Request&, Tracer&), const std::string& list, const std::string& key = "", int size = 7)
+		{
+			Request request;
+			request.message = list;
+			request.key = key;
+			request.size = size;
+			Tracer tracer;
+			algorithm(request, tracer);
+			return tracer;
+		};
+		Tracer stack = run(runStack, "A, B, C, remove, D, remove, remove");
+		expect("stack takes the last first", stack.result("taken") + " | " + stack.result("left") + " | " + stack.result("most"), "C, D, B | A | 3");
+		expect("empty stack", run(runStack, "A, Remove, remove").result("misses"), "1");
+		expect("stack is full", runs("algorithm stack\nmessage a,b,c,d,e,f,g\n"), "error");
+		expect("stack rejects an empty entry", runs("algorithm stack\nmessage a,,b\n"), "error");
+		expect("stack needs an item", runs("algorithm stack\nmessage remove,remove\n"), "error");
+		expect("longest stack list", runs("algorithm stack\nmessage a,remove,a,remove,a,remove,a,remove,a,remove,a,remove,a,remove\n"), "ok");
+
+		Tracer queue = run(runQueue, "Ann, Bob, Cat, remove, Dan, remove");
+		expect("queue takes the first first", queue.result("taken") + " | " + queue.result("left"), "Ann, Bob | Cat, Dan");
+		expect("empty queue", run(runQueue, "A, remove, remove, B").result("misses") + run(runQueue, "A, remove, remove, B").result("front"), "1B");
+		expect("queue holds 8", runs("algorithm queue\nmessage a,b,c,d,e,f,g,h,i\n"), "error");
+
+		Tracer heap = run(runHeap, "7, 4, 9, 2, 5, remove, remove");
+		expect("heap takes the smallest first", heap.result("taken") + " | " + heap.result("heap"), "2, 4 | 5, 7, 9");
+		expect("heap sorts", run(runHeap, "5, 3, 8, 1, 3, -2, 9, remove, remove, remove, remove, remove, remove, remove").result("taken"), "-2, 1, 3, 3, 5, 8, 9");
+		expect("heap keeps its rule", run(runHeap, "10, 9, 8, 7, 6, 5, 4, 3, 2, 1").result("heap"), "1, 2, 5, 4, 3, 9, 6, 10, 7, 8");
+		expect("empty heap", run(runHeap, "1, remove, remove").result("misses"), "1");
+		expect("heap takes only numbers", runs("algorithm heap\nmessage 4, x\n"), "error");
+		expect("heap holds 10", runs("algorithm heap\nmessage 1,2,3,4,5,6,7,8,9,10,11\n"), "error");
+
+		Tracer table = run(runHashTable, "Ann, Bob, Cat, Dan, Eve, Max", "Dan");
+		expect("hash table finds a word", table.result("found") + " " + table.result("bucket") + " " + table.result("looks") + " " + table.result("collisions"), "true 5 2 2");
+		expect("hash table misses a word", run(runHashTable, "Ann, Bob", "Zoe").result("found"), "false");
+		expect("hash table keeps a word once", run(runHashTable, "Ann, Ann, Bob", "Ann").result("count"), "2");
+		expect("one long chain", run(runHashTable, "ab, ba, ab1, c, 3, 12, 21, 111", "111", 2).result("longest"), "7");
+		expect("hash table takes only letters and digits", runs("algorithm hash-table\nsize 7\nmessage a!, b\nkey b\n"), "error");
+		expect("hash table needs a word to look for", runs("algorithm hash-table\nsize 7\nmessage a, b\n"), "error");
+		expect("hash table rejects 9 buckets", runs("algorithm hash-table\nsize 9\nmessage a, b\nkey b\n"), "error");
+	}
+
 	void testFoundations()
 	{
 		const auto isError = [](const std::string& result) { return result.rfind("{\"error\"", 0) == 0 ? "error" : "ok"; };
@@ -1724,7 +1768,7 @@ namespace
 			const std::string extra = algorithm == "maxflow" || algorithm == "vdp" ? "strategy dfs\n" : "";
 			expect("200-vertex chain (" + algorithm + ")", isError(runFromText("algorithm " + algorithm + "\n" + extra + chain)), "ok");
 		}
-		expect("catalog size", std::to_string(catalog().size()), "35");
+		expect("catalog size", std::to_string(catalog().size()), "39");
 		const std::string menu = catalogJson();
 		const auto inTrack = [&](const std::string& track)
 		{
@@ -1732,7 +1776,7 @@ namespace
 			for (std::size_t at = 0; (at = menu.find("\"track\":\"" + track + "\"", at)) != std::string::npos; at++) count++;
 			return std::to_string(count);
 		};
-		expect("algorithms in each track", inTrack("foundations") + " " + inTrack("graphs") + " " + inTrack("security") + " " + inTrack("ai"), "8 10 11 6");
+		expect("algorithms in each track", inTrack("foundations") + " " + inTrack("graphs") + " " + inTrack("security") + " " + inTrack("ai"), "12 10 11 6");
 		Request emptyHash;
 		emptyHash.algorithm = "sha256";
 		emptyHash.mode = "hash";
@@ -1781,6 +1825,7 @@ int main()
 	testTraversal();
 	testCycles();
 	testFirstSteps();
+	testDataStructures();
 	testFoundations();
 	testShortestPaths();
 	testMaxFlow();

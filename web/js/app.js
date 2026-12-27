@@ -1687,8 +1687,8 @@
   };
 
   // Boxes without a value and idle lines stay hidden here, and lines get an arrowhead here.
-  const TREE_GROWS = new Set(['dtree', 'algorithm-basics', 'arrays', 'searching']);
-  const TREE_ARROWS = new Set(['algorithm-basics', 'arrays']);
+  const treeGrows = algo => algo.id === 'dtree' || algo.track === 'foundations';
+  const TREE_ARROWS = new Set(['algorithm-basics', 'arrays', 'hash-table']);
 
   // What to show before a run.
   function treePreview() {
@@ -1756,7 +1756,7 @@
         const piece = svgEl('g', { class: 'piece' }, g);
         return { g, title, piece, text: svgEl('text', { x: node.x, y: node.y + 2 }, piece), tag: null, room: 36, most: 26, x: node.x, top: node.y - 20, bottom: node.y + 20, half: 20 };
       }
-      const width = widths.get(node.y), x = node.x - width / 2, y = node.y - height / 2;
+      const width = Math.min(widths.get(node.y), 2 * (node.x - 10), 2 * (890 - node.x)), x = node.x - width / 2, y = node.y - height / 2;
       const g = svgEl('g', {}, boxes);
       const title = svgEl('title', {}, g);
       svgEl('rect', { x, y, width, height, rx: Math.min(8, height / 5) }, g);
@@ -1764,8 +1764,8 @@
       if (roomy) svgEl('text', { class: 'cellName', x: x + Math.min(7, width / 6), y: y + 13 }, g).textContent = node.label;
       const tag = svgEl('text', { class: 'cellTag', x: x + width - 7, y: y + 13 }, g);
       const piece = svgEl('g', { class: 'piece' }, g);
-      const text = svgEl('text', { x: node.x, y: roomy ? y + height * 0.66 : node.y + 1 }, piece);
-      return { g, title, piece, text, tag: roomy && width > 84 ? tag : null, room: width - 10, most: roomy ? 21 : Math.max(9, height * 0.62), x: node.x, top: y, bottom: y + height, half: width / 2 };
+      const text = svgEl('text', { x: node.x, y: roomy ? y + height * 0.68 : node.y + 1 }, piece);
+      return { g, title, piece, text, tag: roomy && width > 84 ? tag : null, room: width - 10, most: roomy ? Math.min(21, height * 0.42) : Math.max(9, height * 0.62), x: node.x, top: y, bottom: y + height, half: width / 2 };
     });
     scene.wires = picture.edges.map(edge => {
       const from = scene.squares[edge.u], to = scene.squares[edge.v];
@@ -1783,7 +1783,7 @@
   }
 
   function updateTree(picture) {
-    const tags = TREE_TAGS[state.algo.id] || {}, growing = TREE_GROWS.has(state.algo.id);
+    const tags = TREE_TAGS[state.algo.id] || {}, growing = treeGrows(state.algo);
     picture.nodes.forEach((node, i) => {
       const box = scene.squares[i];
       if (!box) return;
@@ -2301,7 +2301,7 @@
     $('hint').textContent = algo.id === 'dtree' ? (tracing ? t('Go back to editing to change the table.') : t('Click a cell to change its value. Then press “Run simulation”.'))
       : algo.id === 'qlearning' ? (tracing ? t('Go back to editing to change the grid.') : t('Click a square to make it a wall, a trap or free again. Then press “Run simulation”.'))
       : algo.id === 'minimax' ? (tracing ? t('Go back to editing to change the position.') : t('Click the squares of the board to set up a position with at most 4 free squares. Then press “Run simulation”.'))
-      : ['algorithm-basics', 'arrays', 'searching'].includes(algo.id) ? (tracing ? t('Go back to editing to change the list.') : t('Type the list, then press “Run simulation”.'))
+      : algo.track === 'foundations' && algo.layout === 'tree' ? (tracing ? t('Go back to editing to change the list.') : t('Type the list, then press “Run simulation”.'))
       : ['perceptron', 'network', 'big-o'].includes(algo.id) ? (tracing ? t('Go back to editing to change the options.') : t('Pick the options, then press “Run simulation”.'))
       : algo.id === 'kmeans' ? (tracing ? t('Go back to editing to change the points.') : t('Click the plot to add a point, or click a point to remove it. Then press “Run simulation”.'))
       : algo.id === 'merkle' ? (tracing ? t('Go back to editing to change the items.') : t('Type the items, pick one and press “Run simulation”.'))

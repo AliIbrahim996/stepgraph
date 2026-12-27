@@ -130,6 +130,10 @@
     rsa: withOptions,
     'diffie-hellman': withOptions,
     aes: withOptions,
+    'stack': withOptions,
+    'queue': withOptions,
+    'heap': withOptions,
+    'hash-table': withOptions,
     'algorithm-basics': withOptions,
     'big-o': withOptions,
     arrays: withOptions,
@@ -1744,6 +1748,100 @@
               ? t('<p>You found book {target}: after <b>{linear}</b> in the pile, but after only <b>{binary}</b> on the shelf.</p>', { target: ltr(o.target), linear, binary })
               : t('<p>Book {target} is not there. The pile needed <b>{linear}</b> to be sure, the shelf <b>{binary}</b>.</p>', { target: ltr(o.target), linear, binary }))
               + t('<p>A library with a million books would need at most 20 looks. That is why shelves, phone books and database indexes are sorted.</p>');
+          },
+        },
+      ],
+    },
+
+    'stack': {
+      intro: t('Programs often have to go back to where they were a moment ago. A stack remembers the way.'),
+      uses: [
+        {
+          id: 'undo',
+          field: t('Office'),
+          title: t('How does Undo work?'),
+          summary: t('You type, make a word bold and add a picture. Then you press Undo twice. Which changes disappear?'),
+          mapping: [[t('Item'), t('one change to the text')], [t('Push'), t('making a change')], [t('Pop'), t('pressing Undo')], [t('Top of the stack'), t('the newest change')]],
+          story: t('Every change goes on top of the stack. Undo takes the top one off and reverses it. Follow what happens to the text.'),
+          key: [['typing … color', t('the changes, in the order you made them')], ['remove', t('pressing Undo')]],
+          tryThis: t('Add another remove at the end and run again: Undo now takes back one more, older change.'),
+          options: { message: 'typing, bold, picture, remove, remove, color' },
+          explain(o) {
+            return t('<p>Undo took back: <b>{taken}</b>.</p>', { taken: ltr(o.taken || '–') })
+              + t('<p>Still in the text: <b>{left}</b>.</p>', { left: ltr(o.left || '–') })
+              + t('<p>The newest change always goes first. That is why you cannot undo an old change and keep the newer ones.</p>');
+          },
+        },
+      ],
+    },
+
+    'queue': {
+      intro: t('Whenever work arrives faster than it can be done, it has to wait somewhere. A queue keeps the order fair.'),
+      uses: [
+        {
+          id: 'printer',
+          field: t('Office'),
+          title: t('Whose document is printed next?'),
+          summary: t('Four people send documents to the same printer while it is still busy. In which order do the pages come out?'),
+          mapping: [[t('Item'), t('a document waiting to be printed')], [t('Enqueue'), t('pressing Print')], [t('Dequeue'), t('the printer takes the next document')], [t('Front of the queue'), t('the document that is printed next')]],
+          story: t('The printer can only do one document at a time. The others wait in a queue, in the order in which they were sent.'),
+          key: [['letter … poster', t('the documents')], ['remove', t('the printer starts the next document')]],
+          tryThis: t('Add another remove at the end and run again: the printer takes the next document in the line.'),
+          options: { message: 'letter, essay, remove, photos, remove, poster' },
+          explain(o) {
+            return t('<p>Printed so far: <b>{taken}</b>.</p>', { taken: ltr(o.taken || '–') })
+              + (o.front
+                ? t('<p>Next in line: <b>{front}</b>. Documents waiting: {waiting}.</p>', { front: ltr(o.front), waiting: o.waiting })
+                : t('<p>Nothing is waiting any more.</p>'))
+              + t('<p>Nobody can jump the line. If urgent documents should go first, you need a priority queue.</p>');
+          },
+        },
+      ],
+    },
+
+    'heap': {
+      intro: t('Some things cannot wait. A priority queue always knows what is most urgent, even while new work keeps coming.'),
+      uses: [
+        {
+          id: 'emergency',
+          field: t('Health'),
+          title: t('Who is treated first in the emergency room?'),
+          summary: t('Patients arrive one after another, and a nurse gives each a number: the smaller, the more urgent. Who is called in first?'),
+          mapping: [[t('Number'), t('how urgent the patient is: 1 cannot wait at all')], [t('Add'), t('a patient arrives')], [t('Remove'), t('a doctor is free')], [t('Root of the tree'), t('the patient who is called next')]],
+          story: t('Six patients arrive, and then a doctor is free twice. The heap finds the most urgent patient without looking at everybody.'),
+          key: [['30, 12, 45 …', t('the patients, in the order they arrive')], ['remove', t('a doctor calls the next patient')]],
+          tryThis: t('Put 1 before the first remove and run again: that patient came last but is called first.'),
+          options: { message: '30, 12, 45, 8, 27, 60, remove, remove' },
+          explain(o) {
+            return t('<p>Called in, one after another: <b>{taken}</b>.</p>', { taken: ltr(o.taken || '–') })
+              + (o.next
+                ? t('<p>The next patient is number <b>{next}</b>. Patients waiting: {left}.</p>', { next: ltr(o.next), left: o.left })
+                : t('<p>Nobody is waiting any more.</p>'))
+              + t('<p>The order of arrival did not matter, only the number.</p>');
+          },
+        },
+      ],
+    },
+
+    'hash-table': {
+      intro: t('Computers look things up all the time: names, files, web pages. A hash table does it without searching.'),
+      uses: [
+        {
+          id: 'contacts',
+          field: t('Phones'),
+          title: t('How does your phone find a contact at once?'),
+          summary: t('You tap a name and the number is there, whether you have 8 contacts or 8000. How is that possible?'),
+          mapping: [[t('Word'), t('the name of a contact')], [t('Bucket'), t('a small group of contacts')], [t('Sum of the letters'), t('the number that picks the group')], [t('Collision'), t('two names in the same group')]],
+          story: t('Eight contacts are put into seven buckets. Then the phone looks for Omar: it does one small sum and opens one bucket.'),
+          key: [['Omar', t('the contact you look for')], ['0 … 6', t('the buckets')]],
+          tryThis: t('Choose 2 buckets and run again: every bucket holds more names, so finding one takes more comparisons.'),
+          options: { size: '7', message: 'Lina, Omar, Sara, Adam, Noor, Yusuf, Mia, Hana', key: 'Omar' },
+          explain(o) {
+            const looks = o.looks;
+            return (o.found === 'true'
+              ? t('<p><b>{target}</b> is in bucket {bucket}. Comparisons needed: <b>{looks}</b>.</p>', { target: ltr(o.target), bucket: o.bucket, looks })
+              : t('<p><b>{target}</b> is not in your contacts. It would be in bucket {bucket}. Comparisons needed: {looks}.</p>', { target: ltr(o.target), bucket: o.bucket, looks }))
+              + t('<p>Contacts: {count}. Largest bucket: {longest}. The phone never has to look at more names than that.</p>', { count: o.count, longest: o.longest });
           },
         },
       ],
