@@ -131,6 +131,88 @@ namespace
 		return g;
 	}
 
+	void testFirstSteps()
+	{
+		const auto runs = [](const std::string& text) { return runFromText(text).rfind("{\"error\"", 0) != 0 ? "ok" : "error"; };
+		const auto basics = [](const std::string& mode, const std::string& list)
+		{
+			Request request;
+			request.algorithm = "algorithm-basics";
+			request.mode = mode;
+			request.message = list;
+			Tracer tracer;
+			runAlgorithmBasics(request, tracer);
+			return tracer;
+		};
+		Tracer best = basics("largest", "12, 7, 25, 9, 31, 18");
+		expect("largest number", best.result("answer") + " " + best.result("index") + " " + best.result("work") + " " + best.result("changes"), "31 4 5 2");
+		expect("largest of negative numbers", basics("largest", "-5, -2, -9").result("answer"), "-2");
+		expect("smallest number", basics("smallest", "12, 7, 25, 7").result("answer") + basics("smallest", "12, 7, 25, 7").result("index"), "71");
+		expect("sum", basics("sum", "12, -7, 25").result("answer") + " " + basics("sum", "12, -7, 25").result("work"), "30 3");
+		expect("algorithm needs two numbers", runs("algorithm algorithm-basics\nmode sum\nmessage 4\n"), "error");
+		expect("algorithm takes only numbers", runs("algorithm algorithm-basics\nmode sum\nmessage 4, x\n"), "error");
+		expect("algorithm rejects 13 numbers", runs("algorithm algorithm-basics\nmode sum\nmessage 1,2,3,4,5,6,7,8,9,10,11,12,13\n"), "error");
+		expect("algorithm rejects an unknown task", runs("algorithm algorithm-basics\nmode median\nmessage 1,2\n"), "error");
+
+		const auto growth = [](int size)
+		{
+			Request request;
+			request.size = size;
+			Tracer tracer;
+			runBigO(request, tracer);
+			return tracer.result("logarithmic") + " " + tracer.result("nlogn") + " " + tracer.result("quadratic");
+		};
+		expect("steps for 1000 items", growth(1000), "10 10000 1000000");
+		expect("steps for a million items", growth(1000000), "20 20000000 1000000000000");
+		expect("steps for 8 items", growth(8), "3 24 64");
+		expect("big-o rejects a huge size", runs("algorithm big-o\nsize 1000001\n"), "error");
+
+		const auto insert = [](const std::string& list, int place)
+		{
+			Request request;
+			request.message = list;
+			request.message2 = "Max";
+			request.item = place;
+			Tracer tracer;
+			runArrays(request, tracer);
+			return tracer.result("items") + " | " + tracer.result("moves") + " " + tracer.result("listVisits");
+		};
+		expect("insert in the middle", insert("Ann, Bob, Cat, Dan, Eve", 2), "Ann, Bob, Max, Cat, Dan, Eve | 3 3");
+		expect("insert at the front", insert("Ann, Bob, Cat", 0), "Max, Ann, Bob, Cat | 3 1");
+		expect("insert before the last", insert("Ann, Bob, Cat", 2), "Ann, Bob, Max, Cat | 1 3");
+		expect("arrays reject a position past the end", runs("algorithm arrays\nmessage a,b,c\nmessage2 d\nitem 3\n"), "error");
+		expect("arrays reject an empty item", runs("algorithm arrays\nmessage a,,c\nmessage2 d\nitem 1\n"), "error");
+		expect("arrays need a new item", runs("algorithm arrays\nmessage a,b,c\nitem 1\n"), "error");
+
+		const auto look = [](const std::string& list, const std::string& target)
+		{
+			Request request;
+			request.message = list;
+			request.key = target;
+			Tracer tracer;
+			runSearching(request, tracer);
+			return tracer.result("found") + " " + tracer.result("linear") + " " + tracer.result("binary");
+		};
+		expect("search finds a number", look("42, 7, 61, 19, 88, 3, 34, 70, 12, 55, 25", "70"), "true 8 3");
+		expect("search for a missing number", look("42, 7, 61, 19", "50"), "false 4 3");
+		// Every number of every list length is found, and never with more looks than log2(n) + 1.
+		bool allFound = true;
+		for (int n = 2; n <= 12; n++)
+		{
+			std::string list;
+			for (int i = 0; i < n; i++) list += (i ? "," : "") + std::to_string((i * 5) % 13);
+			for (int i = 0; i < n; i++)
+			{
+				const std::string result = look(list, std::to_string((i * 5) % 13));
+				const int looks = std::atoi(result.substr(result.rfind(' ')).c_str());
+				allFound = allFound && result.rfind("true", 0) == 0 && (1 << (looks - 1)) <= n;
+			}
+		}
+		expect("binary search always finds in time", allFound ? "true" : "false", "true");
+		expect("search needs a number to look for", runs("algorithm searching\nmessage 1,2,3\n"), "error");
+		expect("search rejects a word", runs("algorithm searching\nmessage 1,2,3\nkey two\n"), "error");
+	}
+
 	void testFoundations()
 	{
 		const auto isError = [](const std::string& result) { return result.rfind("{\"error\"", 0) == 0 ? "error" : "ok"; };
@@ -1642,7 +1724,7 @@ namespace
 			const std::string extra = algorithm == "maxflow" || algorithm == "vdp" ? "strategy dfs\n" : "";
 			expect("200-vertex chain (" + algorithm + ")", isError(runFromText("algorithm " + algorithm + "\n" + extra + chain)), "ok");
 		}
-		expect("catalog size", std::to_string(catalog().size()), "31");
+		expect("catalog size", std::to_string(catalog().size()), "35");
 		const std::string menu = catalogJson();
 		const auto inTrack = [&](const std::string& track)
 		{
@@ -1650,7 +1732,7 @@ namespace
 			for (std::size_t at = 0; (at = menu.find("\"track\":\"" + track + "\"", at)) != std::string::npos; at++) count++;
 			return std::to_string(count);
 		};
-		expect("algorithms in each track", inTrack("foundations") + " " + inTrack("graphs") + " " + inTrack("security") + " " + inTrack("ai"), "4 10 11 6");
+		expect("algorithms in each track", inTrack("foundations") + " " + inTrack("graphs") + " " + inTrack("security") + " " + inTrack("ai"), "8 10 11 6");
 		Request emptyHash;
 		emptyHash.algorithm = "sha256";
 		emptyHash.mode = "hash";
@@ -1698,6 +1780,7 @@ int main()
 {
 	testTraversal();
 	testCycles();
+	testFirstSteps();
 	testFoundations();
 	testShortestPaths();
 	testMaxFlow();

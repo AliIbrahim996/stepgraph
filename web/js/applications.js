@@ -130,6 +130,10 @@
     rsa: withOptions,
     'diffie-hellman': withOptions,
     aes: withOptions,
+    'algorithm-basics': withOptions,
+    'big-o': withOptions,
+    arrays: withOptions,
+    searching: withOptions,
     graph: withOptions,
     'graph-types': withOptions,
     tree: withOptions,
@@ -1626,6 +1630,120 @@
               + (o.balanced === 'true'
                 ? t('<p>It is balanced, so every answer rules out about half of the numbers. With 20 guesses you could find one number in a million.</p>')
                 : t('<p>It is not balanced: some numbers take many more guesses than others.</p>'));
+          },
+        },
+      ],
+    },
+
+    'algorithm-basics': {
+      intro: t('You follow small algorithms every day without noticing. Written down as exact steps, a computer can do them for you, millions of times.'),
+      uses: [
+        {
+          id: 'cheapest',
+          field: t('Shopping'),
+          title: t('Finding the cheapest offer'),
+          summary: t('Eight shops sell the same headphones. How does a price comparison site find the best price?'),
+          mapping: [
+            [t('Input'), t('the price in every shop')],
+            [t('Remembered value'), t('the lowest price so far')],
+            [t('Output'), t('the lowest price')],
+          ],
+          story: t('The site looks at one price after another and remembers only the lowest one. It never has to look back.'),
+          key: [['0 … 7', t('the shops')], ['smallest', t('the best price so far')]],
+          tryThis: t('Change one price to 25 and run again, or work out the sum instead: only one line of the algorithm changes.'),
+          options: { mode: 'smallest', message: '59, 64, 49, 72, 45, 58, 51, 47' },
+          explain(o) {
+            const n = tn(Number(o.count), '{n} price', '{n} prices');
+            if (o.options.mode !== 'smallest') return t('<p>The answer is <b>{answer}</b>, from {n}. Choose the smallest number to find the best offer.</p>', { answer: ltr(o.answer), n });
+            return t('<p>The best offer is <b>{answer}</b>, in shop {shop}.</p>', { answer: ltr(o.answer), shop: o.index })
+              + t('<p>The site looked at {n} and made {work}. For a million shops it would need about a million: the work grows in step with the list.</p>', { n, work: tn(Number(o.work), '{n} comparison', '{n} comparisons') });
+          },
+        },
+      ],
+    },
+
+    'big-o': {
+      intro: t('Programs often feel fast while there is little data and become slow later. Big-O tells you beforehand whether that will happen.'),
+      uses: [
+        {
+          id: 'growingapp',
+          field: t('Apps & websites'),
+          title: t('Why did the app become slow?'),
+          summary: t('An app was quick with 100 users. Now it has a million, and one page does not load any more. What went wrong?'),
+          mapping: [
+            [t('Input size n'), t('the number of users')],
+            ['O(log n)', t('finding one user in a sorted list')],
+            ['O(n)', t('sending a message to every user')],
+            ['O(n²)', t('comparing every user with every other one to suggest friends')],
+          ],
+          story: t('Nobody changed the program, only the number of users grew. Compare how much work each kind of page has to do now.'),
+          key: [['O(log n)', t('the page that finds a user')], ['O(n²)', t('the page that suggests friends')]],
+          tryThis: t('Compare at n = 100 and run again: with so few users even the slowest page is fast, so nobody noticed the problem.'),
+          options: { size: '1000000' },
+          explain(o) {
+            const seconds = Number(o.quadratic) / 1e9;
+            const number = value => ltr(Number(value).toLocaleString('en-US'));
+            return t('<p>With {n} users, finding one takes about <b>{log}</b> steps. Suggesting friends takes <b>{square}</b>.</p>', { n: number(o.size), log: number(o.logarithmic), square: number(o.quadratic) })
+              + (seconds >= 60
+                ? t('<p>At a billion steps a second that is about {minutes} minutes for one page. A faster server hardly helps: the page needs a better algorithm.</p>', { minutes: Math.round(seconds / 60) })
+                : t('<p>At a billion steps a second even that takes less than a second, so everything still feels fast.</p>'));
+          },
+        },
+      ],
+    },
+
+    arrays: {
+      intro: t('How a program stores a list decides what it can do quickly. Reading by position and adding in the middle want different things.'),
+      uses: [
+        {
+          id: 'playlist',
+          field: t('Music'),
+          title: t('Adding a song to the playlist'),
+          summary: t('You add a song to play next. Does the app have to move all the songs after it?'),
+          mapping: [
+            [t('Item'), t('a song')],
+            [t('Array'), t('songs stored side by side')],
+            [t('Linked list'), t('every song knows only the next one')],
+            [t('Position'), t('where the new song goes')],
+          ],
+          story: t('Moon, the second song, is playing and you add Sun to play next. See what each way of storing the playlist has to do.'),
+          key: [['Rain … Fire', t('the songs in the playlist')], ['Sun', t('the song you add')]],
+          tryThis: t('Choose position 5 and run again: near the end the array has almost nothing to move, but the linked list has to walk all the way.'),
+          options: { item: '2', message: 'Rain, Moon, Road, Home, Wind, Fire', message2: 'Sun' },
+          explain(o) {
+            return t('<p>The playlist is now {items}.</p>', { items: ltr(o.items) })
+              + t('<p>The array had to move <b>{moves}</b>. The linked list moved none, but had to visit {visits} to get to position {position}.</p>',
+                { moves: tn(Number(o.moves), '{n} song', '{n} songs'), visits: tn(Number(o.listVisits), '{n} node', '{n} nodes'), position: o.position })
+              + t('<p>With a few hundred songs you notice no difference. With millions of items the choice matters.</p>');
+          },
+        },
+      ],
+    },
+
+    searching: {
+      intro: t('Searching is one of the things computers do most. If the data is sorted, they hardly have to look at any of it.'),
+      uses: [
+        {
+          id: 'library',
+          field: t('Libraries'),
+          title: t('Finding a book by its number'),
+          summary: t('Books come back in any order and are later put on the shelf by number. How much does the order on the shelf help?'),
+          mapping: [
+            [t('Unsorted list'), t('the pile of returned books')],
+            [t('Sorted list'), t('the shelf, ordered by number')],
+            [t('Target'), t('the book you want')],
+            [t('Look'), t('reading the number on one book')],
+          ],
+          story: t('First you search the pile, one book after another. Then you search the shelf: open it in the middle and decide whether to go left or right.'),
+          key: [['815', t('the book you want')], [t('Top row'), t('the pile')], [t('Bottom row'), t('the shelf')]],
+          tryThis: t('Look for 500, which is not there: in the pile you have to check every book to be sure, on the shelf only a few.'),
+          options: { message: '412, 230, 947, 118, 655, 301, 760, 522, 189, 874, 603, 815', key: '815' },
+          explain(o) {
+            const linear = tn(Number(o.linear), '{n} look', '{n} looks'), binary = tn(Number(o.binary), '{n} look', '{n} looks');
+            return (o.found === 'true'
+              ? t('<p>You found book {target}: after <b>{linear}</b> in the pile, but after only <b>{binary}</b> on the shelf.</p>', { target: ltr(o.target), linear, binary })
+              : t('<p>Book {target} is not there. The pile needed <b>{linear}</b> to be sure, the shelf <b>{binary}</b>.</p>', { target: ltr(o.target), linear, binary }))
+              + t('<p>A library with a million books would need at most 20 looks. That is why shelves, phone books and database indexes are sorted.</p>');
           },
         },
       ],

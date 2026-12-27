@@ -11,7 +11,8 @@
 'use strict';
 
 const course = [
-  { chapter: 'Foundations', ids: ['graph', 'graph-types', 'tree', 'tree-types'] },
+  { chapter: 'First steps', ids: ['algorithm-basics', 'big-o', 'arrays', 'searching'] },
+  { chapter: 'Graphs and trees', ids: ['graph', 'graph-types', 'tree', 'tree-types'] },
   { chapter: 'Graph search', ids: ['bfs', 'dfs', 'cycle'] },
   { chapter: 'Shortest paths', ids: ['dijkstra', 'astar', 'greedy'] },
   { chapter: 'Flow and paths', ids: ['maxflow', 'vdp'] },
@@ -24,6 +25,151 @@ const course = [
 ];
 
 const lessons = {
+  'algorithm-basics': {
+    example: { algo: 'algorithm-basics', options: { mode: 'largest', message: '12, 7, 25, 9, 31, 18' } },
+    steps: [
+      {
+        label: 'The idea', tag: 'Concept', from: 0, to: 0, focus: {},
+        title: 'A recipe for a computer',
+        text: 'An algorithm is a list of clear steps that turns an input into an output. Here the input is six numbers and the output should be the largest one. You see it at once, but a computer can only look at one number at a time.',
+      },
+      {
+        label: 'Remember one', tag: 'Watch', from: 1, to: 1, focus: {},
+        title: 'Start with the first number',
+        text: 'We need to remember only one thing: the largest number so far. We have seen just one number, 12, so that is the largest for now.',
+      },
+      {
+        label: 'Compare', tag: 'Watch', from: 2, to: 3, focus: {},
+        title: 'Look at the next number',
+        text: '7 is not larger than 12, so nothing changes. 25 is larger, so we remember 25 instead.',
+      },
+      {
+        label: 'Repeat', tag: 'Watch', from: 4, to: 6, focus: {},
+        title: 'The same step again and again',
+        text: 'Repeating a step is called a loop. 9 changes nothing, 31 is a new largest number, 18 changes nothing. Watch the lit line in the simulator: the same few lines run each time.',
+      },
+      {
+        label: 'Output', tag: 'Watch', from: 7, to: 7, focus: {},
+        title: 'No numbers left: done',
+        text: 'The output is 31. It took 5 comparisons for 6 numbers. With 1000 numbers it would take 999.',
+      },
+      {
+        label: 'Recap', tag: 'Recap', from: 'end', to: 'end', focus: {},
+        title: 'Input, steps, output',
+        text: 'Every algorithm in this course works like this: something goes in, exact steps follow, something comes out. Next: how do we know whether an algorithm is fast?',
+      },
+    ],
+  },
+  'big-o': {
+    example: { algo: 'big-o', options: { size: '1000' } },
+    steps: [
+      {
+        label: 'The idea', tag: 'Concept', from: 0, to: 0, focus: {},
+        title: 'Count steps, not seconds',
+        text: 'A new computer is faster than an old one, so seconds say little about an algorithm. Instead we ask: when the input grows, how does the number of steps grow? That is what Big-O says.',
+      },
+      {
+        label: 'O(1), O(log n)', tag: 'Watch', from: 1, to: 2, focus: {},
+        title: 'The flat ones',
+        text: 'O(1) always takes the same work. O(log n) grows very slowly: doubling the input adds only one step. Both lines stay close to the bottom.',
+      },
+      {
+        label: 'O(n)', tag: 'Watch', from: 3, to: 3, focus: {},
+        title: 'Twice the input, twice the work',
+        text: 'Finding the largest number is O(n), because every number needs one look. The line goes up steadily.',
+      },
+      {
+        label: 'O(n log n), O(n²)', tag: 'Watch', from: 4, to: 5, focus: {},
+        title: 'The steep ones',
+        text: 'Good sorting is O(n log n), a little steeper than O(n). O(n²) compares every item with every other one, and its curve shoots out of the picture.',
+      },
+      {
+        label: 'Double it', tag: 'Watch', from: 6, to: 8, focus: {},
+        title: '4 items, 8 items, 16 items',
+        text: 'With 4 items they are close: 1, 2, 4, 8 and 16 steps. With 16 items O(log n) needs 4 steps and O(n²) needs 256.',
+      },
+      {
+        label: 'Large inputs', tag: 'Watch', from: 9, to: 9, focus: {},
+        title: 'Now 1000 items',
+        text: 'O(log n) needs about 10 steps, O(n) needs 1000 and O(n²) a million. The larger the input, the more the kind of algorithm matters.',
+      },
+      {
+        label: 'Recap', tag: 'Recap', from: 'end', to: 'end', focus: {},
+        title: 'Only the shape counts',
+        text: 'From fast to slow: O(1), O(log n), O(n), O(n log n), O(n²). Every page here shows the Big-O of its algorithm. Next: how lists are stored, and why that changes the Big-O.',
+      },
+    ],
+  },
+  arrays: {
+    example: { algo: 'arrays', options: { item: '2', message: 'Ann, Bob, Cat, Dan, Eve', message2: 'Max' } },
+    steps: [
+      {
+        label: 'The idea', tag: 'Concept', from: 0, to: 0, focus: {},
+        title: 'Two ways to keep a list',
+        text: 'The top row is an array: the items sit side by side, like seats in a row. The bottom row is a linked list: every item knows only where the next one is, like a treasure hunt. Counting starts at 0.',
+      },
+      {
+        label: 'Read: array', tag: 'Watch', from: 1, to: 1, focus: {},
+        title: 'Jump straight there',
+        text: 'We want item 2. In an array its place is simply start + 2, so the computer goes straight to Cat. That is O(1).',
+      },
+      {
+        label: 'Read: list', tag: 'Watch', from: 2, to: 4, focus: {},
+        title: 'Follow the arrows',
+        text: 'In a linked list we know only the first node. We go from Ann to Bob to Cat. For a long list this can be a long walk: O(n).',
+      },
+      {
+        label: 'Add: array', tag: 'Watch', from: 5, to: 8, focus: {},
+        title: 'Everyone moves over',
+        text: 'Now Max should take place 2. There is no free seat, so Eve, Dan and Cat move one place right, one after another. Then Max can sit down. Adding is O(n).',
+      },
+      {
+        label: 'Add: list', tag: 'Watch', from: 9, to: 10, focus: {},
+        title: 'Change two arrows',
+        text: 'Max can lie anywhere. Max points to Cat, and Bob points to Max. Nobody moves. Once you are at the right place, adding is O(1).',
+      },
+      {
+        label: 'Recap', tag: 'Recap', from: 'end', to: 'end', focus: {},
+        title: 'Neither is always better',
+        text: 'Arrays are quick to read, linked lists are quick to change. In practice most programs use arrays. Next: how to find something in a list.',
+      },
+    ],
+  },
+  searching: {
+    example: { algo: 'searching', options: { message: '42, 7, 61, 19, 88, 3, 34, 70, 12, 55, 25', key: '70' } },
+    steps: [
+      {
+        label: 'The idea', tag: 'Concept', from: 0, to: 0, focus: {},
+        title: 'Where is 70?',
+        text: 'There are 11 numbers, and we want to know whether 70 is one of them. The simple way is to look at them one by one. That is linear search.',
+      },
+      {
+        label: 'Linear', tag: 'Watch', from: 1, to: 8, focus: {},
+        title: 'One after another',
+        text: 'We find 70 after 8 looks. If it were the last number, we would need 11. For n numbers it can take n looks: O(n).',
+      },
+      {
+        label: 'Sort first', tag: 'Watch', from: 9, to: 9, focus: {},
+        title: 'A sorted list helps',
+        text: 'Here are the same numbers from small to large. Now every number tells us something: everything to its left is smaller, everything to its right is larger.',
+      },
+      {
+        label: 'Halve it', tag: 'Watch', from: 10, to: 13, focus: {},
+        title: 'Look at the middle',
+        text: 'The middle is 34. 70 is larger, so the left part and the middle are out: 5 numbers left. The next middle is 61, and again the left part is out: 2 left.',
+      },
+      {
+        label: 'Found', tag: 'Watch', from: 14, to: 14, focus: {},
+        title: 'Three looks were enough',
+        text: 'The next look is at 70 itself. Binary search took 3 looks where linear search took 8.',
+      },
+      {
+        label: 'Recap', tag: 'Recap', from: 'end', to: 'end', focus: {},
+        title: '20 looks for a million',
+        text: 'Every look throws away half, so binary search is O(log n). It only works on a sorted list. You know the first steps now. Next: graphs, which show how things are connected.',
+      },
+    ],
+  },
   graph: {
     example: { algo: 'graph', sample: 'basic' },
     steps: [

@@ -52,6 +52,10 @@ The menu, the home page and the Learn pages group them into three tracks: **Grap
 
 | Algorithm | What the simulation shows |
 | --- | --- |
+| What is an algorithm? | input, steps and output: finding the largest number, the smallest number or the sum of a list |
+| How fast is it? (Big-O) | the growth curves from O(1) to O(n²), and the steps each needs for up to a million items |
+| Arrays and linked lists | reading and adding an item in both, side by side |
+| Linear and binary search | both searches on the same numbers, with the parts binary search rules out |
 | Graph basics | vertices, edges, neighbours, degrees, a path, a cycle and connected pieces, on the graph you draw |
 | Types of graphs | which types your graph is (directed, weighted, connected, cyclic, DAG, bipartite, complete), or a tour with an example of each |
 | Tree basics | whether your drawing is a tree and why not, then root, parents, children, leaves, height and subtrees |
@@ -174,6 +178,10 @@ edge that carries flow. In the A* demos, a car, hero or robot drives the route o
 
 | Algorithm | Demo |
 | --- | --- |
+| What is an algorithm? | finding the cheapest offer |
+| How fast is it? (Big-O) | why did the app become slow? |
+| Arrays and linked lists | adding a song to the playlist |
+| Linear and binary search | finding a book by its number |
 | Graph basics | reading a metro map |
 | Types of graphs | can these courses be taken in some order? |
 | Tree basics | the folders on your disk |

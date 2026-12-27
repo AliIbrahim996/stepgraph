@@ -300,6 +300,18 @@
 
     // ---- Catalogue words from the C++ core
     'Foundations': 'الأساسيات',
+    'Work out': 'احسب',
+    'The largest number': 'أكبر رقم',
+    'The smallest number': 'أصغر رقم',
+    'The sum': 'المجموع',
+    'Numbers (2 to 12, separated by commas)': 'أرقام (من 2 إلى 12، تفصل بينها فواصل)',
+    'Compare at n =': 'قارن عند n =',
+    'Position (counting from 0)': 'الموضع (العد من 0)',
+    'Items (3 to 8, separated by commas)': 'عناصر (من 3 إلى 8، تفصل بينها فواصل)',
+    'New item': 'عنصر جديد',
+    'Look for': 'ابحث عن',
+    'Go back to editing to change the list.': 'عد إلى التحرير لتغيير القائمة.',
+    'Type the list, then press “Run simulation”.': 'اكتب القائمة ثم اضغط «شغّل المحاكاة».',
     'Tree with nine vertices': 'شجرة بتسعة رؤوس',
     'Binary tree of numbers': 'شجرة ثنائية من الأرقام',
     'Check my graph': 'افحص بياني',
@@ -400,6 +412,14 @@
   };
 
   const catalog = {
+    'algorithm-basics': { name: 'ما الخوارزمية؟', complexity: 'O(n): نظرة واحدة إلى كل رقم',
+      description: 'الخوارزمية قائمة من الخطوات الواضحة تحوّل مُدخلًا إلى مُخرج. شاهد خوارزمية صغيرة جدًا تجد أكبر رقم في قائمة: تنظر إلى رقم بعد آخر ولا تتذكر إلا الأفضل حتى الآن.' },
+    'big-o': { name: 'ما سرعتها؟ (Big-O)', complexity: 'من الأسرع إلى الأبطأ: O(1) ثم O(log n) ثم O(n) ثم O(n log n) ثم O(n²)',
+      description: 'يقول Big-O كيف ينمو عمل الخوارزمية عندما ينمو مُدخلها. شاهد الأنواع الخمسة الأكثر شيوعًا، من الثابت إلى التربيعي، وقارن كم خطوة تحتاج لمُدخل صغير ومُدخل كبير.' },
+    arrays: { name: 'المصفوفات والقوائم المترابطة', complexity: 'المصفوفة: القراءة O(1) والإضافة O(n). القائمة المترابطة: الوصول O(n) والإضافة O(1)',
+      description: 'طريقتان لتخزين قائمة. تحفظ المصفوفة عناصرها جنبًا إلى جنب، فيُقرأ أي موضع فورًا، لكن الإضافة في الوسط تنقل الباقي. وفي القائمة المترابطة يشير كل عنصر إلى التالي: الإضافة سهلة، وإيجاد موضع يحتاج إلى سير.' },
+    searching: { name: 'البحث الخطي والثنائي', complexity: 'الخطي: O(n). الثنائي: O(log n)',
+      description: 'طريقتان لإيجاد رقم في قائمة. ينظر البحث الخطي إلى كل عنصر بالترتيب. ويحتاج البحث الثنائي إلى قائمة مرتبة، فينظر إلى الوسط ويرمي النصف الذي لا يمكن أن يحتوي على الرقم.' },
     graph: { name: 'أساسيات البيان', complexity: 'زمن O(V + E)، وذاكرة O(V)',
       description: 'البيان مجموعة من الأشياء، هي الرؤوس، والروابط بينها، هي الحواف. تعلّم الكلمات التي تستخدمها كل خوارزميات البيان: الجار والدرجة والمسار والدورة والمتصل، واحدة بعد أخرى على البيان الذي ترسمه.' },
     'graph-types': { name: 'أنواع البيان', complexity: 'O(V² + E): بضع عمليات بحث، ثم كل الأزواج',
@@ -467,6 +487,24 @@
   // The legend words some algorithms give their colours in the C++ core (nodeLegend / edgeLegend).
   // tools/build-site.js reads them from core/src and stops when one has no Arabic here.
   const legend = {
+    'Found': 'وُجد',
+    'Ruled out': 'مستبعد',
+    'Target can still be here': 'قد يكون الهدف هنا',
+    'Item being looked at': 'العنصر الذي ننظر إليه',
+    'New arrow': 'سهم جديد',
+    'Arrow being followed': 'السهم الذي نتبعه',
+    'Arrow to the next node': 'سهم إلى العقدة التالية',
+    'Item found or added': 'عنصر وُجد أو أُضيف',
+    'Moved or passed': 'نُقل أو مررنا به',
+    'In use now': 'قيد الاستخدام الآن',
+    'Chosen input size': 'حجم المُدخل المختار',
+    'Taken over': 'نتذكره الآن',
+    'Added to the total': 'يضاف إلى المجموع',
+    'Compared': 'تجري مقارنته',
+    'The output': 'المُخرج',
+    'Remembered value': 'القيمة التي نتذكرها',
+    'Already looked at': 'نظرنا إليه',
+    'Number being looked at': 'الرقم الذي ننظر إليه',
     'Parent to child': 'من الأب إلى الابن',
     'On the cycle': 'على الدورة',
     'Breaks the rule': 'يخالف القاعدة',
