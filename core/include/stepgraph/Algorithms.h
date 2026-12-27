@@ -437,6 +437,24 @@ namespace stepgraph
 	void runHashTable(const Request& request, Tracer& tracer);
 	//! @returns "" when the words can be used, otherwise a message for the user.
 	std::string hashTableProblem(const Request& request);
+	//! Recursion: works out fact(n) (mode "factorial") or fib(n) ("fibonacci") for n = `item`, 1 to 5.
+	//! Results: "answer", "calls", "depth" (most open calls), "repeated" (calls whose answer was known), "n".
+	void runRecursion(const Request& request, Tracer& tracer);
+	//! @returns "" when n can be shown, otherwise a message for the user.
+	std::string recursionProblem(const Request& request);
+	//! Insertion sort of 2 to 10 numbers in `message`. Results: "sorted", "before", "comparisons", "moves", "count".
+	void runInsertionSort(const Request& request, Tracer& tracer);
+	//! @returns "" when the list can be used, otherwise a message for the user.
+	std::string insertionSortProblem(const Request& request);
+	//! Merge sort of 2 to 8 numbers in `message`. Results: "sorted", "comparisons", "merges", "levels", "count".
+	void runMergeSort(const Request& request, Tracer& tracer);
+	//! @returns "" when the list can be used, otherwise a message for the user.
+	std::string mergeSortProblem(const Request& request);
+	//! Quicksort of 2 to 10 numbers in `message`; mode "last" or "middle" chooses the pivot.
+	//! Results: "sorted", "comparisons", "swaps", "depth", "count".
+	void runQuicksort(const Request& request, Tracer& tracer);
+	//! @returns "" when the list can be used, otherwise a message for the user.
+	std::string quicksortProblem(const Request& request);
 	//! Merkle tree over 4 to 8 items given in `message`, separated by commas: build the root and
 	//! prove item `item` (mode "prove"), or change it to message2 (mode "tamper"). Results: "root",
 	//! "proofLength", "valid", and in "tamper" mode "newRoot".

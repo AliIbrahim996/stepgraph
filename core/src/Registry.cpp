@@ -114,6 +114,9 @@ namespace stepgraph
 		const Option treeTypesModeOption{ "mode", "Mode", {
 			{ "check", "Check my tree" }, { "tour", "Tour: an example of each type" } } };
 		const Option bucketsOption{ "size", "Buckets", { { "7", "7" }, { "5", "5" }, { "3", "3" }, { "2", "2" } } };
+		const Option recursionModeOption{ "mode", "Work out", { { "factorial", "Factorial" }, { "fibonacci", "Fibonacci number" } } };
+		const Option recursionSizeOption{ "item", "n =", { { "4", "4" }, { "1", "1" }, { "2", "2" }, { "3", "3" }, { "5", "5" } } };
+		const Option pivotOption{ "mode", "Pivot", { { "last", "The last number" }, { "middle", "The middle number" } } };
 		const Option algorithmModeOption{ "mode", "Work out", {
 			{ "largest", "The largest number" }, { "smallest", "The smallest number" }, { "sum", "The sum" } } };
 		const Option bigOSizeOption{ "size", "Compare at n =", {
@@ -227,6 +230,21 @@ namespace stepgraph
 					"Add and find O(1) on average, O(n) at worst", Need::No, Need::No, false, "", { bucketsOption }, &runHashTable },
 					{ { "message", "Words (2 to 8, separated by commas)", "Ann, Bob, Cat, Dan, Eve, Max", 90, {} },
 					  { "key", "Look for", "Dan", 10, {} } }, "tree"),
+				numberAlgorithm({ "recursion", "Recursion", "Foundations",
+					"A recursive function calls itself with a smaller problem until the problem is so small that the answer is known. Watch the calls go down and the answers come back up.",
+					"Factorial: O(n) calls. Fibonacci: about 1.6\xE2\x81\xBF calls", Need::No, Need::No, false, "", { recursionModeOption, recursionSizeOption }, &runRecursion }, {}, "tree"),
+				numberAlgorithm({ "insertion-sort", "Insertion sort", "Foundations",
+					"Sorts a list the way many people sort playing cards: take one number after another and put it into its place among those already sorted.",
+					"O(n\xC2\xB2), O(n) if almost sorted", Need::No, Need::No, false, "", {}, &runInsertionSort },
+					{ { "message", "Numbers (2 to 10, separated by commas)", "7, 3, 9, 4, 6", 70, {} } }, "tree"),
+				numberAlgorithm({ "merge-sort", "Merge sort", "Foundations",
+					"Splits the list into halves until only single numbers are left, then merges sorted pieces into larger sorted pieces. It is just as quick for every list.",
+					"O(n log n) time, O(n) space", Need::No, Need::No, false, "", {}, &runMergeSort },
+					{ { "message", "Numbers (2 to 8, separated by commas)", "38, 27, 43, 3, 9, 82, 10", 60, {} } }, "tree"),
+				numberAlgorithm({ "quicksort", "Quicksort", "Foundations",
+					"Chooses one number, the pivot, and puts smaller numbers to its left and the others to its right. Then it does the same with each side.",
+					"O(n log n) on average, O(n\xC2\xB2) at worst", Need::No, Need::No, false, "", { pivotOption }, &runQuicksort },
+					{ { "message", "Numbers (2 to 10, separated by commas)", "8, 3, 7, 1, 9, 2, 5", 70, {} } }, "tree"),
 				{ "graph", "Graph basics", "Foundations",
 					"A graph is a set of things, the vertices, and the links between them, the edges. Learn the words every graph algorithm uses: "
 					"neighbour, degree, path, cycle and connected, shown one by one on the graph you draw.",
@@ -718,6 +736,26 @@ namespace stepgraph
 			if (info->id == "hash-table")
 			{
 				const std::string problem = hashTableProblem(request);
+				if (!problem.empty()) return problem;
+			}
+			if (info->id == "recursion")
+			{
+				const std::string problem = recursionProblem(request);
+				if (!problem.empty()) return problem;
+			}
+			if (info->id == "insertion-sort")
+			{
+				const std::string problem = insertionSortProblem(request);
+				if (!problem.empty()) return problem;
+			}
+			if (info->id == "merge-sort")
+			{
+				const std::string problem = mergeSortProblem(request);
+				if (!problem.empty()) return problem;
+			}
+			if (info->id == "quicksort")
+			{
+				const std::string problem = quicksortProblem(request);
 				if (!problem.empty()) return problem;
 			}
 			if (info->id == "rsa")

@@ -14,6 +14,10 @@ Stepgraph is made by Tech with Ali (@techWithAli). Every algorithm is implemente
 - [Queue](https://aliibrahim996.github.io/stepgraph/learn/queue-data-structure/): A queue is a waiting line: the item that came first leaves first.
 - [Priority queue (heap)](https://aliibrahim996.github.io/stepgraph/learn/heap-priority-queue/): A priority queue hands out the most important item first, no matter when it was added.
 - [Hash table](https://aliibrahim996.github.io/stepgraph/learn/hash-table/): A hash table finds a word almost at once, however many words it holds.
+- [Recursion](https://aliibrahim996.github.io/stepgraph/learn/recursion/): Recursion means that a function calls itself with a smaller problem.
+- [Insertion sort](https://aliibrahim996.github.io/stepgraph/learn/insertion-sort/): Insertion sort takes one number after another and puts it into its place among the numbers that are already sorted.
+- [Merge sort](https://aliibrahim996.github.io/stepgraph/learn/merge-sort/): Merge sort splits a list into halves until only single numbers are left.
+- [Quicksort](https://aliibrahim996.github.io/stepgraph/learn/quicksort/): Quicksort chooses one number, the pivot.
 - [Graph basics](https://aliibrahim996.github.io/stepgraph/learn/what-is-a-graph/): A graph is a set of things, called vertices or nodes, and the links between them, called edges.
 - [Types of graphs](https://aliibrahim996.github.io/stepgraph/learn/types-of-graphs/): Graphs are sorted by a few yes-or-no questions.
 - [Tree basics](https://aliibrahim996.github.io/stepgraph/learn/what-is-a-tree/): A tree is a connected graph without a cycle.
@@ -54,7 +58,7 @@ Stepgraph is made by Tech with Ali (@techWithAli). Every algorithm is implemente
 ## Facts
 
 - Free, no sign-up, nothing to install; runs in any modern browser.
-- Algorithms: What is an algorithm?, How fast is it? (Big-O), Arrays and linked lists, Linear and binary search, Stack, Queue, Priority queue (heap), Hash table, Graph basics, Types of graphs, Tree basics, Types of trees, Breadth-first search (BFS), Depth-first search (DFS), Cycle detection, Dijkstra's algorithm, A* search, Greedy best-first search, Maximum flow, Vertex-disjoint paths, Eight queens (backtracking), Travelling salesman problem (TSP), Caesar cipher, Vigenère cipher, XOR and one-time pad, SHA-256, Password hashing, HMAC, RSA, Diffie-Hellman, Digital signatures, AES, Merkle tree, K-means, Perceptron, Minimax, Neural network, Q-learning, Decision tree.
+- Algorithms: What is an algorithm?, How fast is it? (Big-O), Arrays and linked lists, Linear and binary search, Stack, Queue, Priority queue (heap), Hash table, Recursion, Insertion sort, Merge sort, Quicksort, Graph basics, Types of graphs, Tree basics, Types of trees, Breadth-first search (BFS), Depth-first search (DFS), Cycle detection, Dijkstra's algorithm, A* search, Greedy best-first search, Maximum flow, Vertex-disjoint paths, Eight queens (backtracking), Travelling salesman problem (TSP), Caesar cipher, Vigenère cipher, XOR and one-time pad, SHA-256, Password hashing, HMAC, RSA, Diffie-Hellman, Digital signatures, AES, Merkle tree, K-means, Perceptron, Minimax, Neural network, Q-learning, Decision tree.
 
 ## بالعربية
 
@@ -70,6 +74,10 @@ Stepgraph is made by Tech with Ali (@techWithAli). Every algorithm is implemente
 - [الطابور](https://aliibrahim996.github.io/stepgraph/ar/learn/queue-data-structure/): الطابور صف انتظار: العنصر الذي جاء أولًا يخرج أولًا.
 - [طابور الأولوية (الكومة)](https://aliibrahim996.github.io/stepgraph/ar/learn/heap-priority-queue/): يعطي طابور الأولوية العنصر الأهم أولًا مهما كان وقت إضافته.
 - [جدول التجزئة](https://aliibrahim996.github.io/stepgraph/ar/learn/hash-table/): يجد جدول التجزئة الكلمة فورًا تقريبًا مهما كان عدد الكلمات فيه.
+- [الاستدعاء الذاتي](https://aliibrahim996.github.io/stepgraph/ar/learn/recursion/): الاستدعاء الذاتي (recursion) يعني أن تستدعي الدالة نفسها بمسألة أصغر.
+- [الترتيب بالإدراج](https://aliibrahim996.github.io/stepgraph/ar/learn/insertion-sort/): يأخذ الترتيب بالإدراج رقمًا بعد آخر ويضعه في مكانه بين الأرقام المرتبة.
+- [الترتيب بالدمج](https://aliibrahim996.github.io/stepgraph/ar/learn/merge-sort/): يقسم الترتيب بالدمج القائمة إلى نصفين مرة بعد مرة حتى لا تبقى إلا أرقام مفردة.
+- [الترتيب السريع](https://aliibrahim996.github.io/stepgraph/ar/learn/quicksort/): يختار الترتيب السريع رقمًا واحدًا هو المحور (pivot).
 - [أساسيات البيان](https://aliibrahim996.github.io/stepgraph/ar/learn/what-is-a-graph/): البيان مجموعة من الأشياء، تسمى الرؤوس أو العقد، والروابط بينها، وتسمى الحواف.
 - [أنواع البيان](https://aliibrahim996.github.io/stepgraph/ar/learn/types-of-graphs/): يُصنَّف البيان ببضعة أسئلة جوابها نعم أو لا.
 - [أساسيات الشجرة](https://aliibrahim996.github.io/stepgraph/ar/learn/what-is-a-tree/): الشجرة بيان متصل بلا دورات.

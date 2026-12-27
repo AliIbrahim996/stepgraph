@@ -300,6 +300,14 @@
 
     // ---- Catalogue words from the C++ core
     'Foundations': 'الأساسيات',
+    'Factorial': 'المضروب',
+    'Fibonacci number': 'رقم فيبوناتشي',
+    'n =': 'n =',
+    'Pivot': 'المحور',
+    'The last number': 'الرقم الأخير',
+    'The middle number': 'الرقم الأوسط',
+    'Numbers (2 to 10, separated by commas)': 'أرقام (من 2 إلى 10، تفصل بينها فواصل)',
+    'Numbers (2 to 8, separated by commas)': 'أرقام (من 2 إلى 8، تفصل بينها فواصل)',
     'Items to add; write remove to take one off': 'عناصر للإضافة؛ اكتب remove لسحب عنصر',
     'Items to add; write remove to take one out': 'عناصر للإضافة؛ اكتب remove لإخراج عنصر',
     'Numbers to add; write remove to take the smallest': 'أرقام للإضافة؛ اكتب remove لأخذ الأصغر',
@@ -417,6 +425,14 @@
   };
 
   const catalog = {
+    'recursion': { name: 'الاستدعاء الذاتي', complexity: 'المضروب: O(n) من الاستدعاءات. فيبوناتشي: نحو 1.6ⁿ من الاستدعاءات',
+      description: 'تستدعي الدالة ذاتية الاستدعاء نفسها بمسألة أصغر حتى تصبح المسألة صغيرة جدًا ويكون جوابها معروفًا. شاهد الاستدعاءات تنزل والأجوبة تعود إلى الأعلى.' },
+    'insertion-sort': { name: 'الترتيب بالإدراج', complexity: 'O(n²)، وO(n) إن كانت شبه مرتبة',
+      description: 'يرتب القائمة كما يرتب كثير من الناس أوراق اللعب: خذ رقمًا بعد آخر وضعه في مكانه بين الأرقام المرتبة.' },
+    'merge-sort': { name: 'الترتيب بالدمج', complexity: 'الوقت O(n log n)، والذاكرة O(n)',
+      description: 'يقسم القائمة إلى نصفين مرة بعد مرة حتى لا تبقى إلا أرقام مفردة، ثم يدمج القطع المرتبة في قطع مرتبة أكبر. وهو بالسرعة نفسها لكل قائمة.' },
+    'quicksort': { name: 'الترتيب السريع', complexity: 'O(n log n) في المتوسط، وO(n²) في أسوأ حالة',
+      description: 'يختار رقمًا واحدًا هو المحور، ويضع الأرقام الأصغر على يساره والباقي على يمينه. ثم يفعل الشيء نفسه بكل جانب.' },
     'stack': { name: 'المكدس', complexity: 'الإضافة O(1) والسحب O(1)',
       description: 'المكدس كومة: العنصر الذي تضيفه أخيرًا هو أول ما تأخذه. وتستخدمه أزرار التراجع وزر الرجوع في المتصفح والبحث بالعمق أولًا.' },
     'queue': { name: 'الطابور', complexity: 'الانضمام O(1) والخروج O(1)',
@@ -500,6 +516,25 @@
   // The legend words some algorithms give their colours in the C++ core (nodeLegend / edgeLegend).
   // tools/build-site.js reads them from core/src and stops when one has no Arabic here.
   const legend = {
+    'Waits for its turn': 'ينتظر دوره',
+    'In its final place': 'في مكانه النهائي',
+    'Not smaller than the pivot': 'ليس أصغر من المحور',
+    'Smaller than the pivot': 'أصغر من المحور',
+    'Pivot': 'المحور',
+    'Number being compared': 'الرقم الذي تجري مقارنته',
+    'Taken into the merged list': 'أُخذ إلى القائمة المدموجة',
+    'Sorted piece': 'قطعة مرتبة',
+    'Front of a half': 'مقدمة أحد النصفين',
+    'Being split': 'يُقسم الآن',
+    'Put in place': 'وُضع في مكانه',
+    'Sorted part': 'الجزء المرتب',
+    'Number in hand': 'الرقم الذي في اليد',
+    'Answer going back': 'جواب عائد',
+    'Call': 'استدعاء',
+    'Has just answered': 'أجاب للتو',
+    'Finished': 'انتهى',
+    'Waiting for an answer': 'ينتظر جوابًا',
+    'Running now': 'يعمل الآن',
     'Followed now': 'نتبعه الآن',
     'Next word in the same bucket': 'الكلمة التالية في الدلو نفسه',
     'Word being added or compared': 'الكلمة التي تُضاف أو تُقارن',

@@ -60,6 +60,10 @@ The menu, the home page and the Learn pages group them into three tracks: **Grap
 | Queue | joining at the back and leaving at the front |
 | Priority queue (heap) | adding numbers and taking the smallest, as a tree and as an array |
 | Hash table | words in 2 to 7 buckets, collisions, and finding a word |
+| Recursion | factorial and Fibonacci calls going down and answers coming back, with the open calls |
+| Insertion sort | every comparison and move |
+| Merge sort | splits and merges, level by level |
+| Quicksort | pivot and partition, with the last or the middle number as pivot |
 | Graph basics | vertices, edges, neighbours, degrees, a path, a cycle and connected pieces, on the graph you draw |
 | Types of graphs | which types your graph is (directed, weighted, connected, cyclic, DAG, bipartite, complete), or a tour with an example of each |
 | Tree basics | whether your drawing is a tree and why not, then root, parents, children, leaves, height and subtrees |
@@ -190,6 +194,10 @@ edge that carries flow. In the A* demos, a car, hero or robot drives the route o
 | Queue | whose document is printed next? |
 | Priority queue (heap) | who is treated first in the emergency room? |
 | Hash table | how does your phone find a contact at once? |
+| Recursion | in how many orders can friends stand for a photo? |
+| Insertion sort | sorting the cards in your hand |
+| Merge sort | sorting exam papers as a team |
+| Quicksort | sorting a shop by price |
 | Graph basics | reading a metro map |
 | Types of graphs | can these courses be taken in some order? |
 | Tree basics | the folders on your disk |

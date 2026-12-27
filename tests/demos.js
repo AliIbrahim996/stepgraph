@@ -17,6 +17,10 @@ const { graphFromSample, requestText, DEFAULT_SCALE } = window.STEPGRAPH_REQUEST
 
 // For each demo: values the outcome must have, and text the explanation must contain.
 const EXPECTED = {
+  recursion: { photo: { answer: '24', says: ['Different photos: 24', '3,628,800'] } },
+  'insertion-sort': { cards: { sorted: '2, 4, 5, 6, 9, 10, 12', says: ['2, 4, 5, 6, 9, 10, 12', 'Comparisons'] } },
+  'merge-sort': { exams: { merges: '7', says: ['120, 156, 203', 'only 3 rounds'] } },
+  quicksort: { prices: { sorted: '5, 12, 18, 27, 35, 42, 60, 79', says: ['5, 12, 18', 'Swaps'] } },
   stack: { undo: { taken: 'picture, bold', says: ['picture, bold', 'typing, color'] } },
   queue: { printer: { taken: 'letter, essay', says: ['letter, essay', 'photos', 'waiting: 2'] } },
   heap: { emergency: { taken: '8, 12', says: ['8, 12', 'number 27'] } },
@@ -90,6 +94,10 @@ function deleteNode(graph, label, ends) {
 
 // Demos as the user changes them, following a "Try this" or poking at the explanation.
 const VARIANTS = [
+  { algorithm: 'recursion', use: 'photo', options: { item: '5' }, expect: { answer: '120' }, says: ['Friends: 5', '120'] },
+  { algorithm: 'insertion-sort', use: 'cards', options: { message: '2, 4, 5, 6, 9, 10, 12' }, expect: { moves: '0' }, says: ['Cards pushed along: 0'] },
+  { algorithm: 'merge-sort', use: 'exams', options: { message: '2, 1' }, expect: { merges: '1' }, says: ['1, 2'] },
+  { algorithm: 'quicksort', use: 'prices', options: { message: '5, 12, 18, 27, 35, 42, 60, 79' }, expect: { comparisons: '28' }, says: ['Comparisons: 28'] },
   { algorithm: 'stack', use: 'undo', options: { message: 'typing, bold, remove, remove' }, expect: { left: '' }, says: ['bold, typing'] },
   { algorithm: 'queue', use: 'printer', options: { message: 'letter, remove' }, expect: { waiting: '0' }, says: ['Nothing is waiting'] },
   { algorithm: 'heap', use: 'emergency', options: { message: '30, 12, 45, 1, remove' }, expect: { taken: '1' }, says: ['number 12'] },

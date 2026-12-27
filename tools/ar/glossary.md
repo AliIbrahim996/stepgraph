@@ -140,6 +140,14 @@ same word. Add a term here before using a new one. Digits stay 0-9 everywhere.
 | hash table | جدول تجزئة |  |
 | bucket | دلو |  |
 | collision | تصادم |  |
+| recursion | استدعاء ذاتي |  |
+| base case | حالة أساسية |  |
+| sorting | ترتيب |  |
+| insertion sort | الترتيب بالإدراج |  |
+| merge sort | الترتيب بالدمج |  |
+| quicksort | الترتيب السريع |  |
+| pivot | محور |  |
+| swap | تبديل |  |
 
 Kept in English on Arabic pages: vertex labels on the canvas (Port, J1, Ann, ...), the step
 messages, panels and pseudocode the C++ core writes, code, hex and hashes, and the names
