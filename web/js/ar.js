@@ -192,15 +192,15 @@
     'Market': 'سوق',
     'Warehouse': 'مستودع',
     'Office': 'مكتب',
-    'DONE': 'انتهى',
+    'Arrived': 'الوصول',
     'Shortest route by roads: {route}': 'أقصر طريق بعدد الطرق: {route}',
-    'STEP {n}': 'الخطوة {n}',
+    'Step {n}': 'الخطوة {n}',
     'Put {name} in the queue': 'ضع «{name}» في الطابور',
     'Take {name} from the queue': 'خذ «{name}» من الطابور',
     '{name} is the target: stop': '«{name}» هو الهدف: توقّف',
     'New roads from {name}: queue {queue}': 'طرق جديدة من «{name}»: أضف إلى الطابور {queue}',
     'Every neighbour of {name} is already queued': 'كل جيران «{name}» في الطابور مسبقًا',
-    'ROUTE': 'الطريق',
+    'Route': 'الطريق',
     'Shortest by number of roads: {route}': 'الأقصر بعدد الطرق: {route}',
 
     // ---- Lesson player (lesson.js)

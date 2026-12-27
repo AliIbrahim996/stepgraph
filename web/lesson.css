@@ -1,9 +1,9 @@
 /* The lesson player at the top of a Learn page (web/js/lesson.js), and its Course drawer. */
 
 .lesson {
-  margin: 26px 0 8px;
+  margin: 24px 0 8px;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 12px;
   background: var(--surface);
   overflow: hidden;
 }
@@ -18,25 +18,24 @@
   margin: 0;
   flex: 1;
   min-width: 0;
-  font: 600 12px/1.4 var(--font-mono);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font: 500 14px/1.4 var(--font-body);
+  letter-spacing: 0;
   color: var(--muted);
 }
 .courseButton {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 6px 11px;
+  gap: 8px;
+  padding: 6px 12px;
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: 8px;
   background: var(--surface-2);
-  font: 600 12.5px var(--font-mono);
+  font: 600 13px var(--font-mono);
   cursor: pointer;
 }
 .courseButton svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
-.courseButton:hover, .courseButton[aria-expanded="true"] { border-color: var(--accent); color: var(--accent-ink); }
-.lessonOpen { font: 600 12.5px var(--font-mono); text-decoration: none; white-space: nowrap; }
+.courseButton:hover, .courseButton[aria-expanded="true"] { border-color: var(--border-strong); }
+.lessonOpen { font: 600 13px var(--font-mono); text-decoration: none; white-space: nowrap; }
 
 /* ---- Scene ---- */
 
@@ -78,38 +77,28 @@
   gap: 6px;
   padding: 6px 10px;
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: 8px;
   background: var(--surface);
   font: 600 12px var(--font-mono);
   cursor: pointer;
 }
 .lessonReplay svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-.lessonReplay:hover { border-color: var(--accent); color: var(--accent-ink); }
+.lessonReplay:hover { border-color: var(--border-strong); }
 
 /* ---- Step card ---- */
 
-.lessonCard { padding: 16px 18px 14px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.lessonCard { padding: 16px 16px 16px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 .lessonSteps { min-height: 132px; }
 .lessonStep:not([hidden]) { animation: lessonIn .35s ease both; }
 @keyframes lessonIn { from { opacity: 0; transform: translateY(6px); } }
 .lessonMeta { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 6px; }
 .lessonCount { font: 600 12px var(--font-mono); color: var(--muted); }
-.lessonTag {
-  font: 600 11px var(--font-mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  padding: 3px 8px;
-  border-radius: 999px;
-  border: 1px solid var(--border-strong);
-  color: var(--muted);
-}
-.lessonTag.tagConcept { border-color: var(--accent); color: var(--accent-ink); }
-.lessonTag.tagRecap { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
-.learnPage .lessonStep h3 { margin: 0 0 6px; font: 700 clamp(19px, 2.2vw, 23px)/1.25 var(--font-head); }
+.lessonTag { font-size: 13px; color: var(--muted); }
+.learnPage .lessonStep h3 { margin: 0 0 6px; font: 600 clamp(19px, 2.2vw, 23px)/1.25 var(--font-head); }
 .lessonStep p:last-child { margin: 0; line-height: 1.6; max-width: 68ch; }
 
 .lessonNav { display: flex; align-items: center; gap: 10px; }
-.lessonNav .button { padding: 8px 14px; font-size: 14px; white-space: nowrap; }
+.lessonNav .button { padding: 8px 16px; font-size: 14px; white-space: nowrap; }
 .lessonNav .button:disabled { opacity: .45; cursor: default; transform: none; }
 .learnPage .lessonPills {
   position: relative;
@@ -136,7 +125,7 @@
   border-radius: 999px;
   background: var(--surface-2);
   color: var(--muted);
-  font: 600 12.5px var(--font-mono);
+  font: 600 13px var(--font-mono);
   cursor: pointer;
   transition: background .25s ease, border-color .25s ease, color .25s ease;
 }
@@ -149,8 +138,8 @@
 .lessonPill[aria-current="step"] { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
 .lessonPill[aria-current="step"] .pillLabel { max-width: 14em; }
 .lessonPill.seen { color: var(--text); border-color: var(--border-strong); }
-.lessonPill.seen .pillNum::after { content: " ✓"; color: var(--accent-ink); }
-.lessonPill:hover:not([aria-current="step"]) { border-color: var(--accent); }
+.lessonPill.seen .pillNum::after { content: " ✓"; color: var(--visited); }
+.lessonPill:hover:not([aria-current="step"]) { border-color: var(--border-strong); color: var(--text); }
 
 /* ---- Course drawer ---- */
 
@@ -170,33 +159,32 @@
   transition: transform .25s ease;
 }
 .course.open { transform: none; }
-.courseHead { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-bottom: 1px solid var(--border); }
-.courseTitle { margin: 0; font: 700 18px var(--font-head); }
+.courseHead { display: flex; align-items: center; justify-content: space-between; padding: 16px 16px; border-bottom: 1px solid var(--border); }
+.courseTitle { margin: 0; font: 600 18px var(--font-head); }
 .courseHead .iconButton { font-size: 22px; line-height: 1; background: none; border: 0; cursor: pointer; }
 .learnPage .courseList { flex: 1; overflow-y: auto; margin: 0; padding: 8px 10px 16px; list-style: none; }
-.courseChapterName { margin: 14px 8px 6px; font: 600 11.5px var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
-.courseChapterName span { color: var(--accent-ink); }
+.courseChapterName { margin: 24px 8px 8px; font: 500 13px var(--font-body); color: var(--muted); }
 .courseChapter ol { margin: 0; padding: 0; list-style: none; }
 .courseChapter a {
   display: flex;
   justify-content: space-between;
   gap: 10px;
   padding: 8px 10px;
-  border-radius: 6px;
+  border-radius: 8px;
   color: var(--text);
   text-decoration: none;
-  font-size: 14.5px;
+  font-size: 14px;
 }
 .courseChapter a:hover { background: var(--surface-2); }
 .courseChapter a[aria-current="page"] { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
 .courseCount { font: 12px var(--font-mono); color: var(--muted); white-space: nowrap; }
-.courseChapter a.done .courseCount { color: var(--accent-ink); }
+.courseChapter a.done .courseCount { color: var(--visited); }
 .courseFoot { padding: 12px 16px 16px; border-top: 1px solid var(--border); display: grid; gap: 8px; }
 .courseProgress { display: flex; justify-content: space-between; margin: 0; font: 12px var(--font-mono); color: var(--muted); }
 .courseBar { height: 6px; border-radius: 99px; background: var(--surface-3); overflow: hidden; }
 .courseBar span { display: block; height: 100%; width: 0; background: var(--accent); transition: width .4s ease; }
 .linkButton { justify-self: start; padding: 0; border: 0; background: none; color: var(--muted); font: 12px var(--font-mono); text-decoration: underline; cursor: pointer; }
-.linkButton:hover { color: var(--accent-ink); }
+.linkButton:hover { color: var(--text); }
 
 /* ---- Phones ---- */
 

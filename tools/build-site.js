@@ -66,7 +66,7 @@ const firstSentence = text => text.split('. ')[0].replace(/\.$/, '');
 
 // The words the generated pages use. Arabic: tools/ar/site.js `ui`, with the same keys.
 const UI_EN = {
-  home: 'Home', simulator: 'Simulator', learn: 'Learn', uses: 'Real-world uses', sections: 'Sections',
+  menu: 'Menu', home: 'Home', simulator: 'Simulator', learn: 'Learn', uses: 'Real-world uses', sections: 'Sections',
   homePage: 'Stepgraph home page', themeLabel: 'Switch between dark and light theme', themeTitle: 'Dark / light theme',
   by: 'by', reportBug: 'Report a bug', breadcrumb: 'Breadcrumb',
   steps: n => `${n} steps`, article: 'article', stepLabel: (i, label) => `Step ${i}: ${label}`,
@@ -83,7 +83,7 @@ const UI_EN = {
   demosIntro: 'Interactive demos in Stepgraph:', faq: 'Frequently asked questions', related: 'Related algorithms',
   learnTitle: 'Learn algorithms visually: BFS, Dijkstra, A*, AES, RSA, k-means, neural networks and more',
   learnDescription: n => `${n} algorithms explained with step-by-step visualizations, pseudocode, complexity, real-world uses and FAQs: BFS, DFS, cycle detection, Dijkstra, A*, greedy search, max flow, disjoint paths, N-queens, TSP, the Caesar and Vigenère ciphers, AES, RSA, Diffie-Hellman, digital signatures, password hashing, Merkle trees, k-means clustering, the perceptron, minimax, a tiny neural network, Q-learning, and decision trees.`,
-  learnHeading: 'Algorithms, <span class="mark">explained</span> and visualized.',
+  learnHeading: 'Every algorithm, explained step by step',
   tracks: {
     foundations: ['Foundations', 'Start here: algorithms, searching, data structures, sorting, graphs and trees, plus the basics of security and AI.'],
     graphs: ['Graphs', 'Searches, shortest paths, flow and puzzles.'],
@@ -188,7 +188,7 @@ function header(L, w, active) {
       </svg>
       <span class="brandName"><span class="mark">Step</span>graph</span>
     </a>
-    <nav class="tabs" aria-label="${esc(S.sections)}">
+    <nav class="tabs" id="siteNav" popover aria-label="${esc(S.sections)}">
       ${tab(w.root, S.home, 'home')}
       ${tab(w.up + 'app.html', S.simulator, 'app')}
       ${tab(w.up + 'learn/', S.learn, 'learn')}
@@ -198,6 +198,9 @@ function header(L, w, active) {
       <a class="langSwitch" href="${otherHref(L, w)}" hreflang="${OTHER[L.code]}" lang="${OTHER[L.code]}" title="${esc(other.title)}" translate="no">${other.label}</a>
       <button type="button" id="theme" class="iconButton" aria-label="${esc(S.themeLabel)}" title="${esc(S.themeTitle)}">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" /></svg>
+      </button>
+    <button type="button" class="iconButton menuButton" popovertarget="siteNav" aria-label="${esc(S.menu)}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v1.8H4zM4 11.1h16v1.8H4zM4 15.2h16V17H4z" /></svg>
       </button>
     </div>
   </header>`;
@@ -519,9 +522,11 @@ function tracks(L, catalog, gridClass, card) {
     const [name, about] = L.ui.tracks[track];
     const algos = catalog.filter(a => a.track === track);
     if (!algos.length) throw new Error(`no algorithm in the track "${track}"`);
+    // A card names its category only where the track has several ("Security" on every card says nothing).
+    const mixed = new Set(algos.map(a => a.category)).size > 1;
     return `<div class="trackHead" id="${track}"><h3>${esc(name)} <span>${algos.length}</span></h3><p>${esc(about)}</p></div>
       <div class="${gridClass}">
-      ${algos.map(card).join('\n      ')}
+      ${algos.map(a => card(a, mixed ? `<p class="algoCat">${esc(a.category)}</p>\n        ` : '')).join('\n      ')}
       </div>`;
   }).join('\n      ');
 }
@@ -531,11 +536,10 @@ function learnIndex(L, catalog) {
   const w = where(L, 'learn/');
   const title = S.learnTitle;
   const description = S.learnDescription(catalog.filter(a => a.track !== 'foundations').length);
-  const cards = tracks(L, catalog, 'algoGrid learnGrid', a => {
+  const cards = tracks(L, catalog, 'algoGrid learnGrid', (a, category) => {
     const my = words(L, a.id);
     return `<a class="algoCard learnCard" href="${w.up}learn/${my.slug}/">
-        <p class="algoCat">${esc(a.category)}</p>
-        <h3>${esc(my.short)}</h3>
+        ${category}<h3>${esc(my.short)}</h3>
         <p>${esc(firstSentence(my.answer))}.</p>
         <p class="algoCost">${esc(a.complexity)}</p>
       </a>`;
@@ -559,7 +563,7 @@ function learnIndex(L, catalog) {
   return { file: w.href, html: page(L, w, { title: `${title} | ${site.name}`, description, graph, body, active: 'learn' }) };
 }
 
-// Every real-world demo, A* and max flow interleaved so the band mixes them.
+// Every real-world demo, one algorithm after another in turn, so the strip mixes them.
 function demoList(L) {
   const groups = Object.entries(window.STEPGRAPH_APPLICATIONS).map(([algo, g]) => g.uses.map(u => ({
     algo, id: u.id, title: L.code === 'ar' ? arabicText(u.title) : u.title,
@@ -585,9 +589,8 @@ function landing(L, html, catalog) {
   html = replaceBlock(html, '<!-- faq', '<!-- /faq -->', faq, 'index.html');
   const cards = [
     '<!-- algos: generated by tools/build-site.js -->',
-    tracks(L, catalog, 'algoGrid', a => `<article class="algoCard">
-        <p class="algoCat">${esc(a.category)}</p>
-        <h3><a class="cardLink" href="app.html?algo=${a.id}">${esc(words(L, a.id).short)}</a></h3>
+    tracks(L, catalog, 'algoGrid', (a, category) => `<article class="algoCard">
+        ${category}<h3><a class="cardLink" href="app.html?algo=${a.id}">${esc(words(L, a.id).short)}</a></h3>
         <p>${esc(firstSentence(words(L, a.id).answer))}.</p>
         <p class="algoCost">${esc(a.complexity)}</p>
         <p class="cardLinks"><span class="cardRun">${esc(S.runIt)}</span> <a class="cardMore" href="learn/${content[a.id].slug}/">${esc(S.howItWorks)}</a></p>

@@ -1,44 +1,42 @@
 /* The landing page. Builds on style.css: its theme, fonts, header and the 3D model colours. */
 
 .landing main { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
-.landing h1, .landing h2 { font-family: var(--font-head); font-weight: 800; letter-spacing: -0.035em; line-height: 1.05; }
-.landing h1 { font-size: clamp(38px, 4.6vw, 62px); margin: 10px 0 18px; }
-.landing h2 { font-size: clamp(30px, 4vw, 46px); margin: 8px 0 26px; max-width: 22ch; }
-.landing h3 { font: 700 18px/1.25 var(--font-body); margin: 0 0 6px; }
+.landing h1, .landing h2 { font-family: var(--font-head); font-weight: 600; letter-spacing: -0.02em; line-height: 1.1; text-wrap: balance; }
+.landing h1 { font-size: clamp(36px, 4.6vw, 60px); margin: 8px 0 20px; }
+.landing h2 { font-size: clamp(28px, 3.2vw, 40px); margin: 4px 0 24px; max-width: 26ch; }
+.landing h3 { font: 600 18px/1.3 var(--font-body); margin: 0 0 8px; }
 .lead { font-size: 18px; color: var(--muted); max-width: 52ch; }
-.sectionLead { font-size: 16px; color: var(--muted); max-width: 60ch; margin: -10px 0 22px; }
+.sectionLead { font-size: 16px; color: var(--muted); max-width: 60ch; margin: -8px 0 24px; }
 
 .button {
-  display: inline-flex; align-items: center; gap: 6px; padding: 11px 18px; border-radius: 6px;
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 20px; border-radius: 8px;
   border: 1px solid var(--border-strong); background: var(--surface); color: var(--text);
-  font-weight: 600; text-decoration: none; transition: transform .15s ease, background .15s ease, border-color .15s ease;
+  font-weight: 600; text-decoration: none; transition: background .15s, border-color .15s;
 }
-.button:hover { transform: translateY(-2px); border-color: var(--accent); }
+.button:hover { background: var(--surface-3); }
 .button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
 .button.primary:hover { background: var(--accent-strong); border-color: var(--accent-strong); }
 
 /* ---- Hero */
 
 .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 40px; align-items: center; padding: 56px 0 40px; }
-.ctas { display: flex; flex-wrap: wrap; gap: 10px; margin: 26px 0 30px; }
-.stats { display: flex; flex-wrap: wrap; gap: 8px 22px; list-style: none; padding: 0; margin: 0; font: 13px var(--font-mono); color: var(--muted); }
-.stats b { display: block; font: 800 30px/1 var(--font-head); color: var(--text); letter-spacing: -0.03em; }
+.ctas { display: flex; flex-wrap: wrap; gap: 12px; margin: 32px 0 40px; }
+.stats { display: flex; flex-wrap: wrap; gap: 16px 32px; list-style: none; padding: 0; margin: 0; font-size: 14px; color: var(--muted); }
+.stats b { display: block; font: 600 24px/1.2 var(--font-head); color: var(--text); font-variant-numeric: tabular-nums; }
 
-.heroStage { position: relative; margin: 0; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background:
+.heroStage { position: relative; margin: 0; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background:
   radial-gradient(circle at 1px 1px, var(--dot) 1.2px, transparent 1.6px) 0 0 / 22px 22px, var(--stage); }
 #heroScene { display: block; width: 100%; height: auto; }
 .heroCaption {
-  position: absolute; left: 12px; right: 12px; bottom: 12px; display: flex; align-items: center; gap: 10px;
-  padding: 8px 12px; background: color-mix(in srgb, var(--surface) 92%, transparent); border: 1px solid var(--border); border-radius: 6px;
-  font-size: 14px;
+  display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 8px 16px;
+  background: var(--surface); border-top: 1px solid var(--border); font-size: 14px;
 }
-.stepChip { font: 600 11px var(--font-mono); letter-spacing: 0.08em; color: var(--accent-text); background: var(--accent); padding: 2px 7px; white-space: nowrap; }
+.stepChip { font: 600 12px var(--font-mono); color: var(--accent-text); background: var(--accent); padding: 4px 8px; border-radius: 4px; white-space: nowrap; }
 .heroCode {
-  position: absolute; top: 12px; right: 12px; margin: 0; padding: 6px 6px; list-style: none; width: 196px;
-  font: 11px/1.6 var(--font-mono); color: var(--muted);
-  background: color-mix(in srgb, var(--surface) 90%, transparent); border: 1px solid var(--border); border-radius: 6px;
+  margin: 0; padding: 12px; list-style: none; display: grid; grid: repeat(3, auto) / auto-flow 1fr; column-gap: 12px;
+  font: 12px/1.8 var(--font-mono); color: var(--muted); background: var(--surface); border-top: 1px solid var(--border);
 }
-.heroCode li { padding: 0 4px; white-space: pre; transition: background .25s, color .25s; }
+.heroCode li { padding: 0 8px; white-space: pre; transition: background .25s, color .25s; }
 .heroCode li.active { background: var(--accent-soft); color: var(--text); box-shadow: inset 2px 0 0 var(--accent); }
 
 .heroRoads .road { stroke: var(--mat-road, #3a3e47); stroke-width: 15; stroke-linecap: round; }
@@ -53,85 +51,73 @@
 .heroNode[data-state="visited"] { --c: var(--visited); }
 .heroNode[data-state="path"] { --c: var(--path); }
 .heroNode[data-state="current"] > g { animation: heroPop .5s ease; }
-.heroName { font: 600 10.5px var(--font-mono); fill: var(--text); paint-order: stroke; stroke: var(--stage); stroke-width: 3px; }
+.heroName { font: 600 11px var(--font-mono); fill: var(--text); paint-order: stroke; stroke: var(--stage); stroke-width: 3px; }
 .heroCar { transition: opacity .3s; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.35)); }
 @keyframes heroPop { 40% { transform: translate(0, 1px) scale(1.12); } }
 
 /* ---- Sections */
 
-.section { padding: 70px 0 20px; }
+.section { padding: 96px 0 0; }
 .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-.step, .algoCard { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 18px; }
+.step, .algoCard { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
 .step p:not(.stepNo) { color: var(--muted); }
-.stepNo { font: 700 12px var(--font-mono); color: var(--accent-ink); letter-spacing: 0.1em; margin: 14px 0 4px; }
+.stepNo { font: 500 13px var(--font-mono); color: var(--muted); margin: 16px 0 4px; }
 .stepArt { position: relative; height: 120px; border-radius: 6px; overflow: hidden; background:
   radial-gradient(circle at 1px 1px, var(--dot) 1.2px, transparent 1.6px) 0 0 / 16px 16px, var(--stage); border: 1px solid var(--border); }
 
-/* 01: objects drop onto the canvas and a road joins them */
+/* 01: objects on the canvas, joined by a road */
 .dropTile {
   position: absolute; top: 50%; left: calc(19% + var(--i) * 31%); width: 34px; height: 34px; margin: -17px 0 0 -17px;
   background: var(--accent); transform: rotate(45deg) scaleY(0.62); box-shadow: 0 10px 0 -2px color-mix(in srgb, var(--accent) 55%, #000);
-  animation: drop 4.5s ease-in-out infinite; animation-delay: calc(var(--i) * 0.35s); opacity: 0;
 }
 .dropTile:nth-child(2) { background: var(--visited); box-shadow: 0 10px 0 -2px color-mix(in srgb, var(--visited) 55%, #000); top: 34%; }
 .dropTile:nth-child(3) { background: var(--path); box-shadow: 0 10px 0 -2px color-mix(in srgb, var(--path) 55%, #000); }
-@keyframes drop { 0% { opacity: 0; translate: 0 -60px; } 14%, 80% { opacity: 1; translate: 0 0; } 92%, 100% { opacity: 0; translate: 0 0; } }
 .artRoads { position: absolute; inset: 0; width: 100%; height: 100%; }
-.artRoads path { fill: none; stroke: var(--text); stroke-width: 2; stroke-dasharray: 150; stroke-dashoffset: 150; opacity: 0.5; animation: road 4.5s ease-in-out infinite; }
-@keyframes road { 0%, 30% { stroke-dashoffset: 150; } 55%, 85% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+.artRoads path { fill: none; stroke: var(--text); stroke-width: 2; opacity: 0.5; }
 
-/* 02: a highlight moves down a list of algorithms */
-.artPick { display: grid; align-content: center; gap: 4px; padding: 0 18px; font: 12px var(--font-mono); color: var(--muted); }
+/* 02: one algorithm picked in a list */
+.artPick { display: grid; align-content: center; gap: 4px; padding: 0 16px; font: 12px var(--font-mono); color: var(--muted); }
 .artPick span { position: relative; z-index: 1; padding: 2px 8px; }
-.pickBar { position: absolute; left: 14px; right: 14px; height: 22px; top: 17px; background: var(--accent-soft); box-shadow: inset 2px 0 0 var(--accent); animation: pick 4s steps(1) infinite; }
-@keyframes pick { 0% { translate: 0 0; } 25% { translate: 0 22px; } 50% { translate: 0 44px; } 75% { translate: 0 66px; } }
+.pickBar { position: absolute; left: 14px; right: 14px; height: 22px; top: 39px; background: var(--accent-soft); box-shadow: inset 2px 0 0 var(--accent); }
 
-/* 03: pseudocode lines light one by one while the ribbon fills */
-.artStep { display: grid; align-content: start; gap: 7px; padding: 16px 18px; }
+/* 03: the current pseudocode line, and the ribbon of steps so far */
+.artStep { display: grid; align-content: start; gap: 8px; padding: 16px 16px; }
 .artStep span { height: 7px; background: var(--border-strong); border-radius: 2px; width: calc(90% - var(--w, 0%)); }
 .artStep span:nth-child(2) { --w: 20%; margin-left: 12px; } .artStep span:nth-child(3) { --w: 35%; margin-left: 24px; }
 .artStep span:nth-child(4) { --w: 28%; margin-left: 24px; } .artStep span:nth-child(5) { --w: 45%; margin-left: 12px; }
-.lineBar { position: absolute; left: 12px; right: 12px; top: 12px; height: 15px; background: var(--accent-soft); box-shadow: inset 2px 0 0 var(--accent); animation: line 5s steps(1) infinite; }
-@keyframes line { 0% { translate: 0 0; } 20% { translate: 0 14px; } 40% { translate: 0 28px; } 60% { translate: 0 42px; } 80% { translate: 0 56px; } }
+.lineBar { position: absolute; left: 12px; right: 12px; top: 40px; height: 15px; background: var(--accent-soft); box-shadow: inset 2px 0 0 var(--accent); }
 .ribbon { position: absolute; left: 18px; right: 18px; bottom: 14px; height: 8px; background: var(--surface-3); }
-.ribbon i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--visited), var(--frontier), var(--path)); animation: fill 5s linear infinite; }
-@keyframes fill { to { width: 100%; } }
+.ribbon i { display: block; height: 100%; width: 60%; background: var(--visited); }
 
 /* The algorithm grid */
-.trackHead { margin: 34px 0 14px; scroll-margin-top: 90px; }
+.trackHead { margin: 32px 0 16px; scroll-margin-top: 90px; }
 .trackHead:first-child { margin-top: 10px; }
 @media (max-width: 800px) { .trackHead { scroll-margin-top: 150px; } }
 .trackHead h3 { margin: 0; font-size: 24px; }
-.trackHead h3 span { font: 600 14px var(--font-mono); color: var(--accent-ink); vertical-align: middle; }
+.trackHead h3 span { margin-inline-start: 4px; font: 500 14px var(--font-mono); color: var(--muted); }
 .trackHead p { margin: 4px 0 0; color: var(--muted); }
 .algoGrid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
-.algoCard { display: grid; align-content: start; gap: 6px; transition: transform .2s ease, border-color .2s ease; }
-.algoCard:hover { transform: translateY(-3px); border-color: var(--accent); }
+.algoCard { display: flex; flex-direction: column; gap: 8px; transition: border-color .15s, background .15s; }
+.algoCard:hover { border-color: var(--border-strong); background: var(--surface-2); }
 .algoCard h3 { font-size: 16px; margin: 0; }
-.algoCard p { margin: 0; font-size: 13.5px; color: var(--muted); }
-.algoCat { font: 600 10.5px var(--font-mono) !important; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent-ink) !important; }
-.algoCost { font: 11.5px var(--font-mono) !important; color: var(--faint) !important; margin-top: 4px !important; }
+.algoCard p { margin: 0; font-size: 14px; color: var(--muted); }
+.algoCat { font-size: 13px; color: var(--muted); }
+.algoCard .algoCost { margin-top: auto; padding-top: 4px; font: 12px/1.5 var(--font-mono); color: var(--muted); }
 
-/* The band of demos */
-.marquee { overflow: hidden; margin: 0 -24px 26px; padding: 4px 0;
-  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
-.marqueeTrack { display: flex; gap: 10px; width: max-content; animation: marquee 48s linear infinite; }
-.marquee:hover .marqueeTrack { animation-play-state: paused; }
-.demoChip { padding: 9px 14px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); white-space: nowrap; font-size: 14px; }
-.demoChip:nth-child(3n + 1) { border-color: color-mix(in srgb, var(--accent) 60%, var(--border)); }
-@keyframes marquee { to { transform: translateX(calc(-50% - 5px)); } }
+/* The strip of demos: scrolled by the reader, it never moves by itself */
+.demoStrip { display: flex; gap: 8px; margin: 0 -24px 24px; padding: 4px 24px 12px; overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
+.demoChip { flex: none; padding: 12px 16px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); white-space: nowrap; font-size: 14px; }
 
 /* Under the hood */
 .pipeline { display: grid; grid-template-columns: 1fr 70px 1fr 70px 1fr; align-items: center; margin-bottom: 24px; }
-.pipeBox { display: grid; gap: 4px; padding: 18px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
-.pipeBox b { font: 700 15px var(--font-mono); color: var(--accent-ink); }
+.pipeBox { display: grid; gap: 4px; padding: 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+.pipeBox b { font: 600 16px var(--font-body); }
 .pipeBox span { color: var(--muted); font-size: 14px; }
-.pipeLink { height: 4px; background: repeating-linear-gradient(90deg, var(--accent) 0 10px, transparent 10px 18px); background-size: 18px 4px; animation: flowRight 0.9s linear infinite; }
-@keyframes flowRight { to { background-position: 18px 0; } }
+.pipeLink { height: 1px; background: var(--border-strong); }
 
-.final { display: grid; justify-items: start; gap: 18px; margin: 70px 0 40px; padding: 40px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
+.final { display: grid; justify-items: start; gap: 24px; margin: 96px 0 48px; padding: 40px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
 .final h2 { margin: 0; max-width: none; }
-.landingFoot { max-width: 1180px; margin: 0 auto; padding: 0 24px 30px; }
+.landingFoot { max-width: 1180px; margin: 0 auto; padding: 0 24px 32px; }
 
 /* Algorithm cards are links (to the Learn pages) */
 a.algoCard { color: var(--text); text-decoration: none; }
@@ -143,67 +129,56 @@ a.algoCard:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px
 .cardLink::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
 .cardLink:focus-visible { outline: none; }
 .algoCard:has(.cardLink:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
-.cardLinks { display: flex; justify-content: space-between; gap: 8px; margin-top: 8px !important; font: 600 12px var(--font-mono) !important; }
-.cardRun { color: var(--accent-ink); }
+.algoCard .cardLinks { display: flex; justify-content: space-between; gap: 8px; font: 500 14px var(--font-body); }
+.cardRun { color: var(--text); }
 .cardMore { position: relative; z-index: 1; color: var(--muted); }
 .cardMore:hover { color: var(--text); }
 a.demoChip { color: var(--text); text-decoration: none; }
-a.demoChip:hover { border-color: var(--accent); background: var(--surface-2); }
+a.demoChip:hover { border-color: var(--border-strong); background: var(--surface-2); }
 
 /* The FAQ, on the landing page and the Learn pages */
 .faq { display: grid; gap: 4px; max-width: 75ch; }
-.faq h3 { font: 700 17px/1.3 var(--font-body); margin: 16px 0 2px; }
+.faq h3 { font: 600 17px/1.3 var(--font-body); margin: 16px 0 2px; }
 .faq p { margin: 0; color: var(--muted); }
 
 /* ---- Learn pages */
-.crumbs { padding: 22px 0 0; font: 12.5px var(--font-mono); color: var(--muted); }
+.crumbs { padding: 24px 0 0; font: 13px var(--font-mono); color: var(--muted); }
 .crumbs a { color: var(--muted); }
-.learnHub, .learnPage { padding: 18px 0 40px; }
+.learnHub, .learnPage { padding: 16px 0 40px; }
 .learnPage { max-width: 820px; }
 .learnPage h1 { font-size: clamp(32px, 4.4vw, 50px); }
-.learnPage h2 { font-size: clamp(22px, 2.6vw, 28px); margin: 42px 0 12px; max-width: none; }
-.learnPage ul, .learnPage ol { padding-inline-start: 22px; display: grid; gap: 6px; }
-.learnPage li::marker { color: var(--accent-ink); font-family: var(--font-mono); }
-.answer { font-size: 19px; line-height: 1.6; border-inline-start: 3px solid var(--accent); padding-block: 4px; padding-inline: 16px 0; margin: 0; }
+.learnPage h2 { font-size: clamp(22px, 2.6vw, 28px); margin: 40px 0 12px; max-width: none; }
+.learnPage ul, .learnPage ol { padding-inline-start: 24px; display: grid; gap: 6px; }
+.learnPage li::marker { color: var(--muted); }
+.answer { font-size: 19px; line-height: 1.6; border-inline-start: 2px solid var(--border-strong); padding-block: 4px; padding-inline: 16px 0; margin: 0; }
 .learnPage .ctas { margin: 24px 0; }
 .facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0; }
-.facts div { border: 1px solid var(--border); border-radius: 8px; background: var(--surface); padding: 12px 14px; }
-.facts dt { font: 600 11px var(--font-mono); text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent-ink); }
+.facts div { border: 1px solid var(--border); border-radius: 8px; background: var(--surface); padding: 12px 16px; }
+.facts dt { font-size: 13px; color: var(--muted); }
 .facts dd { margin: 4px 0 0; font-size: 14px; }
-.code { margin: 0; padding: 14px 16px; overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); font: 13px/1.7 var(--font-mono); }
+.code { margin: 0; padding: 16px 16px; overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); font: 13px/1.7 var(--font-mono); }
 .related { list-style: none; padding: 0 !important; display: flex !important; flex-wrap: wrap; gap: 8px; }
-.related a { display: inline-block; padding: 7px 12px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); text-decoration: none; color: var(--text); }
-.related a:hover { border-color: var(--accent); }
+.related a { display: inline-block; padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); text-decoration: none; color: var(--text); }
+.related a:hover { border-color: var(--border-strong); background: var(--surface-2); }
 .learnGrid { margin-top: 28px; }
 @media (max-width: 700px) { .facts { grid-template-columns: 1fr; } }
-
-/* ---- Scroll reveals: only once the script runs, so the page reads fine without it. */
-.js .reveal { opacity: 0; transform: translateY(18px); transition: opacity .6s ease, transform .6s ease; transition-delay: var(--d, 0ms); }
-.js .reveal.in { opacity: 1; transform: none; }
 
 @media (max-width: 1000px) {
   .hero { grid-template-columns: 1fr; padding-top: 32px; }
   .algoGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .steps { grid-template-columns: 1fr; }
   .pipeline { grid-template-columns: 1fr; gap: 8px; }
-  .pipeLink { width: 4px; height: 34px; justify-self: center; background: repeating-linear-gradient(180deg, var(--accent) 0 10px, transparent 10px 18px); background-size: 4px 18px; animation-name: flowDown; }
-  @keyframes flowDown { to { background-position: 0 18px; } }
+  .pipeLink { width: 1px; height: 24px; justify-self: center; }
 }
 @media (max-width: 560px) {
   .landing main { padding: 0 16px; }
   .algoGrid { grid-template-columns: 1fr; }
   .heroCode { display: none; }
   .final { padding: 24px; }
-  .marquee { margin: 0 -16px 26px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .marqueeTrack { animation: none; flex-wrap: wrap; width: auto; }
-  .marqueeTrack [aria-hidden] { display: none; }
-  .dropTile { opacity: 1; animation: none; }
-  .artRoads path { stroke-dashoffset: 0; animation: none; }
+  .demoStrip { margin: 0 -16px 24px; padding-inline: 16px; }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; }
 }
 
-/* Arabic pages: the demo band scrolls the same way, each chip reads right to left. */
-html[dir="rtl"] .marquee { direction: ltr; }
-html[dir="rtl"] .demoChip { direction: rtl; }
+/* Arabic pages: the hero drawing keeps its left-to-right layout. */
 html[dir="rtl"] .heroStage svg { direction: ltr; }
+html[dir="rtl"] .heroCode li.active, html[dir="rtl"] .pickBar, html[dir="rtl"] .lineBar { box-shadow: inset -2px 0 0 var(--accent); }

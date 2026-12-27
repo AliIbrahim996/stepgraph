@@ -1,5 +1,4 @@
-// The landing page: a small town where breadth-first search finds the way and a car drives it,
-// plus scroll reveals, counters, the algorithm grid and the demo band.
+// The landing page: a small town where breadth-first search finds the way and a car drives it.
 (function () {
   'use strict';
 
@@ -148,7 +147,7 @@
     scene.car.setAttribute('transform', `translate(${end.x},${end.y - 4})`);
     scene.car.style.opacity = 1;
     setLine(3);
-    caption(t('DONE'), t('Shortest route by roads: {route}', { route: route(run) }));
+    caption(t('Arrived'), t('Shortest route by roads: {route}', { route: route(run) }));
   }
 
   // The loop waits while the hero is off screen or the tab is hidden, and stops when the
@@ -195,24 +194,24 @@
       scene.car.setAttribute('transform', `translate(${start.x},${start.y - 4})`);
       setNode(scene, TOWN.source, 'frontier');
       setLine(0);
-      caption(t('STEP {n}', { n: 0 }), t('Put {name} in the queue', { name: TOWN.nodes[TOWN.source].label }));
+      caption(t('Step {n}', { n: 0 }), t('Put {name} in the queue', { name: TOWN.nodes[TOWN.source].label }));
       await pause(1200);
       let k = 1;
       for (const step of run.steps) {
         const name = TOWN.nodes[step.u].label;
         setNode(scene, step.u, 'current');
         setLine(2);
-        caption(t('STEP {n}', { n: k++ }), t('Take {name} from the queue', { name }));
+        caption(t('Step {n}', { n: k++ }), t('Take {name} from the queue', { name }));
         await pause(850);
         if (step.found === true) {
           setLine(3);
-          caption(t('STEP {n}', { n: k++ }), t('{name} is the target: stop', { name }));
+          caption(t('Step {n}', { n: k++ }), t('{name} is the target: stop', { name }));
           await pause(900);
           break;
         }
         setLine(5);
         step.found.forEach(v => { setNode(scene, v, 'frontier'); setEdge(scene, step.u, v, 'tree'); });
-        caption(t('STEP {n}', { n: k++ }), step.found.length
+        caption(t('Step {n}', { n: k++ }), step.found.length
           ? t('New roads from {name}: queue {queue}', { name, queue: step.found.map(v => TOWN.nodes[v].label).join(comma) })
           : t('Every neighbour of {name} is already queued', { name }));
         await pause(900);
@@ -224,7 +223,7 @@
         if (i) setEdge(scene, run.path[i - 1], run.path[i], 'path');
         await pause(260);
       }
-      caption(t('ROUTE'), t('Shortest by number of roads: {route}', { route: route(run) }));
+      caption(t('Route'), t('Shortest by number of roads: {route}', { route: route(run) }));
       setLine(-1);
       scene.car.style.opacity = 1;
       await drive(scene, run.path.map(i => TOWN.nodes[i]), 2600);
@@ -232,63 +231,5 @@
     }
   }
 
-  // ---- The algorithm grid: static links to the Learn pages (written by tools/build-site.js);
-  // here they only get a staggered fade-in.
-
-  function fillAlgorithms() {
-    document.querySelectorAll('#algoTracks .algoCard').forEach((card, i) => {
-      card.classList.add('reveal');
-      card.style.setProperty('--d', `${(i % 5) * 70}ms`);
-    });
-  }
-
-  // ---- The band of demos
-
-  // The chips are links to each demo (written by tools/build-site.js). A second, hidden copy
-  // lets the band loop without a gap.
-  function fillMarquee() {
-    const track = $('marquee');
-    for (const chip of [...track.children]) {
-      const copy = chip.cloneNode(true);
-      copy.setAttribute('aria-hidden', 'true');
-      copy.tabIndex = -1;
-      track.appendChild(copy);
-    }
-  }
-
-  // ---- Scroll reveals and counters
-
-  function countUp(node) {
-    const to = Number(node.dataset.count);
-    if (!to || reduced.matches) return;
-    const start = performance.now();
-    const frame = now => {
-      const t = Math.min(1, (now - start) / 900);
-      node.textContent = String(Math.round(to * (1 - Math.pow(1 - t, 3))));
-      if (t < 1) requestAnimationFrame(frame);
-    };
-    requestAnimationFrame(frame);
-  }
-
-  function reveal() {
-    const items = document.querySelectorAll('.reveal');
-    if (reduced.matches || !('IntersectionObserver' in window)) {
-      items.forEach(item => item.classList.add('in'));
-      return;
-    }
-    const observer = new IntersectionObserver(entries => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        entry.target.classList.add('in');
-        entry.target.querySelectorAll('[data-count]').forEach(countUp);
-        observer.unobserve(entry.target);
-      }
-    }, { threshold: 0.15 });
-    items.forEach(item => observer.observe(item));
-  }
-
-  fillAlgorithms();
-  fillMarquee();
-  reveal();
   if (MODELS) playTown();
 })();

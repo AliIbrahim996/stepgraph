@@ -2424,7 +2424,13 @@
     const ids = state.catalog.map(a => a.id).filter(id => groups[id]);
     if (!ids.includes(state.usesAlgo)) state.usesAlgo = ids[0] || null;
     const nameOf = id => (state.catalog.find(a => a.id === id) || { name: id }).name;
-    $('usesPicker').innerHTML = ids.map(id =>
+    const trackOf = id => state.catalog.find(a => a.id === id).track;
+    const track = state.usesAlgo && trackOf(state.usesAlgo);
+    $('usesTracks').innerHTML = Object.entries(TRACKS).map(([key, name]) => {
+      const count = ids.filter(id => trackOf(id) === key).length;
+      return count ? `<button type="button" data-uses-track="${key}" aria-pressed="${key === track}">${escapeHtml(name)} <small>${count}</small></button>` : '';
+    }).join('');
+    $('usesPicker').innerHTML = ids.filter(id => trackOf(id) === track).map(id =>
       `<button type="button" data-uses="${id}" class="${id === state.usesAlgo ? 'active' : ''}" aria-pressed="${id === state.usesAlgo}">${escapeHtml(nameOf(id))}</button>`).join('')
       + (ids.length < state.catalog.length ? `<span class="usesMore">${escapeHtml(t('More algorithms coming soon'))}</span>` : '');
     const group = groups[state.usesAlgo];
@@ -2470,6 +2476,7 @@
   // are links, so each switch is a history entry; this only tidies an empty "#" away.
   function showView(name) {
     const uses = name === 'uses';
+    if ($('siteNav').hidePopover) $('siteNav').hidePopover(); // the phone menu
     $('usesView').hidden = !uses;
     $('simulatorView').hidden = uses;
     $('footer').hidden = uses;
@@ -3132,6 +3139,14 @@
     };
     window.addEventListener('hashchange', followHash);
     window.addEventListener('popstate', followHash);
+    $('usesTracks').addEventListener('click', event => {
+      const button = event.target.closest('[data-uses-track]');
+      if (!button) return;
+      const key = button.dataset.usesTrack;
+      state.usesAlgo = state.catalog.find(a => a.track === key && applications()[a.id]).id;
+      renderUses();
+      $('usesTracks').querySelector(`[data-uses-track="${key}"]`).focus(); // the buttons were redrawn
+    });
     $('usesPicker').addEventListener('click', event => {
       const button = event.target.closest('[data-uses]');
       if (button) { state.usesAlgo = button.dataset.uses; renderUses(); }
