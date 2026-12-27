@@ -1,7 +1,7 @@
 The fonts in this folder are licensed under the SIL Open Font License 1.1.
 Latin subsets as served by Google Fonts. Licences below, one per family.
 
-==== Bricolage Grotesque (bricolage-grotesque-800-latin.woff2) ====
+==== Bricolage Grotesque (bricolage-grotesque-600-latin.woff2, bricolage-grotesque-800-latin.woff2) ====
 
 Copyright 2022 The Bricolage Grotesque Project Authors (https://github.com/ateliertriay/bricolage)
 
