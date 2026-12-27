@@ -6,6 +6,10 @@ Stepgraph is made by Tech with Ali (@techWithAli). Every algorithm is implemente
 
 ## Learn: one page per algorithm
 
+- [What is an algorithm?](https://aliibrahim996.github.io/stepgraph/learn/what-is-an-algorithm/): An algorithm is a list of clear steps that turns an input into an output.
+- [How fast is it? (Big-O)](https://aliibrahim996.github.io/stepgraph/learn/big-o-notation/): Big-O describes how the work of an algorithm grows when its input grows.
+- [Arrays and linked lists](https://aliibrahim996.github.io/stepgraph/learn/arrays-and-linked-lists/): An array stores its items side by side, so the computer can jump to any position at once, but adding in the middle means moving everything behind it.
+- [Linear and binary search](https://aliibrahim996.github.io/stepgraph/learn/linear-and-binary-search/): Linear search looks at one item after another until it finds the right one, which can take n looks.
 - [Graph basics](https://aliibrahim996.github.io/stepgraph/learn/what-is-a-graph/): A graph is a set of things, called vertices or nodes, and the links between them, called edges.
 - [Types of graphs](https://aliibrahim996.github.io/stepgraph/learn/types-of-graphs/): Graphs are sorted by a few yes-or-no questions.
 - [Tree basics](https://aliibrahim996.github.io/stepgraph/learn/what-is-a-tree/): A tree is a connected graph without a cycle.
@@ -46,7 +50,7 @@ Stepgraph is made by Tech with Ali (@techWithAli). Every algorithm is implemente
 ## Facts
 
 - Free, no sign-up, nothing to install; runs in any modern browser.
-- Algorithms: Graph basics, Types of graphs, Tree basics, Types of trees, Breadth-first search (BFS), Depth-first search (DFS), Cycle detection, Dijkstra's algorithm, A* search, Greedy best-first search, Maximum flow, Vertex-disjoint paths, Eight queens (backtracking), Travelling salesman problem (TSP), Caesar cipher, Vigenère cipher, XOR and one-time pad, SHA-256, Password hashing, HMAC, RSA, Diffie-Hellman, Digital signatures, AES, Merkle tree, K-means, Perceptron, Minimax, Neural network, Q-learning, Decision tree.
+- Algorithms: What is an algorithm?, How fast is it? (Big-O), Arrays and linked lists, Linear and binary search, Graph basics, Types of graphs, Tree basics, Types of trees, Breadth-first search (BFS), Depth-first search (DFS), Cycle detection, Dijkstra's algorithm, A* search, Greedy best-first search, Maximum flow, Vertex-disjoint paths, Eight queens (backtracking), Travelling salesman problem (TSP), Caesar cipher, Vigenère cipher, XOR and one-time pad, SHA-256, Password hashing, HMAC, RSA, Diffie-Hellman, Digital signatures, AES, Merkle tree, K-means, Perceptron, Minimax, Neural network, Q-learning, Decision tree.
 
 ## بالعربية
 
@@ -54,6 +58,10 @@ Stepgraph is made by Tech with Ali (@techWithAli). Every algorithm is implemente
 
 - [المحاكي](https://aliibrahim996.github.io/stepgraph/ar/app.html)
 - [تعلّم](https://aliibrahim996.github.io/stepgraph/ar/learn/)
+- [ما الخوارزمية؟](https://aliibrahim996.github.io/stepgraph/ar/learn/what-is-an-algorithm/): الخوارزمية قائمة من الخطوات الواضحة تحوّل مُدخلًا إلى مُخرج.
+- [ما سرعتها؟ (Big-O)](https://aliibrahim996.github.io/stepgraph/ar/learn/big-o-notation/): يصف Big-O كيف ينمو عمل الخوارزمية عندما ينمو مُدخلها.
+- [المصفوفات والقوائم المترابطة](https://aliibrahim996.github.io/stepgraph/ar/learn/arrays-and-linked-lists/): تخزن المصفوفة عناصرها جنبًا إلى جنب، فيستطيع الحاسوب القفز إلى أي موضع فورًا، لكن الإضافة في الوسط تعني نقل كل ما بعدها.
+- [البحث الخطي والثنائي](https://aliibrahim996.github.io/stepgraph/ar/learn/linear-and-binary-search/): ينظر البحث الخطي إلى عنصر بعد آخر حتى يجد المطلوب، وقد يحتاج ذلك إلى n نظرة.
 - [أساسيات البيان](https://aliibrahim996.github.io/stepgraph/ar/learn/what-is-a-graph/): البيان مجموعة من الأشياء، تسمى الرؤوس أو العقد، والروابط بينها، وتسمى الحواف.
 - [أنواع البيان](https://aliibrahim996.github.io/stepgraph/ar/learn/types-of-graphs/): يُصنَّف البيان ببضعة أسئلة جوابها نعم أو لا.
 - [أساسيات الشجرة](https://aliibrahim996.github.io/stepgraph/ar/learn/what-is-a-tree/): الشجرة بيان متصل بلا دورات.

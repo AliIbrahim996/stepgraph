@@ -1594,7 +1594,7 @@
       svgEl('line', { x1: px(x0), x2: px(x1), y1: py(v), y2: py(v) }, axes);
       svgEl('text', { x: px(x0) - 8, y: py(v), 'text-anchor': 'end', 'dominant-baseline': 'central' }, axes).textContent = tick(v);
     }
-    svgEl('text', { class: 'axisName', x: px(x1), y: py(y0) + 33, 'text-anchor': 'end' }, axes).textContent = xName;
+    svgEl('text', { class: 'axisName', x: px((x0 + x1) / 2), y: py(y0) + 33, 'text-anchor': 'middle' }, axes).textContent = xName;
     svgEl('text', { class: 'axisName', x: px(x0) + 6, y: py(y1) + 8, 'dominant-baseline': 'central' }, axes).textContent = yName;
     // Nothing may be drawn outside the axes.
     const clip = svgEl('clipPath', { id: 'plotClip' }, layer);
@@ -1603,7 +1603,8 @@
     scene.squares = picture.nodes.map(node => {
       const [kind, name] = plotKind(node);
       if (kind === 'axes') return null;
-      if (kind === 'line' || kind === 'curve') return { kind, name, g: svgEl('path', {}, clipped) };
+      // A curve whose name says how it grows, such as O(n), carries that name at its end.
+      if (kind === 'line' || kind === 'curve') return { kind, name, g: svgEl('path', {}, clipped), tag: name.startsWith('O(') ? svgEl('text', {}, front) : null };
       const g = svgEl('g', {}, front);
       const title = svgEl('title', {}, g);
       if (kind === 'marker') {
@@ -1633,6 +1634,16 @@
         const n = plotNumbers(node.sub);
         if (part.kind === 'marker') part.g.setAttribute('transform', `translate(${px(n[0])}, ${py(n[1])})`);
         else part.g.setAttribute('d', 'M' + n.reduce((all, v, k) => all + (k % 2 ? ',' + py(v) : (k ? ' L' : '') + px(v)), ''));
+        if (part.tag) {
+          let end = 0;
+          for (let k = 0; k < n.length; k += 2) if (n[k + 1] <= scene.plot.y1) end = k;
+          part.tag.setAttribute('x', px(n[end]) - 6);
+          part.tag.setAttribute('y', Math.max(py(scene.plot.y1) + 16, py(n[end + 1]) - 11));
+        }
+      }
+      if (part.tag) {
+        part.tag.setAttribute('class', `curveName n-${node.state}${node.sub ? '' : ' off'}`);
+        part.tag.textContent = part.name;
       }
     });
   }
@@ -1674,6 +1685,10 @@
     minimax: { cutside: t('skipped') },
     dtree: { current: t('working'), path: t('new example') },
   };
+
+  // Boxes without a value and idle lines stay hidden here, and lines get an arrowhead here.
+  const TREE_GROWS = new Set(['dtree', 'algorithm-basics', 'arrays', 'searching']);
+  const TREE_ARROWS = new Set(['algorithm-basics', 'arrays']);
 
   // What to show before a run.
   function treePreview() {
@@ -1720,18 +1735,26 @@
     const rows = new Map();
     // Names that start with # are squares of a small board beside the tree.
     const onBoard = n => n.label.startsWith('#');
-    for (const n of picture.nodes) if (!onBoard(n)) rows.set(n.y, [...(rows.get(n.y) || []), n.x]);
+    // Names that start with @ are headings.
+    const heading = n => n.label.startsWith('@');
+    for (const n of picture.nodes) if (!onBoard(n) && !heading(n)) rows.set(n.y, [...(rows.get(n.y) || []), n.x]);
     const closest = list => list.sort((a, b) => a - b).reduce((least, v, i) => (i ? Math.min(least, v - list[i - 1]) : least), Infinity);
     const height = Math.min(58, closest([...rows.keys()]) * 0.62);
-    const widths = new Map([...rows].map(([y, xs]) => [y, Math.min(170, closest(xs) - 8)]));
+    // Boxes joined to a neighbour on their own row leave room for the arrow.
+    const linked = new Set(picture.edges.filter(e => picture.nodes[e.u].y === picture.nodes[e.v].y).map(e => picture.nodes[e.u].y));
+    const widths = new Map([...rows].map(([y, xs]) => [y, Math.min(170, closest(xs) - (linked.has(y) ? 40 : 8))]));
     scene.squares = picture.nodes.map(node => {
+      if (heading(node)) {
+        svgEl('text', { class: 'rowTitle', x: node.x, y: node.y }, boxes).textContent = node.label.slice(1);
+        return null;
+      }
       if (onBoard(node)) {
         const g = svgEl('g', { 'data-square': node.label.slice(1), class: 'cell' }, boxes);
         const title = svgEl('title', {}, g);
         svgEl('rect', { x: node.x - 20, y: node.y - 20, width: 40, height: 40, rx: 5 }, g);
         svgEl('text', { class: 'squareNumber', x: node.x - 16, y: node.y - 12 }, g).textContent = node.label.slice(1);
         const piece = svgEl('g', { class: 'piece' }, g);
-        return { g, title, piece, text: svgEl('text', { x: node.x, y: node.y + 2 }, piece), tag: null, room: 36, most: 26, x: node.x, top: node.y - 20, bottom: node.y + 20 };
+        return { g, title, piece, text: svgEl('text', { x: node.x, y: node.y + 2 }, piece), tag: null, room: 36, most: 26, x: node.x, top: node.y - 20, bottom: node.y + 20, half: 20 };
       }
       const width = widths.get(node.y), x = node.x - width / 2, y = node.y - height / 2;
       const g = svgEl('g', {}, boxes);
@@ -1742,25 +1765,30 @@
       const tag = svgEl('text', { class: 'cellTag', x: x + width - 7, y: y + 13 }, g);
       const piece = svgEl('g', { class: 'piece' }, g);
       const text = svgEl('text', { x: node.x, y: roomy ? y + height * 0.66 : node.y + 1 }, piece);
-      return { g, title, piece, text, tag: roomy && width > 84 ? tag : null, room: width - 10, most: roomy ? 21 : Math.max(9, height * 0.62), x: node.x, top: y, bottom: y + height };
+      return { g, title, piece, text, tag: roomy && width > 84 ? tag : null, room: width - 10, most: roomy ? 21 : Math.max(9, height * 0.62), x: node.x, top: y, bottom: y + height, half: width / 2 };
     });
     scene.wires = picture.edges.map(edge => {
       const from = scene.squares[edge.u], to = scene.squares[edge.v];
       const g = svgEl('g', {}, lines);
-      const down = to.top > from.top;
-      svgEl('path', { class: 'line', d: `M${from.x},${down ? from.bottom : from.top} L${to.x},${down ? to.top : to.bottom}` }, g);
+      const down = to.top > from.top, level = to.top === from.top, side = Math.sign(to.x - from.x);
+      const a = level ? [from.x + side * from.half, (from.top + from.bottom) / 2] : [from.x, down ? from.bottom : from.top];
+      const b = level ? [to.x - side * to.half, (to.top + to.bottom) / 2] : [to.x, down ? to.top : to.bottom];
+      svgEl('path', { class: 'line', d: `M${a} L${b}` }, g);
+      if (TREE_ARROWS.has(state.algo.id)) {
+        const turn = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI;
+        svgEl('path', { class: 'tip', d: 'M0,0 L-13,-7 L-13,7 Z', transform: `translate(${b}) rotate(${turn})` }, g);
+      }
       return { g };
     });
   }
 
   function updateTree(picture) {
-    const tags = TREE_TAGS[state.algo.id] || {};
+    const tags = TREE_TAGS[state.algo.id] || {}, growing = TREE_GROWS.has(state.algo.id);
     picture.nodes.forEach((node, i) => {
       const box = scene.squares[i];
       if (!box) return;
       const [value, more] = (node.sub || '').split('\n');
-      // A decision tree grows: boxes that are not decided yet stay hidden.
-      box.g.setAttribute('class', `cell n-${node.state}${value ? '' : state.algo.id === 'dtree' ? ' off' : ' empty'}`);
+      box.g.setAttribute('class', `cell n-${node.state}${value ? '' : growing ? ' off' : ' empty'}`);
       box.title.textContent = `${node.label}: ${more || value}`;
       if (box.text.textContent !== value) {
         box.text.textContent = value;
@@ -1768,7 +1796,6 @@
       }
       if (box.tag) box.tag.textContent = tags[node.state] || '';
     });
-    const growing = state.algo.id === 'dtree';
     picture.edges.forEach((edge, i) => { if (scene.wires[i]) scene.wires[i].g.setAttribute('class', `edge e-${edge.state}${growing && edge.state === 'idle' ? ' off' : ''}`); });
   }
 
@@ -2042,11 +2069,12 @@
     const words = { node: local(own.node), edge: local(own.edge) };
     const board = trace.views.some(view => view.layout === 'board');
     const strip = trace.views.some(view => ['strip', 'numbers', 'pipeline', 'grids', 'tree', 'plot', 'network', 'world', 'table'].includes(view.layout));
+    const tree = trace.views.some(view => view.layout === 'tree') ? ' class="tree"' : ''; // boxes there have their own look
     let html = '';
     for (const [name, text] of Object.entries(NODE_LEGEND)) {
       if (!nodeStates.has(name)) continue;
       const swatch = strip
-        ? `<g class="cell n-${name}"><rect x="6" y="1" width="14" height="14" rx="3"/></g>`
+        ? `<g${tree}><g class="cell n-${name}"><rect x="6" y="1" width="14" height="14" rx="3"/></g></g>`
         : board
         ? `<g class="square light n-${name}"><rect x="6" y="1" width="14" height="14" rx="3"/></g>`
         : `<g class="node n-${name}"><polygon class="front" points="5,8 21,8 21,11 13,15 5,11"/><polygon class="top" points="13,2 21,6 21,8 13,12 5,8 5,6"/></g>`;
@@ -2273,7 +2301,8 @@
     $('hint').textContent = algo.id === 'dtree' ? (tracing ? t('Go back to editing to change the table.') : t('Click a cell to change its value. Then press “Run simulation”.'))
       : algo.id === 'qlearning' ? (tracing ? t('Go back to editing to change the grid.') : t('Click a square to make it a wall, a trap or free again. Then press “Run simulation”.'))
       : algo.id === 'minimax' ? (tracing ? t('Go back to editing to change the position.') : t('Click the squares of the board to set up a position with at most 4 free squares. Then press “Run simulation”.'))
-      : ['perceptron', 'network'].includes(algo.id) ? (tracing ? t('Go back to editing to change the options.') : t('Pick the options, then press “Run simulation”.'))
+      : ['algorithm-basics', 'arrays', 'searching'].includes(algo.id) ? (tracing ? t('Go back to editing to change the list.') : t('Type the list, then press “Run simulation”.'))
+      : ['perceptron', 'network', 'big-o'].includes(algo.id) ? (tracing ? t('Go back to editing to change the options.') : t('Pick the options, then press “Run simulation”.'))
       : algo.id === 'kmeans' ? (tracing ? t('Go back to editing to change the points.') : t('Click the plot to add a point, or click a point to remove it. Then press “Run simulation”.'))
       : algo.id === 'merkle' ? (tracing ? t('Go back to editing to change the items.') : t('Type the items, pick one and press “Run simulation”.'))
       : algo.layout === 'grids' ? (tracing ? t('Go back to editing to change the message.') : t('Type a block and a key of 16 letters each, pick the options and press “Run simulation”.'))

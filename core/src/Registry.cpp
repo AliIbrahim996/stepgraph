@@ -113,6 +113,12 @@ namespace stepgraph
 			{ "check", "Check my graph" }, { "tour", "Tour: an example of each type" } } };
 		const Option treeTypesModeOption{ "mode", "Mode", {
 			{ "check", "Check my tree" }, { "tour", "Tour: an example of each type" } } };
+		const Option algorithmModeOption{ "mode", "Work out", {
+			{ "largest", "The largest number" }, { "smallest", "The smallest number" }, { "sum", "The sum" } } };
+		const Option bigOSizeOption{ "size", "Compare at n =", {
+			{ "1000", "1,000" }, { "10", "10" }, { "100", "100" }, { "1000000", "1,000,000" } } };
+		const Option arrayPlaceOption{ "item", "Position (counting from 0)", {
+			{ "2", "2" }, { "0", "0" }, { "1", "1" }, { "3", "3" }, { "4", "4" }, { "5", "5" }, { "6", "6" }, { "7", "7" } } };
 		const Option shaRoundsOption{ "rounds", "Round detail", {
 			{ "grouped", "Group rounds 4–63 in eights" }, { "every", "Show every round" } } };
 		Option xorCribOffsetOption()
@@ -181,6 +187,27 @@ namespace stepgraph
 		std::vector<AlgorithmInfo> buildCatalog()
 		{
 			return {
+				numberAlgorithm({ "algorithm-basics", "What is an algorithm?", "Foundations",
+					"An algorithm is a list of clear steps that turns an input into an output. Watch a very small one find the largest number in a list: "
+					"it looks at one number after another and remembers only the best one so far.",
+					"O(n): one look at every number", Need::No, Need::No, false, "", { algorithmModeOption }, &runAlgorithmBasics },
+					{ { "message", "Numbers (2 to 12, separated by commas)", "12, 7, 25, 9, 31, 18", 80, {} } }, "tree"),
+				numberAlgorithm({ "big-o", "How fast is it? (Big-O)", "Foundations",
+					"Big-O says how the work of an algorithm grows when its input grows. See the five kinds you will meet most, from constant to quadratic, "
+					"and compare how many steps they need for a small and a large input.",
+					"O(1) < O(log n) < O(n) < O(n log n) < O(n\xC2\xB2)", Need::No, Need::No, false, "", { bigOSizeOption }, &runBigO }, {}, "plot"),
+				numberAlgorithm({ "arrays", "Arrays and linked lists", "Foundations",
+					"Two ways to store a list. An array keeps its items side by side, so any position can be read at once, but adding in the middle moves the rest. "
+					"In a linked list every item points to the next one: adding is easy, finding a position takes a walk.",
+					"Array: read O(1), insert O(n). Linked list: reach O(n), insert O(1)", Need::No, Need::No, false, "", { arrayPlaceOption }, &runArrays },
+					{ { "message", "Items (3 to 8, separated by commas)", "Ann, Bob, Cat, Dan, Eve", 100, {} },
+					  { "message2", "New item", "Max", 10, {} } }, "tree"),
+				numberAlgorithm({ "searching", "Linear and binary search", "Foundations",
+					"Two ways to find a number in a list. Linear search looks at every item in turn. Binary search needs a sorted list, looks at the middle, "
+					"and throws away the half that cannot contain the number.",
+					"Linear: O(n). Binary: O(log n)", Need::No, Need::No, false, "", {}, &runSearching },
+					{ { "message", "Numbers (2 to 12, separated by commas)", "42, 7, 61, 19, 88, 3, 34, 70, 12, 55, 25", 80, {} },
+					  { "key", "Look for", "70", 5, {} } }, "tree"),
 				{ "graph", "Graph basics", "Foundations",
 					"A graph is a set of things, the vertices, and the links between them, the edges. Learn the words every graph algorithm uses: "
 					"neighbour, degree, path, cycle and connected, shown one by one on the graph you draw.",
@@ -633,6 +660,26 @@ namespace stepgraph
 				if (request.rounds != "grouped" && request.rounds != "every") return "Choose grouped or every-round detail.";
 				if (request.message.size() > 119) return "Use at most 119 UTF-8 bytes so the padded message fits in two blocks.";
 				if (request.mode == "avalanche" && request.message.empty()) return "Type at least one byte to flip in avalanche mode.";
+			}
+			if (info->id == "algorithm-basics")
+			{
+				const std::string problem = algorithmBasicsProblem(request);
+				if (!problem.empty()) return problem;
+			}
+			if (info->id == "big-o")
+			{
+				const std::string problem = bigOProblem(request);
+				if (!problem.empty()) return problem;
+			}
+			if (info->id == "arrays")
+			{
+				const std::string problem = arraysProblem(request);
+				if (!problem.empty()) return problem;
+			}
+			if (info->id == "searching")
+			{
+				const std::string problem = searchingProblem(request);
+				if (!problem.empty()) return problem;
 			}
 			if (info->id == "rsa")
 			{

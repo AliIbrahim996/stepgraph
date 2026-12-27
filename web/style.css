@@ -717,6 +717,10 @@ kbd { font: 12px var(--font-mono); border: 1px solid var(--border); border-radiu
 .numbers .rowTag { fill: var(--muted); font: 600 11px var(--font-mono); text-anchor: end; dominant-baseline: central; text-transform: uppercase; }
 .numbers .cell .piece text { text-anchor: start; }
 .tree .off { display: none; }
+.tree .rowTitle { fill: var(--accent-ink); font: 700 17px var(--font-mono); dominant-baseline: central; }
+.tree .tip { fill: var(--muted); }
+.tree .e-considering .tip { fill: var(--current); }
+.tree .e-path .tip { fill: var(--path); }
 .table text { font-family: var(--font-mono); text-anchor: middle; dominant-baseline: central; fill: var(--text); pointer-events: none; }
 .table rect { fill: var(--sq-light); stroke: var(--border); stroke-width: 1; }
 .table .tableHead rect { fill: transparent; stroke: var(--muted); }
@@ -781,6 +785,7 @@ kbd { font: 12px var(--font-mono); border: 1px solid var(--border); border-radiu
 .plot-line.n-current { stroke-width: 3.4; stroke-dasharray: none; }
 .plot-curve { fill: none; stroke: var(--c, var(--muted)); stroke-width: 2.4; opacity: .75; }
 .plot .off { display: none; }
+.plot .curveName { fill: var(--c, var(--text)); font: 700 17px var(--font-mono); text-anchor: end; paint-order: stroke; stroke: var(--stage); stroke-width: 4; }
 .grids .gridTitle { fill: var(--accent-ink); font: 700 19px var(--font-mono); dominant-baseline: central; }
 .grids .gridSign { fill: var(--text); font: 700 28px var(--font-mono); text-anchor: middle; dominant-baseline: central; }
 .pipeline .lane { fill: var(--sq-light); opacity: .35; }

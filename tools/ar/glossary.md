@@ -122,6 +122,17 @@ same word. Add a term here before using a new one. Digits stay 0-9 everywhere.
 | balanced | متوازنة |  |
 | binary search tree | شجرة البحث الثنائية |  |
 | heap | كومة |  |
+| algorithm | خوارزمية |  |
+| input / output | مُدخل / مُخرج |  |
+| step | خطوة |  |
+| loop | حلقة |  |
+| Big-O | Big-O |  |
+| array | مصفوفة |  |
+| linked list | قائمة مترابطة |  |
+| node (of a list) | عقدة |  |
+| index | فهرس |  |
+| linear search | البحث الخطي |  |
+| binary search | البحث الثنائي |  |
 
 Kept in English on Arabic pages: vertex labels on the canvas (Port, J1, Ann, ...), the step
 messages, panels and pseudocode the C++ core writes, code, hex and hashes, and the names

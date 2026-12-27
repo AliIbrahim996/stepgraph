@@ -17,6 +17,10 @@ const { graphFromSample, requestText, DEFAULT_SCALE } = window.STEPGRAPH_REQUEST
 
 // For each demo: values the outcome must have, and text the explanation must contain.
 const EXPECTED = {
+  'algorithm-basics': { cheapest: { answer: '45', says: ['45', 'in shop 4', '7 comparisons'] } },
+  'big-o': { growingapp: { logarithmic: '20', says: ['1,000,000,000,000', 'about 17 minutes'] } },
+  arrays: { playlist: { moves: '4', says: ['Rain, Moon, Sun', '4 songs', '3 nodes'] } },
+  searching: { library: { found: 'true', says: ['12 looks', '815'] } },
   graph: { metro: { busiest: 'Cen', degree: '4', says: ['4 tunnels', 'has a ring', 'Every station can be reached'] } },
   'graph-types': { courses: { cyclic: 'false', says: ['DAG'] } },
   tree: { folders: { tree: 'true', height: '3', says: ['Disk/Pics/Trip/Day1', '5 items'] } },
@@ -82,6 +86,10 @@ function deleteNode(graph, label, ends) {
 
 // Demos as the user changes them, following a "Try this" or poking at the explanation.
 const VARIANTS = [
+  { algorithm: 'algorithm-basics', use: 'cheapest', options: { mode: 'sum' }, expect: { answer: '445' }, says: ['445', '8 prices'] },
+  { algorithm: 'big-o', use: 'growingapp', options: { size: '100' }, expect: { quadratic: '10000' }, says: ['less than a second'] },
+  { algorithm: 'arrays', use: 'playlist', options: { item: '5' }, expect: { moves: '1' }, says: ['1 song', '6 nodes'] },
+  { algorithm: 'searching', use: 'library', options: { key: '500' }, expect: { found: 'false' }, says: ['is not there', '12 looks'] },
   { algorithm: 'graph', use: 'metro', edit: g => deleteEdge(g, 'Air', 'Cen'), expect: { pieces: '2' }, says: ['in 2 pieces'] },
   { algorithm: 'graph', use: 'metro', edit: g => deleteEdge(g, 'Mkt', 'Mus'), expect: { cycle: 'false' }, says: ['has no ring'] },
   { algorithm: 'graph-types', use: 'courses', edit: g => g.edges.push({ u: byLabel(g, 'AI'), v: byLabel(g, 'Math'), w: 1 }), expect: { cyclic: 'true' }, says: ['These rules cannot work', 'Math'] },

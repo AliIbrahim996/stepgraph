@@ -396,6 +396,27 @@ namespace stepgraph
 	void runKMeans(const Request& request, Tracer& tracer);
 	//! @returns "" when the k-means inputs can be run, otherwise a message for the user.
 	std::string kMeansProblem(const Request& request);
+	//! What is an algorithm? Finds the largest number (mode "largest"), the smallest ("smallest") or the
+	//! sum ("sum") of the numbers in `message`. Results: "answer", "index" (of the answer, "" for a sum),
+	//! "work" (comparisons or additions), "changes" (new best values), "count".
+	void runAlgorithmBasics(const Request& request, Tracer& tracer);
+	//! @returns "" when the list can be used, otherwise a message for the user.
+	std::string algorithmBasicsProblem(const Request& request);
+	//! Big-O: the usual growth curves, and the steps each needs for `size` items.
+	//! Results: "size", "logarithmic", "linear", "nlogn", "quadratic".
+	void runBigO(const Request& request, Tracer& tracer);
+	//! @returns "" when the size can be shown, otherwise a message for the user.
+	std::string bigOProblem(const Request& request);
+	//! Arrays and linked lists: read place `item` (from 0) of the items in `message`, then add message2
+	//! there, in both. Results: "items" (afterwards), "listVisits", "moves", "position", "added", "wanted".
+	void runArrays(const Request& request, Tracer& tracer);
+	//! @returns "" when the items can be used, otherwise a message for the user.
+	std::string arraysProblem(const Request& request);
+	//! Linear and binary search for `key` in the numbers in `message`; binary search uses a sorted copy.
+	//! Results: "found", "linear" and "binary" (items looked at), "count", "target".
+	void runSearching(const Request& request, Tracer& tracer);
+	//! @returns "" when the list and the target can be used, otherwise a message for the user.
+	std::string searchingProblem(const Request& request);
 	//! Merkle tree over 4 to 8 items given in `message`, separated by commas: build the root and
 	//! prove item `item` (mode "prove"), or change it to message2 (mode "tamper"). Results: "root",
 	//! "proofLength", "valid", and in "tamper" mode "newRoot".
