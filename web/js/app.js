@@ -1688,7 +1688,7 @@
 
   // Boxes without a value and idle lines stay hidden here, and lines get an arrowhead here.
   const treeGrows = algo => algo.id === 'dtree' || algo.track === 'foundations';
-  const TREE_ARROWS = new Set(['algorithm-basics', 'arrays', 'hash-table']);
+  const TREE_ARROWS = new Set(['algorithm-basics', 'arrays', 'hash-table', 'recursion']);
 
   // What to show before a run.
   function treePreview() {

@@ -85,7 +85,7 @@ const UI_EN = {
   learnDescription: n => `${n} algorithms explained with step-by-step visualizations, pseudocode, complexity, real-world uses and FAQs: BFS, DFS, cycle detection, Dijkstra, A*, greedy search, max flow, disjoint paths, N-queens, TSP, the Caesar and Vigenère ciphers, AES, RSA, Diffie-Hellman, digital signatures, password hashing, Merkle trees, k-means clustering, the perceptron, minimax, a tiny neural network, Q-learning, and decision trees.`,
   learnHeading: 'Algorithms, <span class="mark">explained</span> and visualized.',
   tracks: {
-    foundations: ['Foundations', 'Start here: algorithms, Big-O, lists and searching, data structures, then graphs and trees.'],
+    foundations: ['Foundations', 'Start here: algorithms, Big-O, searching, data structures and sorting, then graphs and trees.'],
     graphs: ['Graphs', 'Searches, shortest paths, flow and puzzles.'],
     security: ['Security', 'Ciphers, keys, hashes and signatures.'],
     ai: ['AI', 'Planning ahead, finding groups and learning from examples.'],

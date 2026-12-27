@@ -3,6 +3,7 @@
 //!
 //! Dependency-free checks of the algorithm results. Exit code 0 means everything passed.
 
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <cstdint>
@@ -255,6 +256,63 @@ namespace
 		expect("hash table takes only letters and digits", runs("algorithm hash-table\nsize 7\nmessage a!, b\nkey b\n"), "error");
 		expect("hash table needs a word to look for", runs("algorithm hash-table\nsize 7\nmessage a, b\n"), "error");
 		expect("hash table rejects 9 buckets", runs("algorithm hash-table\nsize 9\nmessage a, b\nkey b\n"), "error");
+	}
+
+	void testSorting()
+	{
+		const auto runs = [](const std::string& text) { return runFromText(text).rfind("{\"error\"", 0) != 0 ? "ok" : "error"; };
+		const auto recursion = [](const std::string& mode, int n)
+		{
+			Request request;
+			request.mode = mode;
+			request.item = n;
+			Tracer tracer;
+			runRecursion(request, tracer);
+			return tracer.result("answer") + " " + tracer.result("calls") + " " + tracer.result("depth") + " " + tracer.result("repeated");
+		};
+		expect("factorial of 5", recursion("factorial", 5), "120 5 5 0");
+		expect("factorial of 1", recursion("factorial", 1), "1 1 1 0");
+		expect("fibonacci of 5", recursion("fibonacci", 5), "5 15 5 9");
+		expect("fibonacci of 2", recursion("fibonacci", 2), "1 3 2 0");
+		expect("recursion rejects a large n", runs("algorithm recursion\nmode factorial\nitem 6\n"), "error");
+
+		// Every sort agrees with std::sort on many lists, with repeated and negative numbers.
+		const auto sorted = [](void (*algorithm)(const Request&, Tracer&), const std::string& list, const std::string& mode = "last")
+		{
+			Request request;
+			request.message = list;
+			request.mode = mode;
+			Tracer tracer;
+			algorithm(request, tracer);
+			return tracer;
+		};
+		bool same = true;
+		unsigned int seed = 7;
+		for (int round = 0; round < 60; round++)
+		{
+			std::vector<int> numbers;
+			std::string list;
+			for (int i = 0; i < 2 + round % 7; i++)
+			{
+				seed = seed * 1103515245u + 12345u;
+				numbers.push_back(static_cast<int>((seed >> 16) % 19u) - 9);
+				list += (i ? ", " : "") + std::to_string(numbers.back());
+			}
+			std::sort(numbers.begin(), numbers.end());
+			std::string right;
+			for (int number : numbers) right += (right.empty() ? "" : ", ") + std::to_string(number);
+			same = same && sorted(runInsertionSort, list).result("sorted") == right && sorted(runMergeSort, list).result("sorted") == right
+				&& sorted(runQuicksort, list).result("sorted") == right && sorted(runQuicksort, list, "middle").result("sorted") == right;
+		}
+		expect("all sorts agree", same ? "true" : "false", "true");
+		expect("insertion sort of a sorted list", sorted(runInsertionSort, "1, 2, 3, 4").result("comparisons") + " " + sorted(runInsertionSort, "1, 2, 3, 4").result("moves"), "3 0");
+		expect("insertion sort of a reversed list", sorted(runInsertionSort, "4, 3, 2, 1").result("comparisons") + " " + sorted(runInsertionSort, "4, 3, 2, 1").result("moves"), "6 6");
+		expect("merge sort", sorted(runMergeSort, "38, 27, 43, 3, 9, 82, 10").result("merges") + " " + sorted(runMergeSort, "38, 27, 43, 3, 9, 82, 10").result("levels"), "6 3");
+		expect("quicksort of a sorted list", sorted(runQuicksort, "1, 2, 3, 4, 5").result("comparisons") + " " + sorted(runQuicksort, "1, 2, 3, 4, 5", "middle").result("comparisons"), "10 6");
+		expect("insertion sort takes 10", runs("algorithm insertion-sort\nmessage 1,2,3,4,5,6,7,8,9,10,11\n"), "error");
+		expect("merge sort takes 8", runs("algorithm merge-sort\nmessage 1,2,3,4,5,6,7,8,9\n"), "error");
+		expect("quicksort needs a pivot rule", runs("algorithm quicksort\nmode first\nmessage 1,2\n"), "error");
+		expect("sorts reject words", runs("algorithm quicksort\nmode last\nmessage 1,x\n"), "error");
 	}
 
 	void testFoundations()
@@ -1768,7 +1826,7 @@ namespace
 			const std::string extra = algorithm == "maxflow" || algorithm == "vdp" ? "strategy dfs\n" : "";
 			expect("200-vertex chain (" + algorithm + ")", isError(runFromText("algorithm " + algorithm + "\n" + extra + chain)), "ok");
 		}
-		expect("catalog size", std::to_string(catalog().size()), "39");
+		expect("catalog size", std::to_string(catalog().size()), "43");
 		const std::string menu = catalogJson();
 		const auto inTrack = [&](const std::string& track)
 		{
@@ -1776,7 +1834,7 @@ namespace
 			for (std::size_t at = 0; (at = menu.find("\"track\":\"" + track + "\"", at)) != std::string::npos; at++) count++;
 			return std::to_string(count);
 		};
-		expect("algorithms in each track", inTrack("foundations") + " " + inTrack("graphs") + " " + inTrack("security") + " " + inTrack("ai"), "12 10 11 6");
+		expect("algorithms in each track", inTrack("foundations") + " " + inTrack("graphs") + " " + inTrack("security") + " " + inTrack("ai"), "16 10 11 6");
 		Request emptyHash;
 		emptyHash.algorithm = "sha256";
 		emptyHash.mode = "hash";
@@ -1826,6 +1884,7 @@ int main()
 	testCycles();
 	testFirstSteps();
 	testDataStructures();
+	testSorting();
 	testFoundations();
 	testShortestPaths();
 	testMaxFlow();

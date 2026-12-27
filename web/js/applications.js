@@ -130,6 +130,10 @@
     rsa: withOptions,
     'diffie-hellman': withOptions,
     aes: withOptions,
+    'recursion': withOptions,
+    'insertion-sort': withOptions,
+    'merge-sort': withOptions,
+    'quicksort': withOptions,
     'stack': withOptions,
     'queue': withOptions,
     'heap': withOptions,
@@ -1842,6 +1846,94 @@
               ? t('<p><b>{target}</b> is in bucket {bucket}. Comparisons needed: <b>{looks}</b>.</p>', { target: ltr(o.target), bucket: o.bucket, looks })
               : t('<p><b>{target}</b> is not in your contacts. It would be in bucket {bucket}. Comparisons needed: {looks}.</p>', { target: ltr(o.target), bucket: o.bucket, looks }))
               + t('<p>Contacts: {count}. Largest bucket: {longest}. The phone never has to look at more names than that.</p>', { count: o.count, longest: o.longest });
+          },
+        },
+      ],
+    },
+
+    'recursion': {
+      intro: t('Recursion solves a problem by solving a smaller one of the same kind first. Counting possibilities is a good example.'),
+      uses: [
+        {
+          id: 'photo',
+          field: t('Everyday life'),
+          title: t('In how many orders can friends stand for a photo?'),
+          summary: t('Four friends line up for a photo. They want to try every order. How many photos is that?'),
+          mapping: [['fact(4)', t('all orders for four friends')], [t('A smaller problem'), t('once one friend has a place, the others line up')], [t('Simplest case'), t('one friend has only one way to stand')]],
+          story: t('Any of the four friends can stand first. For each choice, the other three line up in every possible way. That is the same problem with one friend less.'),
+          key: [['fact(3)', t('all orders for three friends')]],
+          tryThis: t('Choose n = 5 and run again: one more friend makes five times as many photos.'),
+          options: { mode: 'factorial', item: '4' },
+          explain(o) {
+            if (o.options.mode !== 'factorial') return t('<p>The answer is <b>{answer}</b>. Choose the factorial to count the photos.</p>', { answer: ltr(o.answer) });
+            return t('<p>Friends: {n}. Different photos: <b>{answer}</b>.</p>', { n: o.n, answer: ltr(o.answer) })
+              + t('<p>The number grows very quickly: ten friends could stand in 3,628,800 orders. That is why trying everything soon becomes impossible.</p>');
+          },
+        },
+      ],
+    },
+
+    'insertion-sort': {
+      intro: t('You probably use insertion sort already: whenever you put a new thing into a row that is in order.'),
+      uses: [
+        {
+          id: 'cards',
+          field: t('Games'),
+          title: t('Sorting the cards in your hand'),
+          summary: t('You pick up seven cards one after another and want them in order. How do you do it with few moves?'),
+          mapping: [[t('Number'), t('the value of a card')], [t('Sorted part'), t('the cards already in your hand')], [t('Number in hand'), t('the card you have just picked up')], [t('Move'), t('pushing a card one place along')]],
+          story: t('Pick up one card at a time. Push the larger cards along until the new card fits.'),
+          key: [['5, 9, 2 …', t('the cards, in the order you pick them up')]],
+          tryThis: t('Type 2, 4, 5, 6, 9, 10, 12 and run again: cards that come in order need no move at all.'),
+          options: { message: '5, 9, 2, 12, 6, 10, 4' },
+          explain(o) {
+            return t('<p>Your hand is sorted: <b>{sorted}</b>.</p>', { sorted: ltr(o.sorted) })
+              + t('<p>Comparisons: <b>{comparisons}</b>. Cards pushed along: <b>{moves}</b>.</p>', { comparisons: o.comparisons, moves: o.moves })
+              + t('<p>For a hand of cards this is ideal. For a million records it would take far too long.</p>');
+          },
+        },
+      ],
+    },
+
+    'merge-sort': {
+      intro: t('Merge sort shares out the work. That makes it a good way for a team, or for many computers, to sort together.'),
+      uses: [
+        {
+          id: 'exams',
+          field: t('School'),
+          title: t('Sorting exam papers as a team'),
+          summary: t('Eight exam papers have to be put in order by student number. How can several people do this together?'),
+          mapping: [[t('Split'), t('sharing out the pile')], [t('Single number'), t('one paper in each hand')], [t('Merge'), t('two people join their sorted piles')]],
+          story: t('Split the pile until everyone holds one paper. Then two people at a time join their piles, always putting the smaller number on first.'),
+          key: [['417, 203 …', t('the student numbers on the papers')]],
+          tryThis: t('Type the same numbers in order and run again: the splits and merges stay the same, because merge sort does not care how mixed up the pile is.'),
+          options: { message: '417, 203, 388, 156, 299, 471, 120, 342' },
+          explain(o) {
+            return t('<p>The papers are in order: <b>{sorted}</b>.</p>', { sorted: ltr(o.sorted) })
+              + t('<p>Merges: <b>{merges}</b>. Comparisons: <b>{comparisons}</b>.</p>', { merges: o.merges, comparisons: o.comparisons })
+              + t('<p>Merges on the same level can happen at the same time. With enough helpers there are only {levels} rounds of merging.</p>', { levels: o.levels });
+          },
+        },
+      ],
+    },
+
+    'quicksort': {
+      intro: t('Sorting long lists quickly is one of the most common jobs of a computer. Quicksort does it without a second copy.'),
+      uses: [
+        {
+          id: 'prices',
+          field: t('Shopping'),
+          title: t('Sorting a shop by price'),
+          summary: t('You click “cheapest first” in an online shop. What happens before the new list appears?'),
+          mapping: [[t('Number'), t('the price of a product')], [t('Pivot'), t('the price that all others are compared with')], [t('Left side'), t('cheaper products')], [t('Right side'), t('products that cost the same or more')]],
+          story: t('The shop picks one price and moves everything cheaper in front of it. Then it does the same with both parts until every product is in its place.'),
+          key: [['35, 12 …', t('the prices, in the old order')]],
+          tryThis: t('Type 5, 12, 18, 27, 35, 42, 60, 79 and run again, first with the last number as pivot and then with the middle one. Compare the number of comparisons.'),
+          options: { mode: 'last', message: '35, 12, 79, 5, 42, 18, 60, 27' },
+          explain(o) {
+            return t('<p>Cheapest first: <b>{sorted}</b>.</p>', { sorted: ltr(o.sorted) })
+              + t('<p>Comparisons: <b>{comparisons}</b>. Swaps: <b>{swaps}</b>.</p>', { comparisons: o.comparisons, swaps: o.swaps })
+              + t('<p>A list that is sorted already is the worst case when the last number is the pivot. Real shops choose the pivot more cleverly.</p>');
           },
         },
       ],

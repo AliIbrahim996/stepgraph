@@ -13,6 +13,7 @@
 const course = [
   { chapter: 'First steps', ids: ['algorithm-basics', 'big-o', 'arrays', 'searching'] },
   { chapter: 'Data structures', ids: ['stack', 'queue', 'heap', 'hash-table'] },
+  { chapter: 'Sorting and recursion', ids: ['recursion', 'insertion-sort', 'merge-sort', 'quicksort'] },
   { chapter: 'Graphs and trees', ids: ['graph', 'graph-types', 'tree', 'tree-types'] },
   { chapter: 'Graph search', ids: ['bfs', 'dfs', 'cycle'] },
   { chapter: 'Shortest paths', ids: ['dijkstra', 'astar', 'greedy'] },
@@ -297,7 +298,147 @@ const lessons = {
       {
         label: 'Recap', tag: 'Recap', from: 'end', to: 'end', focus: {},
         title: 'Fast for any number of words',
-        text: 'With enough buckets, finding a word takes about the same few steps for ten words or for a million. You now know the containers that most algorithms use.',
+        text: 'With enough buckets, finding a word takes about the same few steps for ten words or for a million. You now know the containers that most algorithms use. Next: recursion and sorting.',
+      },
+    ],
+  },
+  'recursion': {
+    example: { algo: 'recursion', options: { mode: 'factorial', item: '4' } },
+    steps: [
+      {
+        label: 'The idea', tag: 'Concept', from: 0, to: 0, focus: {},
+        title: 'A box inside a box',
+        text: 'Some problems contain a smaller copy of themselves, like a box with a smaller box inside. A recursive function uses this: it calls itself to solve the smaller one first. We work out 4 × 3 × 2 × 1.',
+      },
+      {
+        label: 'Go down', tag: 'Watch', from: 1, to: 3, focus: {},
+        title: 'Ask for a smaller answer',
+        text: 'fact(4) needs fact(3), so it asks and waits. fact(3) asks fact(2), and fact(2) asks fact(1). Each call waits for the one below it.',
+      },
+      {
+        label: 'Stop', tag: 'Watch', from: 4, to: 4, focus: {},
+        title: 'The simplest case',
+        text: 'fact(1) is simply 1. Nobody else has to be asked. This is called the base case, and without it the calls would never stop.',
+      },
+      {
+        label: 'Come back', tag: 'Watch', from: 5, to: 7, focus: {},
+        title: 'The answers go up',
+        text: 'Now every waiting call can finish: 2 × 1 = 2, then 3 × 2 = 6, then 4 × 6 = 24. The call that started last finishes first, just like a stack.',
+      },
+      {
+        label: 'Recap', tag: 'Recap', from: 'end', to: 'end', focus: {},
+        title: 'Two parts to remember',
+        text: 'A recursion needs a base case and a step that makes the problem smaller. Choose Fibonacci in the simulator to see calls that branch. Next: sorting, which often uses recursion.',
+      },
+    ],
+  },
+  'insertion-sort': {
+    example: { algo: 'insertion-sort', options: { message: '7, 3, 9, 4, 6' } },
+    steps: [
+      {
+        label: 'The idea', tag: 'Concept', from: 0, to: 1, focus: {},
+        title: 'Like cards in your hand',
+        text: 'You pick up one card after another and put each into its place among the cards you already hold. Insertion sort does this with numbers. The 7 alone is already sorted.',
+      },
+      {
+        label: 'First number', tag: 'Watch', from: 2, to: 4, focus: {},
+        title: 'Make room',
+        text: 'Take 3. The 7 is larger, so it moves one place right. 3 goes into the gap.',
+      },
+      {
+        label: 'Nothing to do', tag: 'Watch', from: 5, to: 7, focus: {},
+        title: 'Already in place',
+        text: 'Take 9. The 7 on its left is not larger, so 9 goes back where it was. One comparison was enough.',
+      },
+      {
+        label: 'A longer way', tag: 'Watch', from: 8, to: 12, focus: {},
+        title: 'Past two numbers',
+        text: 'Take 4. Both 9 and 7 are larger and move right. 3 is not, so the gap is right there.',
+      },
+      {
+        label: 'Last number', tag: 'Watch', from: 13, to: 17, focus: {},
+        title: 'The same steps again',
+        text: '6 passes 9 and 7 and stops behind 4. Now all five numbers are sorted.',
+      },
+      {
+        label: 'Recap', tag: 'Recap', from: 'end', to: 'end', focus: {},
+        title: 'Simple, but slow for long lists',
+        text: 'Every number may have to pass all the others, which makes O(n²). For an almost sorted list it is quick. Next: merge sort, which stays quick for long lists.',
+      },
+    ],
+  },
+  'merge-sort': {
+    example: { algo: 'merge-sort', options: { message: '38, 27, 43, 3, 9, 82, 10' } },
+    steps: [
+      {
+        label: 'The idea', tag: 'Concept', from: 0, to: 0, focus: {},
+        title: 'Two sorted piles are easy to join',
+        text: 'Imagine two sorted piles of cards. To join them you only look at the top cards and take the smaller one each time. Merge sort uses this trick again and again.',
+      },
+      {
+        label: 'Split', tag: 'Watch', from: 1, to: 3, focus: {},
+        title: 'Halves of halves',
+        text: 'The list is split in two, then each half again, until a piece has only one number. A single number is always sorted.',
+      },
+      {
+        label: 'First merge', tag: 'Watch', from: 4, to: 8, focus: {},
+        title: 'Join single numbers',
+        text: '38 and 27 become 27, 38. In the same way 43 and 3 become 3, 43.',
+      },
+      {
+        label: 'Next merge', tag: 'Watch', from: 9, to: 12, focus: {},
+        title: 'Join pairs',
+        text: 'Now join 27, 38 with 3, 43. We only ever compare the two front numbers: 3 is smaller, then 27, then 38, and 43 is left over.',
+      },
+      {
+        label: 'Other half', tag: 'Watch', from: 13, to: 19, focus: {},
+        title: 'The right half does the same',
+        text: '9, 82 and 10 are split and merged in the same way. The result is 9, 10, 82.',
+      },
+      {
+        label: 'Last merge', tag: 'Watch', from: 20, to: 26, focus: {},
+        title: 'Two sorted halves become one',
+        text: 'The last merge takes seven numbers with only six comparisons. The whole list is sorted.',
+      },
+      {
+        label: 'Recap', tag: 'Recap', from: 'end', to: 'end', focus: {},
+        title: 'Always O(n log n)',
+        text: 'Halving takes about log n levels, and each level looks at every number once. A million numbers need about 20 million steps instead of a trillion. Next: quicksort, which needs no copy of the list.',
+      },
+    ],
+  },
+  'quicksort': {
+    example: { algo: 'quicksort', options: { mode: 'last', message: '8, 3, 7, 1, 9, 2, 5' } },
+    steps: [
+      {
+        label: 'The idea', tag: 'Concept', from: 0, to: 0, focus: {},
+        title: 'Line up around one person',
+        text: 'A teacher picks one student and says: everyone shorter to the left, everyone else to the right. That student is now in the right place. Quicksort does this with numbers.',
+      },
+      {
+        label: 'Pivot', tag: 'Watch', from: 1, to: 1, focus: {},
+        title: 'Pick a number',
+        text: 'We take the last number, 5, as the pivot. All the others will be compared with it.',
+      },
+      {
+        label: 'Two sides', tag: 'Watch', from: 2, to: 7, focus: {},
+        title: 'Smaller ones go left',
+        text: '8 stays. 3 is smaller, so it swaps to the left side. 7 stays, 1 goes left, 9 stays and 2 goes left.',
+      },
+      {
+        label: 'In place', tag: 'Watch', from: 8, to: 8, focus: {},
+        title: 'The pivot has found its place',
+        text: '5 goes between the two sides. Everything on its left is smaller, everything on its right is not. It never moves again.',
+      },
+      {
+        label: 'Each side', tag: 'Watch', from: 9, to: 20, focus: {},
+        title: 'The same again, but smaller',
+        text: 'The left side 3, 1, 2 gets its own pivot, 2. Then the right side gets 8. A side with one number is done. This is recursion.',
+      },
+      {
+        label: 'Recap', tag: 'Recap', from: 'end', to: 'end', focus: {},
+        title: 'Usually the quickest',
+        text: 'On average quicksort needs O(n log n) steps and no copy of the list. With a bad pivot it can take O(n²). Next: graphs, which show how things are connected.',
       },
     ],
   },
