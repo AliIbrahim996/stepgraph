@@ -130,6 +130,10 @@
     rsa: withOptions,
     'diffie-hellman': withOptions,
     aes: withOptions,
+    'binary': withOptions,
+    'modulo': withOptions,
+    'data-points': withOptions,
+    'learning': withOptions,
     'recursion': withOptions,
     'insertion-sort': withOptions,
     'merge-sort': withOptions,
@@ -1934,6 +1938,94 @@
             return t('<p>Cheapest first: <b>{sorted}</b>.</p>', { sorted: ltr(o.sorted) })
               + t('<p>Comparisons: <b>{comparisons}</b>. Swaps: <b>{swaps}</b>.</p>', { comparisons: o.comparisons, swaps: o.swaps })
               + t('<p>A list that is sorted already is the worst case when the last number is the pivot. Real shops choose the pivot more cleverly.</p>');
+          },
+        },
+      ],
+    },
+
+    'binary': {
+      intro: t('Every colour on a screen, every letter and every key is stored in bytes. Web colours show them in hex.'),
+      uses: [
+        {
+          id: 'colour',
+          field: t('Web design'),
+          title: t('Why is an orange written #F2A541?'),
+          summary: t('Web pages describe a colour with a code such as #F2A541. What do these signs mean?'),
+          mapping: [['F2', t('how much red, as one byte')], ['A5', t('how much green')], ['41', t('how much blue')]],
+          story: t('The code is three bytes, one each for red, green and blue. The red byte is F2 in hex. Let us see which number that is.'),
+          key: [['242', t('the amount of red, from 0 to 255')]],
+          tryThis: t('Type 165 for the green part, then 65 for the blue part, and find both in the code.'),
+          options: { message: '242' },
+          explain(o) {
+            return t('<p>The byte {number} is <b>{hex}</b> in hex and {bits} in bits.</p>', { number: o.number, hex: ltr(o.hex), bits: ltr(o.bits) })
+              + t('<p>Three bytes give 256 × 256 × 256 colours, more than 16 million.</p>');
+          },
+        },
+      ],
+    },
+
+    'modulo': {
+      intro: t('Everything that goes round in a circle can be worked out with a remainder: hours, weekdays, seats at a table.'),
+      uses: [
+        {
+          id: 'weekday',
+          field: t('Everyday life'),
+          title: t('Which day of the week is it in 40 days?'),
+          summary: t('Today is Monday and your exam is in 40 days. Which day will that be?'),
+          mapping: [[t('Row'), t('one full week')], [t('Column'), t('the day of the week')], ['0', t('today, Monday')]],
+          story: t('A week has seven days, so whole weeks change nothing. Only what is left over after the full weeks matters.'),
+          key: [['40', t('the days until the exam')]],
+          tryThis: t('Type 14 and run again: without a remainder it is the same day as today.'),
+          options: { mode: 'remainder', size: '7', message: '40' },
+          explain(o) {
+            if (o.options.mode !== 'remainder' || o.by !== '7') return t('<p>Choose remainders and divide by 7 to work out the day of the week.</p>');
+            const days = [t('Monday'), t('Tuesday'), t('Wednesday'), t('Thursday'), t('Friday'), t('Saturday'), t('Sunday')];
+            return t('<p>Full weeks: {quotient}. Days left over: <b>{remainder}</b>. It will be <b>{day}</b>.</p>', { quotient: o.quotient, remainder: o.remainder, day: days[Number(o.remainder)] })
+              + t('<p>Computers find the day of the week for any date in the same way.</p>');
+          },
+        },
+      ],
+    },
+
+    'data-points': {
+      intro: t('Shops, music apps and doctors all use the same idea: look at the most similar known cases.'),
+      uses: [
+        {
+          id: 'checkout',
+          field: t('Shopping'),
+          title: t('How does a self-checkout recognise fruit?'),
+          summary: t('You put a fruit on the scales, and the screen already suggests what it is. How does it know?'),
+          mapping: [[t('Point'), t('a fruit the shop already knows')], [t('Two axes'), t('the features: size and sweetness')], [t('New point'), t('the fruit on the scales')]],
+          story: t('The till compares your fruit with known examples and asks the nearest ones what they are.'),
+          key: [['k = 3', t('three neighbours vote')]],
+          tryThis: t('Ask only one neighbour and run again: an unusually large, sweet lemon misleads the till.'),
+          options: { k: '3', points: '6 6' },
+          explain(o) {
+            return t('<p>The till suggests: <b>{fruit}</b>.</p>', { fruit: o.answer === 'apple' ? t('apple') : t('lemon') })
+              + t('<p>Votes for lemon: {lemons}. Votes for apple: {apples}.</p>', { lemons: o.lemons, apples: o.apples })
+              + t('<p>Real tills use a camera and features such as colour, shape and pattern instead of sweetness.</p>');
+          },
+        },
+      ],
+    },
+
+    'learning': {
+      intro: t('Many apps estimate a number before you decide: a price, a delivery time, tomorrow’s temperature. They learned it from examples.'),
+      uses: [
+        {
+          id: 'taxi',
+          field: t('Transport'),
+          title: t('How does a taxi app estimate the price?'),
+          summary: t('You enter where you want to go, and the app shows a price before the ride starts. Where does this number come from?'),
+          mapping: [[t('Point'), t('a trip from the past')], [t('Line'), t('what the model would charge')], ['w', t('the price of one kilometre')]],
+          story: t('The app has seen earlier trips with their prices. It adjusts its price per kilometre until the guesses fit.'),
+          key: [['3.5 km', t('your trip, which was not among the examples')]],
+          tryThis: t('Choose the corrections that are too large and run again: instead of getting better, the guesses get wilder.'),
+          options: { rate: 'good' },
+          explain(o) {
+            const guess = t('<p>For your 3.5 km the app estimates <b>{guess}</b>. The right price is 10.5.</p>', { guess: ltr(o.guess) });
+            if (o.outcome === 'learned') return guess + t('<p>It learned from only {updates} corrections. Real apps also learn from the time of day, the traffic and the weather.</p>', { updates: o.updates });
+            return guess + (o.outcome === 'slow' ? t('<p>The corrections are too small: it needs many more rounds.</p>') : t('<p>The corrections are too large: every one overshoots.</p>'));
           },
         },
       ],

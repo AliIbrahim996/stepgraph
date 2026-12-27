@@ -19,10 +19,12 @@ const course = [
   { chapter: 'Shortest paths', ids: ['dijkstra', 'astar', 'greedy'] },
   { chapter: 'Flow and paths', ids: ['maxflow', 'vdp'] },
   { chapter: 'Puzzles', ids: ['queens', 'tsp'] },
+  { chapter: 'Numbers behind encryption', ids: ['binary', 'modulo'] },
   { chapter: 'Ciphers', ids: ['caesar', 'vigenere', 'xor', 'aes'] },
   { chapter: 'Public keys', ids: ['rsa', 'diffie-hellman', 'signatures'] },
   { chapter: 'Hashing', ids: ['sha256', 'hmac', 'password-hashing', 'merkle'] },
   { chapter: 'Games and planning', ids: ['minimax', 'qlearning'] },
+  { chapter: 'How machines learn', ids: ['data-points', 'learning'] },
   { chapter: 'Machine learning', ids: ['kmeans', 'perceptron', 'network', 'dtree'] },
 ];
 
@@ -609,6 +611,136 @@ const lessons = {
         label: 'Recap', tag: 'Recap', from: 'end', to: 'end', focus: {},
         title: 'You are ready to search',
         text: 'One tree can have several types: this one is binary, full, complete, perfect, balanced and a search tree. You now know graphs and trees. Next: breadth-first search, the first algorithm that walks through them.',
+      },
+    ],
+  },
+  'binary': {
+    example: { algo: 'binary', options: { message: 'M' } },
+    steps: [
+      {
+        label: 'The idea', tag: 'Concept', from: 0, to: 1, focus: {},
+        title: 'Only zeros and ones',
+        text: 'A computer knows only 0 and 1, like a lamp that is off or on. Eight of them together make a byte. Even the letter M is stored as a number: 77.',
+      },
+      {
+        label: 'Large places', tag: 'Watch', from: 2, to: 5, focus: {},
+        title: 'Does it fit?',
+        text: 'We go from left to right. 128 does not fit into 77: write 0. 64 fits: write 1, and 13 is left. 32 and 16 are too large for 13.',
+      },
+      {
+        label: 'Small places', tag: 'Watch', from: 6, to: 9, focus: {},
+        title: 'Use up what is left',
+        text: '8 fits, 4 fits, 2 does not and 1 fits. Nothing is left.',
+      },
+      {
+        label: 'Check', tag: 'Watch', from: 10, to: 10, focus: {},
+        title: 'Add it up again',
+        text: 'The places with a 1 are 64, 8, 4 and 1. Together they make 77, so the byte is 01001101.',
+      },
+      {
+        label: 'Hex', tag: 'Watch', from: 11, to: 12, focus: {},
+        title: 'Shorter to write',
+        text: 'Four bits become one sign. 0100 is 4. 1101 is 13, and hex writes 13 as D. So M is 4D.',
+      },
+      {
+        label: 'Recap', tag: 'Recap', from: 'end', to: 'end', focus: {},
+        title: 'Three ways to write one byte',
+        text: '77, 01001101 and 4D mean the same. A byte goes from 0 to 255, in hex from 00 to FF. You will see hex in many of the coming lessons. Next: remainders, which every cipher uses.',
+      },
+    ],
+  },
+  'modulo': {
+    example: { algo: 'modulo', options: { mode: 'remainder', size: '12', message: '29' } },
+    steps: [
+      {
+        label: 'The idea', tag: 'Concept', from: 0, to: 0, focus: {},
+        title: 'What is left over',
+        text: 'You share 29 sweets among 12 children. Everyone gets 2, and 5 are left over. This 5 is the remainder. We write 29 mod 12 = 5.',
+      },
+      {
+        label: 'Rows', tag: 'Watch', from: 1, to: 3, focus: {},
+        title: 'Count like a clock',
+        text: 'Count in rows of 12. When a row is full, the counting starts again on the left, just as a clock starts again after 12 hours.',
+      },
+      {
+        label: 'Remainder', tag: 'Watch', from: 4, to: 4, focus: {},
+        title: 'Look at the column',
+        text: '29 is in column 5. The column is the remainder. The two full rows above do not matter.',
+      },
+      {
+        label: 'Same column', tag: 'Watch', from: 5, to: 5, focus: {},
+        title: 'Different numbers, same remainder',
+        text: '5, 17 and 29 are all in this column. Add 12 as often as you like: you stay in it.',
+      },
+      {
+        label: 'Recap', tag: 'Recap', from: 'end', to: 'end', focus: {},
+        title: 'Numbers that go round',
+        text: 'Remainders never leave their range, so ciphers count with them. Choose “Primes up to 50” in the simulator to see the numbers that nothing divides: RSA needs them. Next: the Caesar cipher, your first secret message.',
+      },
+    ],
+  },
+  'data-points': {
+    example: { algo: 'data-points', options: { k: '3', points: '6 6' } },
+    steps: [
+      {
+        label: 'The idea', tag: 'Concept', from: 0, to: 0, focus: {},
+        title: 'Describe it with numbers',
+        text: 'How would you explain a lemon to someone who cannot see or taste? With numbers. We give each fruit two: how large and how sweet it is. These are its features.',
+      },
+      {
+        label: 'Points', tag: 'Watch', from: 1, to: 2, focus: {},
+        title: 'Numbers become a place',
+        text: 'The first number says how far to the right, the second how far up. A small sour lemon lands at the lower left, a large sweet apple at the upper right.',
+      },
+      {
+        label: 'Pattern', tag: 'Watch', from: 3, to: 3, focus: {},
+        title: 'Similar things are close',
+        text: 'Look at all the fruits together. The lemons and the apples form two groups, although nobody told the computer about groups.',
+      },
+      {
+        label: 'New fruit', tag: 'Watch', from: 4, to: 7, focus: {},
+        title: 'Ask the neighbours',
+        text: 'A new fruit appears between the groups. We look for its three nearest points: first a lemon, then an apple, then another apple.',
+      },
+      {
+        label: 'Vote', tag: 'Watch', from: 8, to: 8, focus: {},
+        title: 'Most votes win',
+        text: 'Two of the three say apple. So the computer answers apple. If it had asked only the nearest one, it would have said lemon.',
+      },
+      {
+        label: 'Recap', tag: 'Recap', from: 'end', to: 'end', focus: {},
+        title: 'Examples as points',
+        text: 'Turning things into numbers is the first step of all machine learning. Next: how a model improves with every mistake.',
+      },
+    ],
+  },
+  'learning': {
+    example: { algo: 'learning', options: { rate: 'good' } },
+    steps: [
+      {
+        label: 'The idea', tag: 'Concept', from: 0, to: 1, focus: {},
+        title: 'Learn like throwing a ball',
+        text: 'You throw a ball, see that it falls short, and throw a little harder. A machine learns in the same way. Here it should learn the price of a taxi ride from three examples.',
+      },
+      {
+        label: 'First mistake', tag: 'Watch', from: 2, to: 3, focus: {},
+        title: 'Guess and compare',
+        text: 'For 1 km the model says 0.5, but the right price is 3. The guess is too low, so the number w goes up a little.',
+      },
+      {
+        label: 'More examples', tag: 'Watch', from: 4, to: 7, focus: {},
+        title: 'Every mistake helps',
+        text: 'The next two trips are also guessed too low. Each time w goes up, and the line turns towards the points.',
+      },
+      {
+        label: 'Second round', tag: 'Watch', from: 8, to: 13, focus: {},
+        title: 'Smaller and smaller',
+        text: 'The same three trips again. The mistakes are tiny now, so the corrections are tiny too. w is almost 3.',
+      },
+      {
+        label: 'Recap', tag: 'Recap', from: 'end', to: 'end', focus: {},
+        title: 'Guess, measure, correct',
+        text: 'The model can now guess the price of a trip it has never seen. In the simulator, choose corrections that are too large and watch the mistakes grow. Next: k-means, which finds groups without any right answers.',
       },
     ],
   },

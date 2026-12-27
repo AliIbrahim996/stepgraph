@@ -300,6 +300,19 @@
 
     // ---- Catalogue words from the C++ core
     'Foundations': 'الأساسيات',
+    'Remainders': 'البواقي',
+    'Primes up to 50': 'الأعداد الأولية حتى 50',
+    'Divide by': 'اقسم على',
+    '12 (a clock)': '12 (ساعة)',
+    '7 (a week)': '7 (أسبوع)',
+    'Neighbours to ask (k)': 'عدد الجيران المسؤولين (k)',
+    'Size of the corrections': 'حجم التصحيحات',
+    '0.1 (just right)': '0.1 (مناسب)',
+    '0.02 (too small)': '0.02 (صغير جدًا)',
+    '0.5 (too large)': '0.5 (كبير جدًا)',
+    'A number from 0 to 255, or one letter': 'رقم من 0 إلى 255 أو حرف إنجليزي واحد',
+    'Number': 'العدد',
+    'New fruit: size and sweetness (0 to 10)': 'فاكهة جديدة: الحجم والحلاوة (من 0 إلى 10)',
     'Factorial': 'المضروب',
     'Fibonacci number': 'رقم فيبوناتشي',
     'n =': 'n =',
@@ -425,6 +438,14 @@
   };
 
   const catalog = {
+    'binary': { name: 'البتات والبايتات وhex', complexity: 'O(1) لبايت واحد',
+      description: 'تخزّن الحواسيب كل شيء بتات: أصفارًا وآحادًا. شاهد كيف يصبح الرقم أو الحرف ثماني بتات، أي بايتًا واحدًا، وكيف يكتبه hex برمزين فقط.' },
+    'modulo': { name: 'البواقي والأعداد الأولية', complexity: 'الباقي: O(1). الأعداد الأولية حتى n: O(n log log n)',
+      description: 'ما يتبقى بعد القسمة هو الباقي. والأعداد الأولية هي التي لا يقسمها دون باقٍ إلا 1 والعدد نفسه. وعلى هاتين الفكرتين بُني التشفير الحديث.' },
+    'data-points': { name: 'نقاط البيانات والسمات', complexity: 'O(n) لـn من الأمثلة',
+      description: 'يحتاج الذكاء الاصطناعي إلى أرقام. تصبح كل فاكهة نقطة لها سمتان: الحجم والحلاوة. ويُتعرّف على فاكهة جديدة بسؤال أقرب جيرانها.' },
+    'learning': { name: 'التعلم من الأخطاء', complexity: 'O(n) في كل جولة لـn من الأمثلة',
+      description: 'كيف تتعلم الآلة؟ تخمّن وتقيس خطأها وتصحّح نفسها قليلًا، مرة بعد مرة. شاهد نموذجًا صغيرًا يجد سعر كيلومتر سيارة الأجرة.' },
     'recursion': { name: 'الاستدعاء الذاتي', complexity: 'المضروب: O(n) من الاستدعاءات. فيبوناتشي: نحو 1.6ⁿ من الاستدعاءات',
       description: 'تستدعي الدالة ذاتية الاستدعاء نفسها بمسألة أصغر حتى تصبح المسألة صغيرة جدًا ويكون جوابها معروفًا. شاهد الاستدعاءات تنزل والأجوبة تعود إلى الأعلى.' },
     'insertion-sort': { name: 'الترتيب بالإدراج', complexity: 'O(n²)، وO(n) إن كانت شبه مرتبة',
@@ -516,6 +537,21 @@
   // The legend words some algorithms give their colours in the C++ core (nodeLegend / edgeLegend).
   // tools/build-site.js reads them from core/src and stops when one has no Arabic here.
   const legend = {
+    'Example being looked at': 'المثال الذي يُنظر إليه',
+    'The mistake': 'الخطأ',
+    'What the model guesses': 'ما يخمّنه النموذج',
+    'One of the nearest': 'من الأقرب',
+    'Same remainder': 'الباقي نفسه',
+    'Row being filled': 'الصف الذي يُملأ',
+    'The number': 'العدد',
+    'Prime': 'عدد أولي',
+    'Crossed out: not prime': 'مشطوب: ليس أوليًا',
+    'Crossed out now': 'يُشطب الآن',
+    'Prime being used': 'العدد الأولي المستخدم',
+    'Group of four bits': 'مجموعة من أربع بتات',
+    'This bit is 0': 'هذا البت 0',
+    'This bit is 1': 'هذا البت 1',
+    'Looked at now': 'يُنظر إليه الآن',
     'Waits for its turn': 'ينتظر دوره',
     'In its final place': 'في مكانه النهائي',
     'Not smaller than the pivot': 'ليس أصغر من المحور',

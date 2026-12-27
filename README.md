@@ -64,6 +64,10 @@ The menu, the home page and the Learn pages group them into three tracks: **Grap
 | Insertion sort | every comparison and move |
 | Merge sort | splits and merges, level by level |
 | Quicksort | pivot and partition, with the last or the middle number as pivot |
+| Bits, bytes and hex | a number or a letter as eight bits and two hex digits |
+| Remainders and primes | counting in rows, and finding the primes up to 50 |
+| Data points and features | fruits as points, and a new one recognised by its nearest neighbours |
+| Learning from mistakes | a one-number model that learns a price, with a choice of correction sizes |
 | Graph basics | vertices, edges, neighbours, degrees, a path, a cycle and connected pieces, on the graph you draw |
 | Types of graphs | which types your graph is (directed, weighted, connected, cyclic, DAG, bipartite, complete), or a tour with an example of each |
 | Tree basics | whether your drawing is a tree and why not, then root, parents, children, leaves, height and subtrees |
@@ -198,6 +202,10 @@ edge that carries flow. In the A* demos, a car, hero or robot drives the route o
 | Insertion sort | sorting the cards in your hand |
 | Merge sort | sorting exam papers as a team |
 | Quicksort | sorting a shop by price |
+| Bits, bytes and hex | why is an orange written #F2A541? |
+| Remainders and primes | which day of the week is it in 40 days? |
+| Data points and features | how does a self-checkout recognise fruit? |
+| Learning from mistakes | how does a taxi app estimate the price? |
 | Graph basics | reading a metro map |
 | Types of graphs | can these courses be taken in some order? |
 | Tree basics | the folders on your disk |
